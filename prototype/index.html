@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blood Oath — Horde guild for World of Warcraft: Forever</title>
+<meta name="description" content="Blood Oath is a Horde guild forming for World of Warcraft: Forever. Raids, dungeons, PvP and a crew to level with from day one.">
+<meta name="theme-color" content="#0e0607">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=Geist:wght@300..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0607; --bg-2:#160a0b; --panel:rgba(255,240,235,.035); --panel-2:rgba(255,240,235,.06);
+  --line:rgba(255,230,222,.09); --line-2:rgba(255,230,222,.16);
+  --text:#f4ede8; --muted:#a2918c; --faint:#6d5c58;
+  --crimson:#e3263a; --crimson-2:#ff4d5e; --gold:#d6ad6e;
+  --display:"Anybody", "Arial Narrow", system-ui, sans-serif;
+  --body:"Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r-s:10px; --r-m:18px; --r-l:28px;
+  color-scheme:dark; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f7f2ee; --bg-2:#efe6e1; --panel:rgba(40,10,12,.03); --panel-2:rgba(40,10,12,.06);
+    --line:rgba(40,10,12,.10); --line-2:rgba(40,10,12,.18);
+    --text:#1b0c0d; --muted:#6e5753; --faint:#9c8580; --crimson:#c4152a; --crimson-2:#e0283c; --gold:#9a6f2c;
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f7f2ee; --bg-2:#efe6e1; --panel:rgba(40,10,12,.03); --panel-2:rgba(40,10,12,.06);
+  --line:rgba(40,10,12,.10); --line-2:rgba(40,10,12,.18);
+  --text:#1b0c0d; --muted:#6e5753; --faint:#9c8580; --crimson:#c4152a; --crimson-2:#e0283c; --gold:#9a6f2c;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg,canvas{max-width:100%;display:block}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--crimson-2);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1240px,100% - 2.5rem);margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Nav ---------- */
+.nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:50;padding:14px 0;transition:background .3s,border-color .3s,backdrop-filter .3s;border-bottom:1px solid transparent}
+.nav:not(.scrolled){color:#f4ede8}
+.nav:not(.scrolled) .nav-links a{color:#cdbdb7}
+.nav.scrolled{background:color-mix(in oklab,var(--bg) 72%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 19px/1 var(--display);font-stretch:125%;letter-spacing:.01em}
+.logo svg{width:30px;height:30px}
+.nav-links{display:flex;gap:4px;margin-left:8px}
+.nav-links a{text-decoration:none;color:var(--muted);font-size:14.5px;padding:8px 12px;border-radius:999px;transition:color .2s,background .2s}
+.nav-links a:hover{color:var(--text);background:var(--panel-2)}
+.nav-right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.kbd-btn{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 8px 7px 14px;color:var(--muted);font-size:14px;cursor:pointer}
+.kbd-btn:hover{border-color:var(--line-2);color:var(--text)}
+kbd{font:500 11.5px/1 var(--body);border:1px solid var(--line-2);border-radius:6px;padding:4px 6px;color:var(--muted);background:var(--panel)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font:600 14.5px/1 var(--body);padding:12px 18px;border-radius:999px;border:0;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--crimson);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 8px 30px -8px rgba(227,38,58,.6)}
+.btn-primary:hover{background:var(--crimson-2)}
+.btn-ghost{background:var(--panel);border:1px solid var(--line-2)}
+.btn-ghost:hover{background:var(--panel-2)}
+.btn-lg{padding:16px 24px;font-size:16px}
+.menu-btn{display:none;background:none;border:1px solid var(--line-2);border-radius:999px;width:40px;height:40px;cursor:pointer}
+
+/* ---------- Hero (always dark) ---------- */
+.hero{position:relative;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#0e0607;color:#f4ede8;isolation:isolate}
+#shader{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:
+  linear-gradient(180deg,rgba(14,6,7,.55) 0%,rgba(14,6,7,0) 30%,rgba(14,6,7,0) 55%,var(--bg) 100%);}
+.hero-inner{position:relative;z-index:2;min-height:clamp(640px,86svh,880px);display:flex;flex-direction:column;padding:110px 0 40px}
+.hero-text{max-width:min(620px,48%);margin-block:auto}
+.pill{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;padding:7px 14px 7px 8px;border-radius:999px;background:rgba(255,240,235,.07);border:1px solid rgba(255,230,222,.14);backdrop-filter:blur(8px);color:#e9dcd6}
+.pill .dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(227,38,58,.2)}
+.pill .dot::after{content:"";width:7px;height:7px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 12px #ff4d5e;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.lockup{display:flex;align-items:center;gap:.16em;margin:22px 0 0;font-size:clamp(52px,6.6vw,116px)}
+.horde-mark{flex:none;height:1.74em;width:calc(1.74em * 247 / 420);background:linear-gradient(180deg,#ff5a6a 0%,#e3263a 55%,#a3121f 100%);
+  -webkit-mask:url("assets/brand/horde-mask.webp") center/contain no-repeat;mask:url("assets/brand/horde-mask.webp") center/contain no-repeat;
+  filter:drop-shadow(0 0 18px rgba(227,38,58,.55)) drop-shadow(0 6px 14px rgba(0,0,0,.5));animation:markIn 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes markIn{from{opacity:0;transform:translateY(8px) scale(.94)}}
+.wordmark{margin:0;font-family:var(--display);font-weight:900;line-height:.84;letter-spacing:-.02em;font-size:1em;display:flex;flex-direction:column;align-items:flex-start;user-select:none}
+.wordmark .word{display:inline-flex;white-space:nowrap}
+.wordmark .ch{display:inline-block;font-variation-settings:"wdth" 100,"wght" 900;transition:font-variation-settings .5s cubic-bezier(.2,.7,.2,1)}
+.wordmark .word:last-child .ch{color:#ff4d5e;text-shadow:0 0 28px rgba(227,38,58,.35)}
+.hero-lede{margin:28px 0 0;max-width:30em;font-size:clamp(16px,1.35vw,19px);line-height:1.55;color:#d3c4be}
+.hero .btn-ghost{background:rgba(255,240,235,.06);border-color:rgba(255,230,222,.18);color:#f4ede8}
+
+/* Launch block: centered, low in the hero */
+.hero-launch{padding-top:32px;align-self:center;width:min(560px,100%);display:grid;justify-items:center;gap:22px;text-align:center}
+.hero-launch .cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.countdown{display:grid;gap:12px;width:100%}
+.countdown .label{font:650 clamp(17px,1.5vw,21px)/1.2 var(--display);font-stretch:108%;color:#f4ede8;letter-spacing:.005em;margin-top:4px}
+.cd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cd-cell{background:rgba(20,8,9,.38);border:1px solid rgba(255,230,222,.14);border-radius:var(--r-m);padding:14px 12px 10px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.cd-num{font:800 clamp(26px,2.8vw,40px)/1 var(--display);font-stretch:110%;font-variant-numeric:tabular-nums;display:block}
+.cd-unit{font-size:12px;color:#b8a7a1}
+
+/* Rotating scenes, dissolving into the mist */
+.hero{justify-content:center}
+.hero-media{position:absolute;z-index:1;top:0;left:0;right:0;height:min(100%,calc(100vw / 2.35));pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 22%,rgba(0,0,0,.7) 42%,#000 58%),linear-gradient(180deg,transparent 0%,#000 12%,#000 72%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 22%,rgba(0,0,0,.7) 42%,#000 58%),linear-gradient(180deg,transparent 0%,#000 12%,#000 72%,transparent 100%);
+  mask-composite:intersect}
+.hero-media .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity 1.8s ease}
+.hero-media .scene.on{opacity:1}
+.media-rim{position:absolute;inset:0;background:radial-gradient(100% 80% at 70% 45%,transparent 55%,rgba(14,6,7,.45) 100%)}
+.scene-dots{position:absolute;right:0;bottom:44px;display:flex;gap:6px}
+.scene-dot{width:34px;height:20px;padding:8px 0;background:none;border:0;cursor:pointer}
+.scene-dot i{display:block;height:3px;border-radius:3px;background:rgba(255,230,222,.22);overflow:hidden;position:relative}
+.scene-dot i::after{content:"";position:absolute;inset:0;background:#f4ede8;transform:scaleX(0);transform-origin:left}
+.scene-dot.on i::after{animation:fillbar var(--dur,9s) linear forwards}
+.scene-dot.past i::after{transform:scaleX(1)}
+@keyframes fillbar{to{transform:scaleX(1)}}
+
+/* ---------- Status strip ---------- */
+.strip{border-block:1px solid var(--line);background:var(--bg)}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.strip .item{padding:22px 20px;border-left:1px solid var(--line)}
+.strip .item:first-child{border-left:0;padding-left:0}
+.strip .k{font-size:13px;color:var(--muted)}
+.strip .v{font:700 20px/1.25 var(--display);font-stretch:112%;margin-top:4px}
+.strip .v.live{color:var(--crimson-2)}
+
+/* ---------- Sections ---------- */
+section{padding:120px 0}
+.sec-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:56px}
+h2{margin:0;font:800 clamp(38px,5.4vw,76px)/.95 var(--display);font-stretch:118%;letter-spacing:-.02em}
+.sec-head p{margin:0;color:var(--muted);font-size:18px;max-width:32em;justify-self:end}
+
+/* Bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(220px,auto);gap:14px}
+.card{position:relative;overflow:hidden;border-radius:var(--r-l);background:var(--panel);border:1px solid var(--line);padding:28px;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .3s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(227,38,58,.16),transparent 60%)}
+.card:hover::before{opacity:1}
+.card h3{margin:0;font:750 26px/1.05 var(--display);font-stretch:115%}
+.card p{margin:10px 0 0;color:var(--muted);max-width:34em}
+.card .tag{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.card .tag span{border:1px solid var(--line-2);border-radius:999px;padding:4px 10px}
+.c-raid{grid-column:span 4;grid-row:span 2;min-height:460px}
+.c-dng{grid-column:span 2}
+.c-pvp{grid-column:span 2}
+.c-lvl{grid-column:span 3}
+.c-soc{grid-column:span 3}
+.big-stat{font:900 clamp(90px,12vw,170px)/.8 var(--display);font-stretch:130%;letter-spacing:-.03em;color:var(--crimson)}
+.raid-visual{position:absolute;right:-40px;top:-40px;width:62%;opacity:.9;z-index:-1;pointer-events:none}
+.mini-stat{font:850 64px/.9 var(--display);font-stretch:125%}
+
+/* Timeline */
+.timeline{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.timeline::before{content:"";position:absolute;left:0;right:0;top:22px;height:2px;background:var(--line-2)}
+.timeline .fill{position:absolute;left:0;top:22px;height:2px;background:linear-gradient(90deg,var(--crimson),var(--crimson-2));width:var(--p,0%);box-shadow:0 0 16px var(--crimson);transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.step{position:relative;padding-top:56px}
+.step .node{position:absolute;top:12px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--line-2)}
+.step.done .node{border-color:var(--crimson);background:var(--crimson)}
+.step.now .node{border-color:var(--crimson-2);box-shadow:0 0 0 6px rgba(227,38,58,.18)}
+.step .when{font-size:13px;color:var(--muted)}
+.step h4{margin:4px 0 6px;font:750 20px/1.15 var(--display);font-stretch:112%}
+.step p{margin:0;color:var(--muted);font-size:15px}
+
+/* Recruiting */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{border:1px solid var(--line-2);background:var(--panel);border-radius:999px;padding:9px 16px;font-size:14px;cursor:pointer;color:var(--muted);transition:all .2s}
+.chip[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.class-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:980px){.class-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.class-grid{grid-template-columns:1fr}}
+.class-card{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:var(--r-m);padding:20px 20px 18px;overflow:hidden;transition:opacity .35s,transform .35s,filter .35s}
+.class-card.dim{opacity:.22;filter:grayscale(1);transform:scale(.98)}
+.class-card::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:var(--c);opacity:.14;filter:blur(24px)}
+.class-card .top{display:flex;align-items:center;gap:16px}
+.class-icon{width:64px;height:64px;flex:none;border-radius:50%;box-shadow:0 0 0 3px color-mix(in oklab,var(--c) 30%,transparent),0 10px 28px -10px var(--c);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.class-card:hover .class-icon{transform:rotate(-8deg) scale(1.06)}
+.class-name{display:flex;flex:1;justify-content:space-between;align-items:center;gap:10px;min-width:0}
+.class-card h3{margin:0;font:750 22px/1 var(--display);font-stretch:115%}
+.badge{font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
+.badge.open{color:#fff;background:var(--crimson);border-color:var(--crimson)}
+.badge.limited{color:var(--gold);border-color:color-mix(in oklab,var(--gold) 45%,transparent)}
+.roles{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}
+.roles span{font-size:12.5px;color:var(--muted);background:var(--panel-2);padding:4px 9px;border-radius:7px}
+
+/* News */
+.news{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px}
+.post{border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;background:var(--panel);text-decoration:none;display:flex;flex-direction:column;transition:border-color .2s,transform .3s}
+.post:hover{border-color:var(--line-2);transform:translateY(-3px)}
+.post .art{aspect-ratio:16/10;position:relative;overflow:hidden}
+.post:first-child .art{aspect-ratio:16/11}
+.post .body{padding:20px 22px 24px}
+.post .meta{font-size:13px;color:var(--muted)}
+.post h3{margin:6px 0 0;font:700 21px/1.2 var(--display);font-stretch:108%}
+.post:first-child h3{font-size:28px}
+
+/* Join */
+.join{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:start}
+.join-copy .perks{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px}
+.perks li{display:flex;gap:14px;color:var(--muted)}
+.perks svg{flex:none;width:22px;height:22px;color:var(--crimson-2);margin-top:2px}
+.perks strong{color:var(--text);font-weight:600}
+.wizard{border:1px solid var(--line-2);border-radius:var(--r-l);background:var(--panel);padding:28px;box-shadow:0 30px 80px -40px rgba(227,38,58,.35)}
+.progress{display:flex;gap:6px;margin-bottom:24px}
+.progress i{flex:1;height:4px;border-radius:4px;background:var(--line-2);overflow:hidden;position:relative}
+.progress i::after{content:"";position:absolute;inset:0;background:var(--crimson);transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.progress i.on::after{transform:scaleX(1)}
+.wstep{display:none}
+.wstep.active{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.wstep h3{margin:0 0 4px;font:750 24px/1.1 var(--display);font-stretch:112%}
+.wstep .sub{margin:0 0 20px;color:var(--muted);font-size:15px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:grid;gap:6px;font-size:13.5px;color:var(--muted)}
+.field.full{grid-column:1/-1}
+input,select,textarea{font:15.5px/1.4 var(--body);color:var(--text);background:var(--bg-2);border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;width:100%;transition:border-color .2s,box-shadow .2s}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson);box-shadow:0 0 0 4px rgba(227,38,58,.15)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:inline-block;border:1px solid var(--line-2);border-radius:999px;padding:9px 15px;font-size:14px;color:var(--muted);transition:all .15s}
+.seg input:checked+span{background:var(--text);color:var(--bg);border-color:var(--text)}
+.seg input:focus-visible+span{outline:2px solid var(--crimson-2);outline-offset:2px}
+.wnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:24px}
+.err{color:var(--crimson-2);font-size:14px;min-height:1.2em}
+.result pre{white-space:pre-wrap;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg-2);border:1px solid var(--line-2);border-radius:14px;padding:16px;margin:0 0 14px;overflow-x:auto}
+
+/* FAQ */
+.faq{max-width:860px}
+details{border-top:1px solid var(--line)}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:22px 0;display:flex;justify-content:space-between;gap:20px;font:650 20px/1.3 var(--display);font-stretch:108%}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:300 28px/1 var(--body);color:var(--muted);transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:0 0 22px;color:var(--muted);max-width:44em}
+
+/* Final CTA */
+.final{padding:0 0 120px}
+.final-card{position:relative;overflow:hidden;border-radius:36px;padding:clamp(40px,7vw,96px);min-height:min(620px,80vh);display:flex;flex-direction:column;justify-content:center;background:#140809;color:#f4ede8;isolation:isolate;border:1px solid rgba(255,230,222,.1)}
+.final-media{position:absolute;inset:0;z-index:-1}
+.final-media video{width:100%;height:100%;object-fit:cover;object-position:60% 50%;display:block}
+.final-media::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(20,8,9,.88) 0%,rgba(20,8,9,.6) 38%,rgba(20,8,9,.08) 72%),
+  linear-gradient(0deg,rgba(20,8,9,.55) 0%,transparent 45%),
+  linear-gradient(180deg,rgba(227,38,58,.12),transparent 50%)}
+.final-card h2{font-size:clamp(44px,8vw,120px);max-width:10ch}
+.final-card p{color:#cdbdb7;max-width:30em;font-size:18px;margin:22px 0 30px}
+.final-card .btn-ghost{background:rgba(255,240,235,.06);border-color:rgba(255,230,222,.18);color:#f4ede8}
+
+footer{border-top:1px solid var(--line);padding:40px 0 48px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+footer nav{display:flex;gap:18px;flex-wrap:wrap}
+footer a{text-decoration:none}
+footer a:hover{color:var(--text)}
+.theme-toggle{background:var(--panel);border:1px solid var(--line-2);border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--muted);font-size:13.5px}
+
+/* Command palette */
+.palette{position:fixed;inset:0;z-index:100;display:none;align-items:flex-start;justify-content:center;padding:14vh 16px 16px;background:rgba(8,3,4,.55);backdrop-filter:blur(6px)}
+.palette.open{display:flex}
+.pal-box{width:min(620px,100%);background:color-mix(in oklab,var(--bg) 94%,transparent);border:1px solid var(--line-2);border-radius:20px;box-shadow:0 40px 120px -20px rgba(0,0,0,.7);overflow:hidden;animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(-6px)}}
+.pal-box input{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:18px 20px;font-size:17px;box-shadow:none}
+.pal-box input:focus{box-shadow:none}
+.pal-list{list-style:none;margin:0;padding:8px;max-height:52vh;overflow:auto}
+.pal-list li{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;cursor:pointer;color:var(--muted)}
+.pal-list li.sel{background:var(--panel-2);color:var(--text)}
+.pal-list .grp{font-size:12px;color:var(--faint)}
+.pal-empty{padding:18px 20px;color:var(--muted)}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;z-index:120;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:999px;font-size:14.5px;font-weight:500;transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Mobile menu */
+.mnav{position:fixed;inset:0;z-index:90;background:var(--bg);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 90px) 24px 24px}
+.mnav.open{display:flex}
+.mnav a{font:800 40px/1.25 var(--display);font-stretch:118%;text-decoration:none}
+
+@media (max-width:980px){
+  .nav-links,.kbd-btn{display:none}
+  .menu-btn{display:grid;place-items:center}
+  .sec-head,.join{grid-template-columns:1fr}
+  .hero{justify-content:flex-end}
+  .hero-text{max-width:100%}
+  .hero-inner{padding:46vw 0 36px;min-height:auto}
+  .hero-text{margin-block:0}
+  .hero-launch{padding-top:36px}
+  .scene-dots{top:calc(46vw - 34px);bottom:auto}
+  .final-media video{object-position:65% 50%}
+  .final-media::after{background:linear-gradient(0deg,rgba(20,8,9,.9) 0%,rgba(20,8,9,.55) 55%,rgba(20,8,9,.15) 100%)}
+  .final-card{justify-content:flex-end}
+  .hero-media{top:0;bottom:auto;left:0;width:100%;height:56vw;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 55%,transparent 100%)}
+  .sec-head p{justify-self:start}
+  .bento{grid-template-columns:1fr 1fr}
+  .c-raid{grid-column:1/-1;min-height:380px}
+  .c-dng,.c-pvp,.c-lvl,.c-soc{grid-column:span 1}
+  .timeline{grid-template-columns:1fr;gap:0}
+  .timeline::before,.timeline .fill{left:10px;right:auto;top:0;bottom:0;width:2px;height:auto}
+  .timeline .fill{height:var(--p,0%);bottom:auto}
+  .step{padding:0 0 32px 44px}
+  .step .node{top:2px}
+  .news{grid-template-columns:1fr}
+  .strip .wrap{grid-template-columns:1fr 1fr}
+  .strip .item:nth-child(3){border-left:0;padding-left:0}
+  .strip .item:nth-child(n+3){border-top:1px solid var(--line)}
+  section{padding:84px 0}
+}
+@media (max-width:600px){
+  .bento{grid-template-columns:1fr}
+  .c-dng,.c-pvp,.c-lvl,.c-soc{grid-column:1/-1}
+  .fields{grid-template-columns:1fr}
+  .cd-grid{grid-template-columns:repeat(4,1fr)}
+  .nav .btn-primary{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Blood Oath home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 L28 8 V17 C28 24 22.5 28.5 16 30 C9.5 28.5 4 24 4 17 V8 Z" fill="#e3263a"/><path d="M16 8 C19 13 21 16 21 19 A5 5 0 0 1 11 19 C11 16 13 13 16 8Z" fill="#fff"/></svg>
+      Blood Oath
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#programs">Programs</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#recruiting">Recruiting</a>
+      <a href="#news">News</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-right">
+      <button class="kbd-btn" id="openPalette" aria-label="Open quick navigation">Jump to <kbd id="kbdHint">⌘K</kbd></button>
+      <a class="btn btn-primary" href="#join">Apply</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="mnav" id="mnav" aria-label="Mobile">
+  <a href="#programs">Programs</a><a href="#roadmap">Roadmap</a><a href="#recruiting">Recruiting</a><a href="#news">News</a><a href="#faq">FAQ</a><a href="#join" style="color:var(--crimson-2)">Apply</a>
+</nav>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="hero">
+    <canvas id="shader" aria-hidden="true"></canvas>
+    <div class="hero-media" aria-hidden="true">
+      <video class="scene on" muted playsinline preload="none" poster="assets/video/orgrimmar.jpg"></video>
+      <video class="scene" muted playsinline preload="none" poster="assets/video/cliffs.jpg"></video>
+      <video class="scene" muted playsinline preload="none" poster="assets/video/tower.jpg"></video>
+      <video class="scene" muted playsinline preload="none" poster="assets/video/azeroth.jpg"></video>
+      <div class="media-rim"></div>
+    </div>
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <span class="pill"><span class="dot"></span><span id="pillText">Forming now for World of Warcraft: Forever</span></span>
+        <div class="lockup">
+          <span class="horde-mark" aria-hidden="true"></span>
+          <h1 class="wordmark" id="wordmark" aria-label="Blood Oath"><span class="word" aria-hidden="true">Blood</span><span class="word" aria-hidden="true">Oath</span></h1>
+        </div>
+        <p class="hero-lede">A Horde guild built for the long game. We level together, run dungeons whenever someone needs a group, and raid 10, 20 and, as they open, 40-player content as one roster.</p>
+      </div>
+      <div class="hero-launch">
+        <div class="cta">
+          <a class="btn btn-primary btn-lg" href="#join">Take the oath</a>
+          <a class="btn btn-ghost btn-lg" id="discordHero" href="#">Join the Discord</a>
+        </div>
+        <div class="countdown" aria-live="off">
+          <div class="cd-grid">
+            <div class="cd-cell"><span class="cd-num" id="cdD">00</span><span class="cd-unit">days</span></div>
+            <div class="cd-cell"><span class="cd-num" id="cdH">00</span><span class="cd-unit">hours</span></div>
+            <div class="cd-cell"><span class="cd-num" id="cdM">00</span><span class="cd-unit">minutes</span></div>
+            <div class="cd-cell"><span class="cd-num" id="cdS">00</span><span class="cd-unit">seconds</span></div>
+          </div>
+          <span class="label" id="cdLabel">Until Forever launches · Nov 4</span>
+        </div>
+      </div>
+      <div class="scene-dots" id="sceneDots"><button class="scene-dot on" type="button" aria-label="Show scene 1"><i></i></button><button class="scene-dot" type="button" aria-label="Show scene 2"><i></i></button><button class="scene-dot" type="button" aria-label="Show scene 3"><i></i></button><button class="scene-dot" type="button" aria-label="Show scene 4"><i></i></button></div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <div class="wrap">
+      <div class="item"><div class="k">Faction</div><div class="v">Horde</div></div>
+      <div class="item"><div class="k">Realm</div><div class="v" id="realm">TBD</div></div>
+      <div class="item"><div class="k">Members signed</div><div class="v" id="members">0</div></div>
+      <div class="item"><div class="k">Recruiting</div><div class="v live">Open</div></div>
+    </div>
+  </div>
+
+  <!-- PROGRAMS -->
+  <section id="programs">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>One guild. Every way to play.</h2>
+        <p>Raid night is the backbone, but most of the game happens between pulls. Pick your lane or run all of them.</p>
+      </div>
+      <div class="bento">
+        <article class="card c-raid">
+          <svg class="raid-visual" viewBox="0 0 400 400" aria-hidden="true">
+            <defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e3263a" stop-opacity=".55"/><stop offset="1" stop-color="#e3263a" stop-opacity="0"/></radialGradient></defs>
+            <circle cx="200" cy="200" r="200" fill="url(#rg)"/>
+            <g fill="none" stroke="#e3263a" stroke-opacity=".5">
+              <circle cx="200" cy="200" r="150"/><circle cx="200" cy="200" r="110" stroke-dasharray="4 8"/><circle cx="200" cy="200" r="70"/>
+            </g>
+            <g fill="#ff4d5e" id="raidDots"></g>
+          </svg>
+          <div class="tag"><span>10 · 20 · 40-player</span><span>Schedule TBD</span></div>
+          <div>
+            <div class="big-stat">40</div>
+            <h3>Raiding</h3>
+            <p>We raid the new 10 and 20-player content from the start and step up to 40-player raids as they open. Nights, times and loot rules get settled with the roster before the first pull.</p>
+          </div>
+        </article>
+        <article class="card c-dng">
+          <div class="mini-stat">9</div>
+          <div><h3>Dungeons on demand</h3><p>No fixed schedule. Need a group? Call it out in Discord and whoever&#39;s on jumps in, from the first leveling instance to endgame.</p></div>
+        </article>
+        <article class="card c-pvp">
+          <div class="tag"><span>World PvP</span><span>Battlegrounds</span></div>
+          <div><h3>PvP</h3><p>Premade battleground nights and a standing response when the Alliance camps our quest hubs.</p></div>
+        </article>
+        <article class="card c-lvl">
+          <div class="tag"><span>Launch night</span><span>1–60</span></div>
+          <div><h3>Leveling crew</h3><p>Nobody levels alone. We group up for elites, share quest routes and keep a running board of who's where so you always have a party.</p></div>
+        </article>
+        <article class="card c-soc">
+          <div class="tag"><span>Crafting</span><span>Guild bank</span><span>Events</span></div>
+          <div><h3>Crafters &amp; social</h3><p>A shared crafting directory, a guild bank that funds raid consumables, and weekend events that have nothing to do with parses.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="roadmap" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>The road to 60</h2>
+        <p>Where the guild is right now, and what happens next.</p>
+      </div>
+      <div class="timeline" id="timeline"><div class="fill" id="tlFill"></div></div>
+    </div>
+  </section>
+
+  <!-- RECRUITING -->
+  <section id="recruiting" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Who we need</h2>
+        <p>Every class is welcome for leveling and dungeons. This board shows what the raid roster needs most.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter by role">
+        <button class="chip" data-role="All" aria-pressed="true">All roles</button>
+        <button class="chip" data-role="Tank" aria-pressed="false">Tank</button>
+        <button class="chip" data-role="Healer" aria-pressed="false">Healer</button>
+        <button class="chip" data-role="Melee" aria-pressed="false">Melee DPS</button>
+        <button class="chip" data-role="Ranged" aria-pressed="false">Ranged DPS</button>
+      </div>
+      <div class="class-grid" id="classGrid"></div>
+    </div>
+  </section>
+
+  <!-- NEWS -->
+  <section id="news" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>From the war room</h2>
+        <p>Announcements, beta notes and raid recaps.</p>
+      </div>
+      <div class="news" id="newsGrid"></div>
+    </div>
+  </section>
+
+  <!-- JOIN -->
+  <section id="join" style="padding-top:0">
+    <div class="wrap join">
+      <div class="join-copy">
+        <h2>Take the oath</h2>
+        <p style="color:var(--muted);font-size:18px;margin:20px 0 0;max-width:30em">Three quick steps. At the end you'll get a ready-made application to post in our Discord, and an officer will reach out within a day or two.</p>
+        <ul class="perks">
+          <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Day-one invite.</strong> Charter signed before launch, so you're in the guild the moment you log in.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Funded consumables.</strong> The guild bank helps cover flasks and food for raids.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Adults with lives.</strong> Raid times get picked with the roster, and no guilt for missing a week.</span></li>
+        </ul>
+      </div>
+
+      <form class="wizard" id="wizard" novalidate>
+        <div class="progress" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+
+        <fieldset class="wstep active" data-step="0" style="border:0;padding:0;margin:0">
+          <legend class="sr">Your character</legend>
+          <h3>Your character</h3><p class="sub">What you're rolling on day one.</p>
+          <div class="fields">
+            <label class="field">Character name<input name="name" autocomplete="off" required></label>
+            <label class="field">Discord username<input name="discord" autocomplete="off" required></label>
+            <label class="field">Race<select name="race" required><option value="">Choose a race</option><option>Orc</option><option>Troll</option><option>Tauren</option><option>Undead</option><option>Undecided</option></select></label>
+            <label class="field">Class<select name="cls" id="clsSelect" required><option value="">Choose a class</option></select></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="wstep" data-step="1" style="border:0;padding:0;margin:0">
+          <legend class="sr">How you play</legend>
+          <h3>How you play</h3><p class="sub">Pick your main role and what you want out of the guild.</p>
+          <div class="field full" style="margin-bottom:18px">Main role
+            <div class="seg" role="radiogroup">
+              <label><input type="radio" name="role" value="Tank"><span>Tank</span></label>
+              <label><input type="radio" name="role" value="Healer"><span>Healer</span></label>
+              <label><input type="radio" name="role" value="Melee DPS"><span>Melee DPS</span></label>
+              <label><input type="radio" name="role" value="Ranged DPS"><span>Ranged DPS</span></label>
+            </div>
+          </div>
+          <div class="field full">Interested in (pick any)
+            <div class="seg">
+              <label><input type="checkbox" name="focus" value="Raiding"><span>Raiding</span></label>
+              <label><input type="checkbox" name="focus" value="Dungeons"><span>Dungeons</span></label>
+              <label><input type="checkbox" name="focus" value="PvP"><span>PvP</span></label>
+              <label><input type="checkbox" name="focus" value="Leveling"><span>Leveling</span></label>
+              <label><input type="checkbox" name="focus" value="Crafting"><span>Crafting</span></label>
+              <label><input type="checkbox" name="focus" value="Social"><span>Social</span></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="wstep" data-step="2" style="border:0;padding:0;margin:0">
+          <legend class="sr">About you</legend>
+          <h3>About you</h3><p class="sub">History, availability, who sent you. Keep it short.</p>
+          <div class="fields">
+            <label class="field full">Past WoW experience<input name="exp" placeholder="e.g. Vanilla, Classic Era, SoD, retail raiding"></label>
+            <label class="field full">When are you usually online?<input name="avail" placeholder="e.g. weeknights after 8 ET, weekends"></label>
+            <label class="field full">Anything else<textarea name="about" placeholder="Who invited you, what you're excited for…"></textarea></label>
+          </div>
+        </fieldset>
+
+        <div class="wstep result" data-step="3">
+          <h3>Your application is ready</h3><p class="sub">Copy it and paste it into <strong>#applications</strong> on our Discord.</p>
+          <pre id="appText"></pre>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" type="button" id="copyApp">Copy application</button>
+            <a class="btn btn-ghost" id="discordApply" href="#">Open Discord</a>
+          </div>
+        </div>
+
+        <div class="wnav" id="wnav">
+          <button class="btn btn-ghost" type="button" id="back" style="visibility:hidden">Back</button>
+          <span class="err" id="werr" role="alert"></span>
+          <button class="btn btn-primary" type="submit" id="next">Continue</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2>Questions</h2><p>Ask anything else in Discord.</p></div>
+      <div class="faq" id="faqList"></div>
+    </div>
+  </section>
+
+  <div class="final">
+    <div class="wrap">
+      <div class="final-card">
+        <div class="final-media" aria-hidden="true">
+          <video id="finalVideo" muted loop playsinline preload="none" poster="assets/video/azeroth.jpg"></video>
+        </div>
+        <h2>Azeroth is waiting.</h2>
+        <p>Sign the charter before launch and log in on day one with a guild already behind you.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn-primary btn-lg" href="#join">Take the oath</a>
+          <a class="btn btn-ghost btn-lg" id="discordFinal" href="#">Join the Discord</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Blood Oath · bloodoathguild.com · Fan-run guild. World of Warcraft is a trademark of Blizzard Entertainment.</span>
+    <nav aria-label="Footer"><a href="#programs">Programs</a><a href="#recruiting">Recruiting</a><a href="#join">Apply</a><button class="theme-toggle" id="themeToggle" type="button">Theme: auto</button></nav>
+  </div>
+</footer>
+
+<div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Quick navigation">
+  <div class="pal-box">
+    <input id="palInput" placeholder="Where do you want to go?" autocomplete="off" aria-label="Search">
+    <ul class="pal-list" id="palList" role="listbox"></ul>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const CLASS_ICONS = {"Warrior": "assets/icons/warrior.webp", "Shaman": "assets/icons/shaman.webp", "Priest": "assets/icons/priest.webp", "Paladin": "assets/icons/paladin.webp", "Druid": "assets/icons/druid.webp", "Mage": "assets/icons/mage.webp", "Warlock": "assets/icons/warlock.webp", "Hunter": "assets/icons/hunter.webp", "Rogue": "assets/icons/rogue.webp"};
+
+/* ================= EDIT GUILD DETAILS HERE ================= */
+const GUILD = {
+  realm: "TBD",
+  membersSigned: 0,
+  discordUrl: "#",                              // paste your Discord invite
+  launch: "2026-11-04T15:00:00-05:00",          // adjust once Blizzard posts the exact time
+  roadmap: [
+    { when: "Sep 17", title: "Beta opens",       text: "Officers test classes, routes and the new zones.", state: "done" },
+    { when: "Now",    title: "Charter forming",  text: "Recruiting a founding roster and locking in a realm.", state: "now" },
+    { when: "Nov 4",  title: "Launch night",     text: "Guild formed at login, leveling groups go out together.", state: "" },
+    { when: "Week 2+",title: "Dungeon groups",   text: "Running instances together as people hit them on the way to 60.", state: "" },
+    { when: "At 60",  title: "First raids",      text: "10 and 20-player first, 40-player as they open. Schedule set with the roster.", state: "" }
+  ],
+  // status: open | limited | closed · roles: Tank, Healer, Melee, Ranged
+  classes: [
+    { name:"Warrior", color:"#C79C6E", roles:["Tank","Melee"],         status:"open" },
+    { name:"Shaman",  color:"#0070DE", roles:["Healer","Melee","Ranged"], status:"open" },
+    { name:"Priest",  color:"#E6E1DA", roles:["Healer","Ranged"],      status:"open" },
+    { name:"Paladin", color:"#F58CBA", roles:["Tank","Healer","Melee"], status:"limited" },
+    { name:"Druid",   color:"#FF7D0A", roles:["Tank","Healer","Melee","Ranged"], status:"limited" },
+    { name:"Mage",    color:"#69CCF0", roles:["Ranged"],               status:"limited" },
+    { name:"Warlock", color:"#9482C9", roles:["Ranged"],               status:"limited" },
+    { name:"Hunter",  color:"#ABD473", roles:["Ranged"],               status:"limited" },
+    { name:"Rogue",   color:"#FFF569", roles:["Melee"],                status:"closed" }
+  ],
+  news: [
+    { date:"Sep 21, 2026", tag:"Announcement", title:"Blood Oath is forming for Forever", hue: 355 },
+    { date:"Sep 19, 2026", tag:"Beta notes",   title:"First impressions from the beta", hue: 20 },
+    { date:"Sep 15, 2026", tag:"Guide",        title:"Our launch night plan, step by step", hue: 335 }
+  ],
+  faq: [
+    ["Do I need raid experience?", "No. We care about showing up prepared and being good to play with. We'll teach the fights."],
+    ["What's the raid schedule?", "Still to be decided. Raid nights and times get set with the roster once people are hitting 60, and we&#39;ll announce them in Discord. We&#39;ll run 10 and 20-player raids from the start and 40-player raids as they open."],
+    ["Can I join if I only want to level and do dungeons?", "Yes. Plenty of members never raid. You'll still get groups, guild runs and a place to hang out."],
+    ["How does loot work?", "Our loot system is posted in Discord before the first raid and applied the same way to everyone, officers included."],
+    ["Is there an age requirement?", "We're an adult guild, 18 and up."]
+  ]
+};
+/* =========================================================== */
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Config wiring */
+$("#realm").textContent = GUILD.realm;
+$("#members").textContent = GUILD.membersSigned;
+["#discordHero","#discordFinal","#discordApply"].forEach(id => {
+  const a = $(id); a.href = GUILD.discordUrl;
+  if (GUILD.discordUrl !== "#") { a.target = "_blank"; a.rel = "noopener"; }
+});
+
+/* Toast */
+let tt; function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),2600); }
+
+/* Nav scroll state */
+const nav = $("#nav");
+const onScroll = () => nav.classList.toggle("scrolled", scrollY > 30);
+addEventListener("scroll", onScroll, { passive:true }); onScroll();
+
+/* Mobile menu */
+const mnav = $("#mnav"), menuBtn = $("#menuBtn");
+menuBtn.addEventListener("click", () => { const o = mnav.classList.toggle("open"); menuBtn.setAttribute("aria-expanded", o); document.body.style.overflow = o ? "hidden" : ""; });
+mnav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { mnav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", false); document.body.style.overflow = ""; }));
+
+/* Wordmark: letters widen near the cursor */
+(function(){
+  const wm = $("#wordmark");
+  wm.querySelectorAll(".word").forEach(w => { const t = w.textContent; w.textContent = ""; [...t].forEach(c => { const s = document.createElement("span"); s.className = "ch"; s.textContent = c; w.appendChild(s); }); });
+  const chars = [...wm.querySelectorAll(".ch")];
+  // entrance: letters expand from condensed
+  chars.forEach((c,i) => { c.style.fontVariationSettings = '"wdth" 50,"wght" 300'; setTimeout(() => c.style.fontVariationSettings = '"wdth" 100,"wght" 900', reduced ? 0 : 150 + i*60); });
+  if (reduced || matchMedia("(hover: none)").matches) return;
+  let raf;
+  addEventListener("pointermove", e => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      chars.forEach(c => {
+        const r = c.getBoundingClientRect();
+        const d = Math.hypot(e.clientX - (r.left + r.width/2), e.clientY - (r.top + r.height/2));
+        const k = Math.max(0, 1 - d/420);
+        c.style.fontVariationSettings = `"wdth" ${Math.round(100 + k*30)},"wght" 900`;
+      });
+    });
+  }, { passive:true });
+})();
+
+/* Hero shader: slow crimson smoke */
+(function(){
+  const cv = $("#shader"); const gl = cv.getContext("webgl", { antialias:false, premultipliedAlpha:false });
+  if (!gl) { cv.style.background = "radial-gradient(120% 90% at 70% 20%,#5a0d14,#0e0607 60%)"; return; }
+  const vs = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+  const fs = `precision highp float;uniform vec2 r;uniform float t;uniform vec2 m;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<6;i++){v+=a*n(p);p=p*2.02+vec2(1.7,9.2);a*=.5;}return v;}
+  void main(){vec2 uv=gl_FragCoord.xy/r;vec2 p=(gl_FragCoord.xy-.5*r)/r.y;
+    float T=t*.045;vec2 q=vec2(fbm(p*1.4+T),fbm(p*1.4-T+5.2));
+    vec2 w=vec2(fbm(p*1.6+2.*q+vec2(1.7,9.2)+T*1.3),fbm(p*1.6+2.*q+vec2(8.3,2.8)-T));
+    w+= (m-.5)*.25;
+    float f=fbm(p*1.2+2.4*w);
+    vec3 col=mix(vec3(.055,.024,.027),vec3(.42,.03,.07),smoothstep(.35,.85,f));
+    col=mix(col,vec3(.95,.18,.22),smoothstep(.72,1.05,f)*.75);
+    col+=vec3(.9,.25,.2)*pow(max(0.,f-.78),3.)*2.2;
+    float v=smoothstep(1.25,.25,length((uv-vec2(.62,.6))*vec2(1.2,1.)));
+    col*=.35+.75*v;
+    col+= (h(gl_FragCoord.xy+t)-.5)*.025;
+    gl_FragColor=vec4(col,1.);}`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.style.background = "radial-gradient(120% 90% at 70% 20%,#5a0d14,#0e0607 60%)"; return; }
+  gl.useProgram(pr);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const uR = gl.getUniformLocation(pr, "r"), uT = gl.getUniformLocation(pr, "t"), uM = gl.getUniformLocation(pr, "m");
+  let mx=.5,my=.5,tx=.5,ty=.5, visible=true, start=performance.now();
+  addEventListener("pointermove", e => { tx = e.clientX/innerWidth; ty = 1 - e.clientY/innerHeight; }, { passive:true });
+  function size(){ const dpr = Math.min(devicePixelRatio||1, 1.5) * .6; cv.width = Math.floor(cv.clientWidth*dpr); cv.height = Math.floor(cv.clientHeight*dpr); gl.viewport(0,0,cv.width,cv.height); }
+  addEventListener("resize", size); size();
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !reduced) requestAnimationFrame(frame); }).observe(cv);
+  function frame(now){
+    mx += (tx-mx)*.03; my += (ty-my)*.03;
+    gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, reduced ? 40 : (now-start)/1000 + 40); gl.uniform2f(uM, mx, my);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (visible && !reduced) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* Hero scenes: rotate between the gameplay clips */
+const MEDIA = {"orgrimmar": {"mp4": "assets/video/orgrimmar.mp4"}, "cliffs": {"mp4": "assets/video/cliffs.mp4"}, "tower": {"mp4": "assets/video/tower.mp4"}, "azeroth": {"mp4": "assets/video/azeroth.mp4"}};
+const SCENE_ORDER = ["orgrimmar","cliffs","tower","azeroth"];
+const SCENE_SECONDS = 9;
+const VFMT = "mp4";
+const mediaURL = name => MEDIA[name][VFMT];
+
+(function(){
+  const vids = $$(".hero-media .scene"), dots = $$(".scene-dot");
+  let cur = 0, timer = null, visible = true;
+  const load = k => { const v = vids[k]; if (!v.src) { v.src = mediaURL(SCENE_ORDER[k]); v.loop = true; v.load(); } return v; };
+  load(0);
+  if (reduced) { vids[0].addEventListener("loadeddata", () => { vids[0].currentTime = 1; }, { once:true }); dots.forEach(d => d.hidden = true); return; }
+  document.documentElement.style.setProperty("--dur", SCENE_SECONDS + "s");
+  function markDots(){ dots.forEach((d,k) => { d.classList.remove("on","past"); void d.offsetWidth; if (k < cur) d.classList.add("past"); if (k === cur) d.classList.add("on"); }); }
+  function show(k){
+    if (k === cur) return;
+    const prev = vids[cur], next = load(k);
+    next.currentTime = 0;
+    next.play().catch(()=>{});
+    vids.forEach(v => v.classList.toggle("on", v === next));
+    cur = k; markDots();
+    setTimeout(() => { if (prev !== vids[cur]) prev.pause(); }, 2000);
+    schedule();
+  }
+  function schedule(){
+    clearTimeout(timer); if (!visible) return;
+    timer = setTimeout(() => show((cur + 1) % vids.length), SCENE_SECONDS * 1000);
+    // warm up the next clip a few seconds early
+    setTimeout(() => load((cur + 1) % vids.length), 3000);
+  }
+  dots.forEach((d,k) => d.addEventListener("click", () => show(k)));
+  vids[0].play().catch(()=>{}); markDots(); schedule();
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible) { vids[cur].play().catch(()=>{}); markDots(); schedule(); }
+    else { clearTimeout(timer); vids[cur].pause(); }
+  }).observe($(".hero-media"));
+})();
+
+/* Final CTA video: loads near the viewport, plays only while on screen */
+(function(){
+  const v = $("#finalVideo");
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !v.src) { v.src = mediaURL("azeroth"); v.load(); }
+    if (reduced) return;
+    e.isIntersecting ? v.play().catch(()=>{}) : v.pause();
+  }, { rootMargin:"200px 0px", threshold:0 }).observe(v);
+})();
+
+/* Countdown */
+(function(){
+  const target = new Date(GUILD.launch).getTime(); const pad = n => String(n).padStart(2,"0");
+  function tick(){
+    let d = Math.max(0, target - Date.now());
+    if (d === 0) { $("#cdLabel").textContent = "Forever is live. Log in and whisper an officer."; $("#pillText").textContent = "Live now on World of Warcraft: Forever"; }
+    const D = Math.floor(d/864e5); d -= D*864e5; const H = Math.floor(d/36e5); d -= H*36e5; const M = Math.floor(d/6e4); d -= M*6e4; const S = Math.floor(d/1e3);
+    $("#cdD").textContent = pad(D); $("#cdH").textContent = pad(H); $("#cdM").textContent = pad(M); $("#cdS").textContent = pad(S);
+  }
+  tick(); setInterval(tick, 1000);
+})();
+
+/* Bento spotlight */
+$$(".card").forEach(c => c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX-r.left)+"px"); c.style.setProperty("--my", (e.clientY-r.top)+"px"); }));
+/* Raid formation dots: rings of 10, 20 and 40 */
+(function(){ const g = $("#raidDots"); let s = ""; [[10,62,6,1],[10,108,5,.8],[20,158,4.2,.6]].forEach(([n,r,sz,o],ri) => { for (let k=0;k<n;k++){ const a = k/n*Math.PI*2 + ri*.16; s += `<circle cx="${(200+Math.cos(a)*r).toFixed(1)}" cy="${(200+Math.sin(a)*r).toFixed(1)}" r="${sz}" opacity="${o}"/>`; } }); g.innerHTML = s + `<circle cx="200" cy="200" r="12" fill="#f4ede8"/>`; })();
+(function(){ const g = $("#raidDots"); let s = ""; for (let i=0;i<20;i++){ const ring = i<8 ? 70 : 150; const n = i<8 ? 8 : 12; const k = i<8 ? i : i-8; const a = k/n*Math.PI*2 + (i<8?0:.26); s += `<circle cx="${200+Math.cos(a)*ring}" cy="${200+Math.sin(a)*ring}" r="${i<8?6:5}" opacity="${i<8?1:.75}"/>`; } g.innerHTML = s + `<circle cx="200" cy="200" r="12" fill="#f4ede8"/>`; })();
+
+/* Roadmap */
+(function(){
+  const tl = $("#timeline");
+  GUILD.roadmap.forEach(s => { const d = document.createElement("div"); d.className = "step " + s.state; d.innerHTML = `<span class="node"></span><div class="when">${s.when}</div><h4>${s.title}</h4><p>${s.text}</p>`; tl.appendChild(d); });
+  const idx = GUILD.roadmap.findIndex(s => s.state === "now"); const pct = idx < 0 ? 0 : ((idx + .5) / GUILD.roadmap.length) * 100;
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $("#tlFill").style.setProperty("--p", pct + "%"); o.disconnect(); } }, { threshold:.4 }).observe(tl);
+})();
+
+/* Recruiting */
+(function(){
+  const grid = $("#classGrid"); const lbl = { open:"Open", limited:"Limited", closed:"Closed" };
+  const roleName = { Tank:"Tank", Healer:"Healer", Melee:"Melee DPS", Ranged:"Ranged DPS" };
+  GUILD.classes.forEach(c => {
+    const el = document.createElement("div"); el.className = "class-card"; el.style.setProperty("--c", c.color); el.dataset.roles = c.roles.join(",");
+    el.innerHTML = `<div class="top"><img class="class-icon" src="${CLASS_ICONS[c.name] || ""}" alt="" width="64" height="64"><div class="class-name"><h3>${c.name}</h3><span class="badge ${c.status}">${lbl[c.status]}</span></div></div><div class="roles">${c.roles.map(r=>`<span>${roleName[r]}</span>`).join("")}</div>`;
+    grid.appendChild(el);
+    const o = document.createElement("option"); o.textContent = c.name; $("#clsSelect").appendChild(o);
+  });
+  $$(".chip").forEach(ch => ch.addEventListener("click", () => {
+    $$(".chip").forEach(x => x.setAttribute("aria-pressed", x === ch)); const r = ch.dataset.role;
+    $$(".class-card").forEach(card => card.classList.toggle("dim", r !== "All" && !card.dataset.roles.split(",").includes(r)));
+  }));
+})();
+
+/* News */
+(function(){
+  $("#newsGrid").innerHTML = GUILD.news.map((n,i) => `
+    <a class="post" href="#news" data-soon>
+      <div class="art" style="background:
+        radial-gradient(80% 90% at ${30+i*25}% 20%, hsl(${n.hue} 80% 45% / .9), transparent 60%),
+        radial-gradient(70% 70% at ${80-i*20}% 90%, hsl(${n.hue+20} 70% 30% / .9), transparent 60%),
+        linear-gradient(135deg, #1a0a0c, #0e0607)">
+        <svg viewBox="0 0 400 250" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;opacity:.35" aria-hidden="true"><path d="M0 ${190-i*20} C 100 ${150+i*10}, 220 ${230-i*15}, 400 ${140+i*20} L400 250 L0 250Z" fill="#0e0607"/></svg>
+      </div>
+      <div class="body"><div class="meta">${n.tag} · ${n.date}</div><h3>${n.title}</h3></div>
+    </a>`).join("");
+  $$("[data-soon]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); toast("Full posts arrive once the news section is wired up."); }));
+})();
+
+/* FAQ */
+$("#faqList").innerHTML = GUILD.faq.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("");
+
+/* Application wizard */
+(function(){
+  const form = $("#wizard"), steps = $$(".wstep"), bars = $$(".progress i"), back = $("#back"), next = $("#next"), err = $("#werr");
+  let cur = 0;
+  function show(i){
+    cur = i; steps.forEach((s,k) => s.classList.toggle("active", k === i)); bars.forEach((b,k) => b.classList.toggle("on", k <= i));
+    back.style.visibility = i > 0 && i < 3 ? "visible" : "hidden";
+    next.textContent = i === 2 ? "Create application" : "Continue";
+    $("#wnav").style.display = i === 3 ? "none" : "flex"; err.textContent = "";
+  }
+  function validate(i){
+    const f = new FormData(form);
+    if (i === 0) { const miss = [["name","character name"],["discord","Discord username"],["race","race"],["cls","class"]].filter(([k]) => !String(f.get(k)||"").trim()).map(([,l])=>l); if (miss.length) return "Add your " + miss.join(", ") + " to continue."; }
+    if (i === 1 && !f.get("role")) return "Pick a main role to continue.";
+    return "";
+  }
+  form.addEventListener("submit", e => {
+    e.preventDefault(); const m = validate(cur); if (m) { err.textContent = m; return; }
+    if (cur < 2) return show(cur + 1);
+    const f = new FormData(form); const focus = f.getAll("focus");
+    $("#appText").textContent =
+`**Blood Oath application**
+Character: ${f.get("name").trim()} (${f.get("race")} ${f.get("cls")})
+Discord: ${f.get("discord").trim()}
+Main role: ${f.get("role")}
+Interested in: ${focus.length ? focus.join(", ") : "Everything"}
+Experience: ${(f.get("exp")||"").trim() || "Not given"}
+Online: ${(f.get("avail")||"").trim() || "Not given"}
+Notes: ${(f.get("about")||"").trim() || "None"}`;
+    show(3);
+  });
+  back.addEventListener("click", () => show(cur - 1));
+  $("#copyApp").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("#appText").textContent); toast("Copied. Paste it into #applications."); }
+    catch { toast("Copy was blocked. Select the text and copy it manually."); }
+  });
+})();
+
+/* Command palette */
+(function(){
+  const items = [
+    ["Programs","Section","#programs"],["Roadmap","Section","#roadmap"],["Recruiting board","Section","#recruiting"],
+    ["News","Section","#news"],["Apply to Blood Oath","Action","#join"],["FAQ","Section","#faq"],
+    ["Join the Discord","Link","discord"],["Back to top","Section","#top"],["Toggle theme","Action","theme"]
+  ];
+  const pal = $("#palette"), inp = $("#palInput"), list = $("#palList"); let sel = 0, shown = items;
+  if (!/Mac|iPhone|iPad/.test(navigator.platform)) $("#kbdHint").textContent = "Ctrl K";
+  function render(){
+    const q = inp.value.toLowerCase().trim(); shown = items.filter(i => i[0].toLowerCase().includes(q)); sel = Math.min(sel, Math.max(0, shown.length-1));
+    list.innerHTML = shown.length ? shown.map((i,k) => `<li role="option" aria-selected="${k===sel}" class="${k===sel?'sel':''}" data-k="${k}"><span>${i[0]}</span><span class="grp">${i[1]}</span></li>`).join("") : `<div class="pal-empty">No matches. Try "apply" or "raid".</div>`;
+  }
+  function open(){ pal.classList.add("open"); inp.value = ""; sel = 0; render(); inp.focus(); }
+  function close(){ pal.classList.remove("open"); }
+  function go(i){ if (!i) return; close();
+    if (i[2] === "theme") return cycleTheme();
+    if (i[2] === "discord") { if (GUILD.discordUrl === "#") return toast("Add the Discord invite link in the GUILD config."); return window.open(GUILD.discordUrl, "_blank", "noopener"); }
+    document.querySelector(i[2]).scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+  }
+  $("#openPalette").addEventListener("click", open);
+  addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); pal.classList.contains("open") ? close() : open(); }
+    if (!pal.classList.contains("open")) return;
+    if (e.key === "Escape") close();
+    if (e.key === "ArrowDown") { e.preventDefault(); sel = (sel+1) % Math.max(1,shown.length); render(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); sel = (sel-1+shown.length) % Math.max(1,shown.length); render(); }
+    if (e.key === "Enter") { e.preventDefault(); go(shown[sel]); }
+  });
+  inp.addEventListener("input", () => { sel = 0; render(); });
+  list.addEventListener("click", e => { const li = e.target.closest("li"); if (li) go(shown[+li.dataset.k]); });
+  pal.addEventListener("click", e => { if (e.target === pal) close(); });
+})();
+
+/* Theme toggle */
+const themes = ["auto","dark","light"];
+function applyTheme(t){ if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); $("#themeToggle").textContent = "Theme: " + t; try { localStorage.setItem("bo-theme", t); } catch {} }
+function cycleTheme(){ const c = (document.documentElement.getAttribute("data-theme") || "auto"); applyTheme(themes[(themes.indexOf(c)+1) % 3]); toast("Theme: " + (document.documentElement.getAttribute("data-theme") || "auto")); }
+$("#themeToggle").addEventListener("click", cycleTheme);
+try { const s = localStorage.getItem("bo-theme"); if (s) applyTheme(s); } catch {}
+</script>
+</body>
+</html>

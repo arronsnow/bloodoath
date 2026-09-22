@@ -1,0 +1,75 @@
+import MistShader from "./MistShader";
+import Wordmark from "./Wordmark";
+import Countdown from "./Countdown";
+import { useHeroScenes } from "./useHeroScenes";
+import { useCountdown } from "../../lib/useCountdown";
+import { discordLinkProps } from "../../lib/discord";
+import { guild } from "../../types/guild";
+
+export default function Hero() {
+  const { site, hero, sceneOrder, media } = guild;
+  const { mediaRef, registerVideo, registerDot, dotsHidden } = useHeroScenes();
+  const countdown = useCountdown(site.launch);
+
+  return (
+    <div className="hero">
+      <MistShader />
+
+      <div className="hero-media" ref={mediaRef} aria-hidden="true">
+        {sceneOrder.map((name, i) => (
+          <video
+            key={name}
+            ref={registerVideo(i)}
+            className={i === 0 ? "scene on" : "scene"}
+            muted
+            playsInline
+            preload="none"
+            poster={media[name].poster}
+          />
+        ))}
+        <div className="media-rim" />
+      </div>
+
+      <div className="wrap hero-inner">
+        <div className="hero-text">
+          <span className="pill">
+            <span className="dot" />
+            <span>{countdown.live ? hero.pillLive : hero.pill}</span>
+          </span>
+          <div className="lockup">
+            <span className="horde-mark" aria-hidden="true" />
+            <Wordmark />
+          </div>
+          <p className="hero-lede">{hero.lede}</p>
+        </div>
+
+        <div className="hero-launch">
+          <div className="cta">
+            <a className="btn btn-primary btn-lg" href="#join">
+              Take the oath
+            </a>
+            <a className="btn btn-ghost btn-lg" {...discordLinkProps()}>
+              Join the Discord
+            </a>
+          </div>
+          <Countdown value={countdown} />
+        </div>
+
+        <div className="scene-dots" id="sceneDots">
+          {sceneOrder.map((name, i) => (
+            <button
+              key={name}
+              ref={registerDot(i)}
+              className={i === 0 ? "scene-dot on" : "scene-dot"}
+              type="button"
+              hidden={dotsHidden}
+              aria-label={`Show scene ${i + 1}`}
+            >
+              <i />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

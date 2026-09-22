@@ -1,0 +1,11 @@
+/* Timeline */
+.timeline{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.timeline::before{content:"";position:absolute;left:0;right:0;top:22px;height:2px;background:var(--line-2)}
+.timeline .fill{position:absolute;left:0;top:22px;height:2px;background:linear-gradient(90deg,var(--crimson),var(--crimson-2));width:var(--p,0%);box-shadow:0 0 16px var(--crimson);transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.step{position:relative;padding-top:56px}
+.step .node{position:absolute;top:12px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--line-2)}
+.step.done .node{border-color:var(--crimson);background:var(--crimson)}
+.step.now .node{border-color:var(--crimson-2);box-shadow:0 0 0 6px rgba(227,38,58,.18)}
+.step .when{font-size:13px;color:var(--muted)}
+.step h4{margin:4px 0 6px;font:750 20px/1.15 var(--display);font-stretch:112%}
+.step p{margin:0;color:var(--muted);font-size:15px}

@@ -1,0 +1,23 @@
+/* ---------- Nav ---------- */
+.nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:50;padding:14px 0;transition:background .3s,border-color .3s,backdrop-filter .3s;border-bottom:1px solid transparent}
+.nav:not(.scrolled){color:#f4ede8}
+.nav:not(.scrolled) .nav-links a{color:#cdbdb7}
+.nav.scrolled{background:color-mix(in oklab,var(--bg) 72%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 19px/1 var(--display);font-stretch:125%;letter-spacing:.01em}
+.logo svg{width:30px;height:30px}
+.nav-links{display:flex;gap:4px;margin-left:8px}
+.nav-links a{text-decoration:none;color:var(--muted);font-size:14.5px;padding:8px 12px;border-radius:999px;transition:color .2s,background .2s}
+.nav-links a:hover{color:var(--text);background:var(--panel-2)}
+.nav-right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.kbd-btn{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 8px 7px 14px;color:var(--muted);font-size:14px;cursor:pointer}
+.kbd-btn:hover{border-color:var(--line-2);color:var(--text)}
+kbd{font:500 11.5px/1 var(--body);border:1px solid var(--line-2);border-radius:6px;padding:4px 6px;color:var(--muted);background:var(--panel)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font:600 14.5px/1 var(--body);padding:12px 18px;border-radius:999px;border:0;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--crimson);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 8px 30px -8px rgba(227,38,58,.6)}
+.btn-primary:hover{background:var(--crimson-2)}
+.btn-ghost{background:var(--panel);border:1px solid var(--line-2)}
+.btn-ghost:hover{background:var(--panel-2)}
+.btn-lg{padding:16px 24px;font-size:16px}
+.menu-btn{display:none;background:none;border:1px solid var(--line-2);border-radius:999px;width:40px;height:40px;cursor:pointer}

@@ -1,0 +1,50 @@
+/* ---------- Hero (always dark) ---------- */
+.hero{position:relative;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#0e0607;color:#f4ede8;isolation:isolate}
+#shader{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:
+  linear-gradient(180deg,rgba(14,6,7,.55) 0%,rgba(14,6,7,0) 30%,rgba(14,6,7,0) 55%,var(--bg) 100%);}
+.hero-inner{position:relative;z-index:2;min-height:clamp(640px,86svh,880px);display:flex;flex-direction:column;padding:110px 0 40px}
+.hero-text{max-width:min(620px,48%);margin-block:auto}
+.pill{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;padding:7px 14px 7px 8px;border-radius:999px;background:rgba(255,240,235,.07);border:1px solid rgba(255,230,222,.14);backdrop-filter:blur(8px);color:#e9dcd6}
+.pill .dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(227,38,58,.2)}
+.pill .dot::after{content:"";width:7px;height:7px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 12px #ff4d5e;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.lockup{display:flex;align-items:center;gap:.16em;margin:22px 0 0;font-size:clamp(52px,6.6vw,116px)}
+.horde-mark{flex:none;height:1.74em;width:calc(1.74em * 247 / 420);background:linear-gradient(180deg,#ff5a6a 0%,#e3263a 55%,#a3121f 100%);
+  -webkit-mask:url("/assets/brand/horde-mask.webp") center/contain no-repeat;mask:url("/assets/brand/horde-mask.webp") center/contain no-repeat;
+  filter:drop-shadow(0 0 18px rgba(227,38,58,.55)) drop-shadow(0 6px 14px rgba(0,0,0,.5));animation:markIn 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes markIn{from{opacity:0;transform:translateY(8px) scale(.94)}}
+.wordmark{margin:0;font-family:var(--display);font-weight:900;line-height:.84;letter-spacing:-.02em;font-size:1em;display:flex;flex-direction:column;align-items:flex-start;user-select:none}
+.wordmark .word{display:inline-flex;white-space:nowrap}
+.wordmark .ch{display:inline-block;font-variation-settings:"wdth" 100,"wght" 900;transition:font-variation-settings .5s cubic-bezier(.2,.7,.2,1)}
+.wordmark .word:last-child .ch{color:#ff4d5e;text-shadow:0 0 28px rgba(227,38,58,.35)}
+.hero-lede{margin:28px 0 0;max-width:30em;font-size:clamp(16px,1.35vw,19px);line-height:1.55;color:#d3c4be}
+.hero .btn-ghost{background:rgba(255,240,235,.06);border-color:rgba(255,230,222,.18);color:#f4ede8}
+
+/* Launch block: centered, low in the hero */
+.hero-launch{padding-top:32px;align-self:center;width:min(560px,100%);display:grid;justify-items:center;gap:22px;text-align:center}
+.hero-launch .cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.countdown{display:grid;gap:12px;width:100%}
+.countdown .label{font:650 clamp(17px,1.5vw,21px)/1.2 var(--display);font-stretch:108%;color:#f4ede8;letter-spacing:.005em;margin-top:4px}
+.cd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cd-cell{background:rgba(20,8,9,.38);border:1px solid rgba(255,230,222,.14);border-radius:var(--r-m);padding:14px 12px 10px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.cd-num{font:800 clamp(26px,2.8vw,40px)/1 var(--display);font-stretch:110%;font-variant-numeric:tabular-nums;display:block}
+.cd-unit{font-size:12px;color:#b8a7a1}
+
+/* Rotating scenes, dissolving into the mist */
+.hero{justify-content:center}
+.hero-media{position:absolute;z-index:1;top:0;left:0;right:0;height:min(100%,calc(100vw / 2.35));pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 22%,rgba(0,0,0,.7) 42%,#000 58%),linear-gradient(180deg,transparent 0%,#000 12%,#000 72%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 22%,rgba(0,0,0,.7) 42%,#000 58%),linear-gradient(180deg,transparent 0%,#000 12%,#000 72%,transparent 100%);
+  mask-composite:intersect}
+.hero-media .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity 1.8s ease}
+.hero-media .scene.on{opacity:1}
+.media-rim{position:absolute;inset:0;background:radial-gradient(100% 80% at 70% 45%,transparent 55%,rgba(14,6,7,.45) 100%)}
+.scene-dots{position:absolute;right:0;bottom:44px;display:flex;gap:6px}
+.scene-dot{width:34px;height:20px;padding:8px 0;background:none;border:0;cursor:pointer}
+.scene-dot i{display:block;height:3px;border-radius:3px;background:rgba(255,230,222,.22);overflow:hidden;position:relative}
+.scene-dot i::after{content:"";position:absolute;inset:0;background:#f4ede8;transform:scaleX(0);transform-origin:left}
+.scene-dot.on i::after{animation:fillbar var(--dur,9s) linear forwards}
+.scene-dot.past i::after{transform:scaleX(1)}
+@keyframes fillbar{to{transform:scaleX(1)}}

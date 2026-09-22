@@ -1,0 +1,8 @@
+/* ---------- Status strip ---------- */
+.strip{border-block:1px solid var(--line);background:var(--bg)}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.strip .item{padding:22px 20px;border-left:1px solid var(--line)}
+.strip .item:first-child{border-left:0;padding-left:0}
+.strip .k{font-size:13px;color:var(--muted)}
+.strip .v{font:700 20px/1.25 var(--display);font-stretch:112%;margin-top:4px}
+.strip .v.live{color:var(--crimson-2)}

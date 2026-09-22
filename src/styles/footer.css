@@ -1,0 +1,6 @@
+footer{border-top:1px solid var(--line);padding:40px 0 48px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+footer nav{display:flex;gap:18px;flex-wrap:wrap}
+footer a{text-decoration:none}
+footer a:hover{color:var(--text)}
+.theme-toggle{background:var(--panel);border:1px solid var(--line-2);border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--muted);font-size:13.5px}

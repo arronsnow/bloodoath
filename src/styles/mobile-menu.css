@@ -1,0 +1,4 @@
+/* Mobile menu */
+.mnav{position:fixed;inset:0;z-index:90;background:var(--bg);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 90px) 24px 24px}
+.mnav.open{display:flex}
+.mnav a{font:800 40px/1.25 var(--display);font-stretch:118%;text-decoration:none}

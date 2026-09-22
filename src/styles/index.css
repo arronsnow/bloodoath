@@ -1,0 +1,23 @@
+/* The prototype's single <style> block, split into partials and re-imported in
+   its original order so the cascade is identical. Each partial is a verbatim
+   slice of prototype/index.html; the only edit is the horde-mask URL in
+   hero.css, which is root-absolute here because the CSS no longer sits next to
+   the assets. */
+@import "./tokens.css";
+@import "./base.css";
+@import "./nav.css";
+@import "./hero.css";
+@import "./strip.css";
+@import "./sections.css";
+@import "./bento.css";
+@import "./timeline.css";
+@import "./recruiting.css";
+@import "./news.css";
+@import "./join.css";
+@import "./faq.css";
+@import "./final.css";
+@import "./footer.css";
+@import "./palette.css";
+@import "./toast.css";
+@import "./mobile-menu.css";
+@import "./responsive.css";

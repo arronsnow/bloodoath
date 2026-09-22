@@ -1,0 +1,12 @@
+/* Command palette */
+.palette{position:fixed;inset:0;z-index:100;display:none;align-items:flex-start;justify-content:center;padding:14vh 16px 16px;background:rgba(8,3,4,.55);backdrop-filter:blur(6px)}
+.palette.open{display:flex}
+.pal-box{width:min(620px,100%);background:color-mix(in oklab,var(--bg) 94%,transparent);border:1px solid var(--line-2);border-radius:20px;box-shadow:0 40px 120px -20px rgba(0,0,0,.7);overflow:hidden;animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(-6px)}}
+.pal-box input{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:18px 20px;font-size:17px;box-shadow:none}
+.pal-box input:focus{box-shadow:none}
+.pal-list{list-style:none;margin:0;padding:8px;max-height:52vh;overflow:auto}
+.pal-list li{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;cursor:pointer;color:var(--muted)}
+.pal-list li.sel{background:var(--panel-2);color:var(--text)}
+.pal-list .grp{font-size:12px;color:var(--faint)}
+.pal-empty{padding:18px 20px;color:var(--muted)}
