@@ -25,6 +25,7 @@ there is only one copy in git; `public/assets` is generated and gitignored.
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc -b --noEmit` |
 | `npm run sync:assets` | Refresh `public/assets` from `prototype/assets` |
+| `npm run emulators` | Firebase emulator suite (UI on :4000) |
 
 ## The prototype is the visual spec
 
@@ -64,7 +65,9 @@ src/
     hero/                  shader, scenes, wordmark, countdown
     sections/              strip, programs, roadmap, recruiting, news, join, faq, final CTA
     ui/                    command palette
-  pages/HomePage.tsx
+  pages/                   home, login, OAuth callback, member profile
+functions/                 Cloud Functions: OAuth exchange, character import, roles
+firestore.rules            role checks against custom claims
 ```
 
 ### Styles
@@ -84,6 +87,8 @@ filled in: realm, Discord invite URL, member count.
 
 ## Docs
 
+- [docs/firebase-setup.md](docs/firebase-setup.md) — **start here** for the project, OAuth apps and secrets
+- [docs/battlenet.md](docs/battlenet.md) — Battle.net sign-in, account linking, character import
 - [docs/design-system.md](docs/design-system.md) — tokens, type, hero and section specs
 - [docs/architecture.md](docs/architecture.md) — target stack, auth, roles, data model, pages, milestones
 - [docs/content.md](docs/content.md) — the facts site copy has to stay consistent with

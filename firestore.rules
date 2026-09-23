@@ -1,0 +1,80 @@
+rules_version = '2';
+
+// Roles live in Firebase custom claims, set only by the admin-only setRole
+// callable. members/{uid}.role is a display mirror and is never trusted here.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function role() {
+      return request.auth.token.role;
+    }
+    function isAdmin() {
+      return signedIn() && role() == 'admin';
+    }
+    function isOfficer() {
+      return signedIn() && (role() == 'officer' || role() == 'admin');
+    }
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    // Fields only a Cloud Function (admin SDK, which bypasses rules) may write.
+    function noPrivilegedFields() {
+      return !request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(['role', 'battlenet', 'discord', 'providers', 'joinedAt']);
+    }
+
+    // ---- public site content -------------------------------------------
+    // Readable by anyone; officers and admins edit it through the admin panel.
+    match /site/{document=**} {
+      allow read: if true;
+      allow write: if isOfficer();
+    }
+
+    match /news/{id} {
+      allow read: if resource.data.draft == false || isOfficer();
+      allow write: if isOfficer();
+    }
+
+    // ---- members ---------------------------------------------------------
+    match /members/{uid} {
+      // Rosters are guild-internal, not public.
+      allow read: if isSelf(uid) || isOfficer();
+      // A member edits their own profile but cannot grant themselves a role
+      // or forge an identity link.
+      allow update: if (isSelf(uid) && noPrivilegedFields()) || isAdmin();
+      allow create, delete: if isAdmin();
+
+      match /characters/{characterId} {
+        allow read: if isSelf(uid) || isOfficer();
+        // Characters are written by syncCharacters (admin SDK) once the
+        // Forever profile namespace is confirmed. Officers can correct them.
+        allow write: if isOfficer();
+      }
+    }
+
+    // ---- events ----------------------------------------------------------
+    match /events/{id} {
+      allow read: if signedIn();
+      allow write: if isOfficer();
+
+      match /signups/{uid} {
+        allow read: if signedIn();
+        allow write: if isSelf(uid) || isOfficer();
+      }
+    }
+
+    // ---- applications ----------------------------------------------------
+    match /applications/{id} {
+      // The public wizard submits these; only officers read the queue.
+      allow create: if true;
+      allow read, update, delete: if isOfficer();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

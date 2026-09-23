@@ -1,0 +1,320 @@
+import { initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore, FieldValue } from "firebase-admin/firestore";
+import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
+import { setGlobalOptions } from "firebase-functions/v2";
+
+import { exchangeCode, getJson, assertAllowedRedirect } from "./oauth.js";
+import {
+  DISCORD,
+  DISCORD_CLIENT_ID,
+  DISCORD_CLIENT_SECRET,
+  BATTLENET,
+  BATTLENET_CLIENT_ID,
+  BATTLENET_CLIENT_SECRET,
+  allowedRedirects,
+  CANDIDATE_NAMESPACES,
+  DEFAULT_REGION,
+  REGIONS,
+  type Region,
+} from "./config.js";
+import { userInfo, accountCharacters, toStored } from "./battlenet.js";
+
+initializeApp();
+setGlobalOptions({ region: "us-central1", maxInstances: 10 });
+
+const db = getFirestore();
+const auth = getAuth();
+
+type Role = "member" | "officer" | "admin";
+const ROLES: Role[] = ["member", "officer", "admin"];
+
+const requireAuth = (req: CallableRequest): string => {
+  if (!req.auth) throw new HttpsError("unauthenticated", "Sign in first.");
+  return req.auth.uid;
+};
+
+const requireAdmin = (req: CallableRequest): string => {
+  const uid = requireAuth(req);
+  if (req.auth?.token.role !== "admin") throw new HttpsError("permission-denied", "Admins only.");
+  return uid;
+};
+
+const readCode = (data: unknown): { code: string; redirectUri: string } => {
+  const { code, redirectUri } = (data ?? {}) as Record<string, unknown>;
+  if (typeof code !== "string" || !code) throw new HttpsError("invalid-argument", "Missing code.");
+  if (typeof redirectUri !== "string" || !redirectUri)
+    throw new HttpsError("invalid-argument", "Missing redirectUri.");
+  assertAllowedRedirect(redirectUri, allowedRedirects());
+  return { code, redirectUri };
+};
+
+/**
+ * Give an existing account the member role on first sight. Roles are only ever
+ * escalated by setRole, so re-running this can never demote or promote anyone.
+ */
+async function ensureRole(uid: string): Promise<Role> {
+  const user = await auth.getUser(uid);
+  const existing = user.customClaims?.role as Role | undefined;
+  if (existing) return existing;
+  await auth.setCustomUserClaims(uid, { ...user.customClaims, role: "member" });
+  return "member";
+}
+
+// ---------------------------------------------------------------- Discord ---
+
+interface DiscordUser {
+  id: string;
+  username: string;
+  global_name?: string | null;
+  avatar: string | null;
+}
+
+/**
+ * Discord sign-in. Firebase has no native Discord provider, so we exchange the
+ * code here and mint a custom token for uid `discord:<id>`.
+ */
+export const discordSignIn = onCall(
+  { secrets: [DISCORD_CLIENT_SECRET] },
+  async (req) => {
+    const { code, redirectUri } = readCode(req.data);
+
+    const token = await exchangeCode({
+      tokenUrl: DISCORD.tokenUrl,
+      clientId: DISCORD_CLIENT_ID.value(),
+      clientSecret: DISCORD_CLIENT_SECRET.value(),
+      code,
+      redirectUri,
+    });
+
+    const me = await getJson<DiscordUser>(DISCORD.userUrl, token.access_token);
+    const uid = `discord:${me.id}`;
+    const avatar = me.avatar
+      ? `https://cdn.discordapp.com/avatars/${me.id}/${me.avatar}.png`
+      : null;
+    const displayName = me.global_name || me.username;
+
+    await auth
+      .updateUser(uid, { displayName })
+      .catch(() => auth.createUser({ uid, displayName }));
+
+    const role = await ensureRole(uid);
+
+    await db.doc(`members/${uid}`).set(
+      {
+        displayName,
+        discord: { id: me.id, username: me.username, avatar },
+        providers: FieldValue.arrayUnion("discord"),
+        role,
+        joinedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+
+    return { token: await auth.createCustomToken(uid, { role }) };
+  },
+);
+
+// -------------------------------------------------------------- Battle.net ---
+
+/**
+ * Battle.net sign-in. Doubles as the account link: the same OAuth round trip
+ * both authenticates the member and records their BattleTag, so nobody has to
+ * link a second time before importing characters.
+ *
+ * Blizzard issues no refresh tokens and access tokens last 24h, so the token
+ * is used here and discarded — it is never persisted or sent to the client.
+ */
+export const battlenetSignIn = onCall(
+  { secrets: [BATTLENET_CLIENT_SECRET] },
+  async (req) => {
+    const { code, redirectUri } = readCode(req.data);
+
+    const token = await exchangeCode({
+      tokenUrl: BATTLENET.tokenUrl,
+      clientId: BATTLENET_CLIENT_ID.value(),
+      clientSecret: BATTLENET_CLIENT_SECRET.value(),
+      code,
+      redirectUri,
+    });
+
+    const me = await userInfo(token.access_token);
+    const uid = `battlenet:${me.sub}`;
+
+    await auth
+      .updateUser(uid, { displayName: me.battletag })
+      .catch(() => auth.createUser({ uid, displayName: me.battletag }));
+
+    const role = await ensureRole(uid);
+
+    await db.doc(`members/${uid}`).set(
+      {
+        displayName: me.battletag,
+        battlenet: { id: me.sub, battletag: me.battletag, linkedAt: FieldValue.serverTimestamp() },
+        providers: FieldValue.arrayUnion("battlenet"),
+        role,
+        joinedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+
+    return { token: await auth.createCustomToken(uid, { role }) };
+  },
+);
+
+/**
+ * Link Battle.net to the account the caller is *already* signed in with (for
+ * members who came in through Discord, Google or email).
+ */
+export const linkBattlenet = onCall(
+  { secrets: [BATTLENET_CLIENT_SECRET] },
+  async (req) => {
+    const uid = requireAuth(req);
+    const { code, redirectUri } = readCode(req.data);
+
+    const token = await exchangeCode({
+      tokenUrl: BATTLENET.tokenUrl,
+      clientId: BATTLENET_CLIENT_ID.value(),
+      clientSecret: BATTLENET_CLIENT_SECRET.value(),
+      code,
+      redirectUri,
+    });
+
+    const me = await userInfo(token.access_token);
+
+    // One BattleTag, one member. Otherwise two accounts could claim the same
+    // roster and character sync would fight over the same documents.
+    const clash = await db.collection("members").where("battlenet.id", "==", me.sub).get();
+    for (const doc of clash.docs) {
+      if (doc.id !== uid) {
+        throw new HttpsError("already-exists", "That Battle.net account is already linked to another member.");
+      }
+    }
+
+    await db.doc(`members/${uid}`).set(
+      {
+        battlenet: { id: me.sub, battletag: me.battletag, linkedAt: FieldValue.serverTimestamp() },
+        providers: FieldValue.arrayUnion("battlenet"),
+      },
+      { merge: true },
+    );
+
+    return { battletag: me.battletag };
+  },
+);
+
+/**
+ * Import the caller's WoW characters.
+ *
+ * Needs a fresh authorization code because Blizzard tokens are not refreshable,
+ * so this is always user-initiated from a "Sync characters" button. The
+ * namespace comes from site/settings.wowNamespace; until that is confirmed for
+ * Forever the call reports back that sync is not available yet rather than
+ * silently importing somebody's retail roster.
+ */
+export const syncCharacters = onCall(
+  { secrets: [BATTLENET_CLIENT_SECRET] },
+  async (req) => {
+    const uid = requireAuth(req);
+    const { code, redirectUri } = readCode(req.data);
+
+    const settings = await db.doc("site/settings").get();
+    const namespace = settings.get("wowNamespace") as string | undefined;
+    const region = ((settings.get("wowRegion") as Region | undefined) ?? DEFAULT_REGION) as Region;
+
+    if (!namespace) {
+      return {
+        status: "unavailable" as const,
+        message: "Character sync is not switched on yet — the Forever profile namespace is still unconfirmed.",
+      };
+    }
+
+    const token = await exchangeCode({
+      tokenUrl: BATTLENET.tokenUrl,
+      clientId: BATTLENET_CLIENT_ID.value(),
+      clientSecret: BATTLENET_CLIENT_SECRET.value(),
+      code,
+      redirectUri,
+    });
+
+    const characters = await accountCharacters(token.access_token, region, namespace);
+    if (!characters) {
+      return { status: "unavailable" as const, message: `No profile data for namespace ${namespace}-${region}.` };
+    }
+
+    const syncedAt = FieldValue.serverTimestamp();
+    const col = db.collection(`members/${uid}/characters`);
+    const batch = db.batch();
+    for (const c of characters) {
+      batch.set(col.doc(String(c.id)), toStored(c, region, namespace, syncedAt), { merge: true });
+    }
+    // Drop characters that are gone (deleted, or transferred off the flavour).
+    const seen = new Set(characters.map((c) => String(c.id)));
+    const existing = await col.get();
+    for (const doc of existing.docs) if (!seen.has(doc.id)) batch.delete(doc.ref);
+
+    await batch.commit();
+    return { status: "ok" as const, imported: characters.length };
+  },
+);
+
+/**
+ * Answers the open question: which profile namespace actually holds Forever
+ * characters? Tries every candidate against a real token and reports what came
+ * back. Admin-only, and it writes nothing — run it once with a Forever account,
+ * then put the winner in site/settings.wowNamespace.
+ */
+export const probeNamespaces = onCall(
+  { secrets: [BATTLENET_CLIENT_SECRET] },
+  async (req) => {
+    requireAdmin(req);
+    const { code, redirectUri } = readCode(req.data);
+
+    const token = await exchangeCode({
+      tokenUrl: BATTLENET.tokenUrl,
+      clientId: BATTLENET_CLIENT_ID.value(),
+      clientSecret: BATTLENET_CLIENT_SECRET.value(),
+      code,
+      redirectUri,
+    });
+
+    const region = ((req.data as { region?: Region })?.region ?? DEFAULT_REGION) as Region;
+    if (!REGIONS.includes(region)) throw new HttpsError("invalid-argument", "Unknown region.");
+
+    const results: { namespace: string; characters: number; sample: string[] }[] = [];
+    for (const ns of CANDIDATE_NAMESPACES) {
+      const chars = await accountCharacters(token.access_token, region, ns);
+      if (chars) {
+        results.push({
+          namespace: `${ns}-${region}`,
+          characters: chars.length,
+          sample: chars.slice(0, 5).map((c) => `${c.name} (${c.level})`),
+        });
+      }
+    }
+    return { region, results };
+  },
+);
+
+// ------------------------------------------------------------------ roles ---
+
+/** Admin-only role changes. This is the only writer of the role claim. */
+export const setRole = onCall(async (req) => {
+  const callerUid = requireAdmin(req);
+  const { uid, role } = (req.data ?? {}) as { uid?: string; role?: Role };
+
+  if (!uid || typeof uid !== "string") throw new HttpsError("invalid-argument", "Missing uid.");
+  if (!role || !ROLES.includes(role)) throw new HttpsError("invalid-argument", "Unknown role.");
+  if (uid === callerUid && role !== "admin") {
+    throw new HttpsError("failed-precondition", "You cannot remove your own admin role.");
+  }
+
+  const user = await auth.getUser(uid);
+  await auth.setCustomUserClaims(uid, { ...user.customClaims, role });
+  // Mirrored for display only; security rules read the claim, never this.
+  await db.doc(`members/${uid}`).set({ role }, { merge: true });
+  // Force the next getIdToken(true) on their side to pick the new claim up.
+  await auth.revokeRefreshTokens(uid);
+
+  return { uid, role };
+});

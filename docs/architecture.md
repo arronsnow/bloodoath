@@ -53,6 +53,13 @@ First draft — `src/data/guild.json` mirrors the content half of it today.
 - `applications/{id}` — the wizard's fields, applicant uid if signed in, status
   (`new|accepted|declined`), reviewedBy, reviewedAt
 
+## Auth, in one line
+
+Google and email/password use native Firebase providers. Discord and Battle.net
+have no native provider, so a Cloud Function exchanges the code and mints a
+custom token. Battle.net doubles as the character-import link — see
+[battlenet.md](battlenet.md).
+
 ## Pages
 
 - **Public:** home (the prototype), news list and detail, recruiting, apply
@@ -72,8 +79,9 @@ copy-to-Discord output as a fallback.
    content from a local JSON mirroring the prototype's `GUILD` object.~~ **Done.**
 2. Firebase project + Hosting + emulators (Auth, Firestore, Storage, Functions).
    Move content reads to Firestore with a seed script built from `guild.json`.
-3. Auth: Google + email first, then the Discord custom-token function. Roles via
-   custom claims plus security rules, with rules unit tests in the emulator.
+3. ~~Auth: Google, email, Discord and Battle.net custom-token functions; roles
+   via custom claims plus security rules.~~ **Written, pending project config —
+   see [firebase-setup.md](firebase-setup.md).** Rules unit tests still to do.
 4. Admin panel for all site content.
 5. Member dashboard: characters and professions.
 6. Events and sign-ups (raids 10/20/40, dungeon groups, PvP, social).
