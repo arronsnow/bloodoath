@@ -62,6 +62,14 @@ service cloud.firestore {
       allow write: if isOfficer();
     }
 
+    // Blizzard's own posts, mirrored by the scheduled sync. Public, and no
+    // client writes — an officer editing Blizzard's words would be worse than
+    // useless, since the next sync would overwrite them anyway.
+    match /blueposts/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // ---- members ---------------------------------------------------------
     match /members/{uid} {
       // Rosters are guild-internal, not public.

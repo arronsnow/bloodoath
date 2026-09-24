@@ -41,6 +41,9 @@ First draft — `src/data/guild.json` mirrors the content half of it today.
 - `site/content/programs/{id}` — bento card copy and tags
 - `site/content/faq/{id}`
 - `news/{id}` — title, tag, body markdown, cover image, publishedAt, author uid, draft flag
+- `blueposts/{postId}` — Blizzard's official WoW: Forever forum posts, mirrored
+  every 30 min by `syncBluePostsScheduled`. Title, author, excerpt, url,
+  createdAt. Public read, no client writes. See [blueposts.md](blueposts.md).
 - `members/{uid}` — displayName, discord {id, username, avatar}, providers[],
   role (mirror of the claim, for display only), joinedAt, timezone, notes
 - `members/{uid}/characters/{id}` — name, race, class, level, spec/role

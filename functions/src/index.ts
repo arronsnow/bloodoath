@@ -22,6 +22,7 @@ import {
 } from "./config.js";
 import { userInfo, accountCharacters, toStored, localised } from "./battlenet.js";
 import { clientToken, realmIndex, DYNAMIC_CANDIDATES, FOREVER_CANDIDATES, type RealmProbe } from "./gamedata.js";
+import { fetchBluePosts } from "./blueposts.js";
 
 initializeApp();
 
@@ -440,6 +441,49 @@ export const watchForeverApi = onSchedule(
 export const checkForeverApi = onCall({ secrets: [BATTLENET_CLIENT_SECRET] }, async (req) => {
   requireAdmin(req);
   return await checkForeverNamespace();
+});
+
+
+// ---------------------------------------------------------- blue posts ---
+
+/**
+ * Mirror Blizzard's official WoW: Forever posts into Firestore.
+ *
+ * Stored rather than fetched from the browser for three reasons: the forums
+ * send no CORS headers, it keeps one scheduled request in place of one per
+ * visitor, and the site still has something to show if the forums are down.
+ * Records are replaced, never appended, so an edited post updates in place.
+ */
+async function syncBlue(): Promise<{ count: number; newest: string | null }> {
+  const posts = await fetchBluePosts();
+  if (!posts.length) {
+    console.warn("blueposts: search returned nothing — category slug or group names may have changed");
+    return { count: 0, newest: null };
+  }
+
+  const batch = db.batch();
+  for (const p of posts) {
+    batch.set(db.doc(`blueposts/${p.id}`), { ...p, syncedAt: FieldValue.serverTimestamp() }, { merge: true });
+  }
+  await batch.commit();
+
+  return { count: posts.length, newest: posts[0]?.createdAt ?? null };
+}
+
+/** Every 30 minutes. Blizzard post a few times a week; this is politely often. */
+export const syncBluePostsScheduled = onSchedule({ schedule: "*/30 * * * *", timeZone: "Etc/UTC" }, async () => {
+  const r = await syncBlue();
+  console.log(`blueposts: synced ${r.count}, newest ${r.newest}`);
+});
+
+/** Same sync on demand, for officers who don't want to wait half an hour. */
+export const syncBluePosts = onCall(async (req) => {
+  const uid = requireAuth(req);
+  const role = req.auth?.token.role;
+  if (role !== "officer" && role !== "admin") throw new HttpsError("permission-denied", "Officers only.");
+  const r = await syncBlue();
+  console.log(`blueposts: manual sync by ${uid} — ${r.count}`);
+  return r;
 });
 
 // ------------------------------------------------------------------ roles ---

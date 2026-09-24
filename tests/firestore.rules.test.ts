@@ -62,6 +62,17 @@ describe("the first-admin latch", () => {
   });
 });
 
+describe("blue posts", () => {
+  it("are public to read and written only by the sync", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "blueposts/1"), { title: "Increased Weather Effects" });
+    });
+    await assertSucceeds(getDoc(doc(anon(), "blueposts/1")));
+    await assertFails(setDoc(doc(as("o1", "officer"), "blueposts/1"), { title: "Edited" }));
+    await assertFails(setDoc(doc(as("a1", "admin"), "blueposts/2"), { title: "Made up" }));
+  });
+});
+
 describe("the Forever API watch", () => {
   it("is world readable but writable by nobody", async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
