@@ -1,0 +1,145 @@
+import { readFileSync } from "node:fs";
+import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+  type RulesTestEnvironment,
+} from "@firebase/rules-unit-testing";
+import { doc, getDoc, setDoc, updateDoc, collection, getDocs } from "firebase/firestore";
+
+let env: RulesTestEnvironment;
+
+const anon = () => env.unauthenticatedContext().firestore();
+const as = (uid: string, role?: string) =>
+  env.authenticatedContext(uid, role ? { role } : {}).firestore();
+
+beforeAll(async () => {
+  env = await initializeTestEnvironment({
+    projectId: "bloodoath-rules-test",
+    firestore: {
+      rules: readFileSync("firestore.rules", "utf8"),
+      host: "127.0.0.1",
+      port: 8080,
+    },
+  });
+});
+
+afterAll(async () => await env.cleanup());
+beforeEach(async () => await env.clearFirestore());
+
+describe("site content", () => {
+  it("is world readable", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "site/settings"), { realm: "TBD" });
+    });
+    await assertSucceeds(getDoc(doc(anon(), "site/settings")));
+  });
+
+  it("is not writable by anonymous visitors or plain members", async () => {
+    await assertFails(setDoc(doc(anon(), "site/settings"), { realm: "Hacked" }));
+    await assertFails(setDoc(doc(as("u1", "member"), "site/settings"), { realm: "Hacked" }));
+  });
+
+  it("is writable by officers and admins", async () => {
+    await assertSucceeds(setDoc(doc(as("o1", "officer"), "site/settings"), { realm: "Whitemane" }));
+    await assertSucceeds(setDoc(doc(as("a1", "admin"), "site/content/faq/one"), { q: "?" }));
+  });
+});
+
+describe("the first-admin latch", () => {
+  it("cannot be written by anyone, including an officer or an admin", async () => {
+    await assertFails(setDoc(doc(anon(), "site/bootstrap"), { adminClaimed: false }));
+    await assertFails(setDoc(doc(as("m1", "member"), "site/bootstrap"), { adminClaimed: false }));
+    // The important one: an officer must not be able to re-open the bootstrap.
+    await assertFails(setDoc(doc(as("o1", "officer"), "site/bootstrap"), { adminClaimed: false }));
+    await assertFails(setDoc(doc(as("a1", "admin"), "site/bootstrap"), { adminClaimed: false }));
+  });
+
+  it("is not readable below admin", async () => {
+    await assertFails(getDoc(doc(as("o1", "officer"), "site/bootstrap")));
+    await assertSucceeds(getDoc(doc(as("a1", "admin"), "site/bootstrap")));
+  });
+});
+
+describe("members", () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "members/u1"), {
+        displayName: "Grimfang",
+        role: "member",
+        timezone: "ET",
+      });
+    });
+  });
+
+  it("is private to the member and officers", async () => {
+    await assertSucceeds(getDoc(doc(as("u1", "member"), "members/u1")));
+    await assertSucceeds(getDoc(doc(as("o1", "officer"), "members/u1")));
+    await assertFails(getDoc(doc(as("u2", "member"), "members/u1")));
+    await assertFails(getDoc(doc(anon(), "members/u1")));
+  });
+
+  it("lets a member edit their own harmless fields", async () => {
+    await assertSucceeds(updateDoc(doc(as("u1", "member"), "members/u1"), { timezone: "PT" }));
+  });
+
+  it("stops a member granting themselves a role", async () => {
+    await assertFails(updateDoc(doc(as("u1", "member"), "members/u1"), { role: "admin" }));
+  });
+
+  it("stops a member forging an identity link", async () => {
+    await assertFails(
+      updateDoc(doc(as("u1", "member"), "members/u1"), { battlenet: { id: "9", battletag: "Fake#1" } }),
+    );
+    await assertFails(updateDoc(doc(as("u1", "member"), "members/u1"), { discord: { id: "9" } }));
+    await assertFails(updateDoc(doc(as("u1", "member"), "members/u1"), { providers: ["admin"] }));
+  });
+
+  it("stops a member editing somebody else", async () => {
+    await assertFails(updateDoc(doc(as("u2", "member"), "members/u1"), { timezone: "PT" }));
+  });
+});
+
+describe("characters", () => {
+  it("are readable by the owner and officers, not by other members", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "members/u1/characters/1"), { name: "Grimfang" });
+    });
+    await assertSucceeds(getDocs(collection(as("u1", "member"), "members/u1/characters")));
+    await assertSucceeds(getDocs(collection(as("o1", "officer"), "members/u1/characters")));
+    await assertFails(getDocs(collection(as("u2", "member"), "members/u1/characters")));
+  });
+});
+
+describe("applications", () => {
+  it("can be submitted by the public wizard but only read by officers", async () => {
+    await assertSucceeds(setDoc(doc(anon(), "applications/a1"), { name: "Grimfang", status: "new" }));
+    await assertFails(getDoc(doc(anon(), "applications/a1")));
+    await assertFails(getDoc(doc(as("u1", "member"), "applications/a1")));
+    await assertSucceeds(getDoc(doc(as("o1", "officer"), "applications/a1")));
+  });
+});
+
+describe("events", () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "events/e1"), { title: "MC", status: "tbd" });
+    });
+  });
+
+  it("are readable by signed-in members only", async () => {
+    await assertSucceeds(getDoc(doc(as("u1", "member"), "events/e1")));
+    await assertFails(getDoc(doc(anon(), "events/e1")));
+  });
+
+  it("are only editable by officers", async () => {
+    await assertFails(updateDoc(doc(as("u1", "member"), "events/e1"), { title: "Cancelled" }));
+    await assertSucceeds(updateDoc(doc(as("o1", "officer"), "events/e1"), { title: "MC night" }));
+  });
+
+  it("let a member sign themselves up but not others", async () => {
+    await assertSucceeds(setDoc(doc(as("u1", "member"), "events/e1/signups/u1"), { status: "confirmed" }));
+    await assertFails(setDoc(doc(as("u1", "member"), "events/e1/signups/u2"), { status: "declined" }));
+  });
+});

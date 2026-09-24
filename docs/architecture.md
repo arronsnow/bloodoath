@@ -81,7 +81,8 @@ copy-to-Discord output as a fallback.
    Move content reads to Firestore with a seed script built from `guild.json`.
 3. ~~Auth: Google, email, Discord and Battle.net custom-token functions; roles
    via custom claims plus security rules.~~ **Written, pending project config —
-   see [firebase-setup.md](firebase-setup.md).** Rules unit tests still to do.
+   see [firebase-setup.md](firebase-setup.md).** Rules covered by 15 emulator
+   tests (`npm test`).
 4. Admin panel for all site content.
 5. Member dashboard: characters and professions.
 6. Events and sign-ups (raids 10/20/40, dungeon groups, PvP, social).

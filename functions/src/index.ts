@@ -13,6 +13,7 @@ import {
   BATTLENET_CLIENT_ID,
   BATTLENET_CLIENT_SECRET,
   allowedRedirects,
+  BOOTSTRAP_ADMIN_EMAIL,
   CANDIDATE_NAMESPACES,
   DEFAULT_REGION,
   REGIONS,
@@ -297,6 +298,45 @@ export const probeNamespaces = onCall(
 );
 
 // ------------------------------------------------------------------ roles ---
+
+/**
+ * Bootstrap the very first admin, so a fresh project never needs a downloaded
+ * service-account key just to get started.
+ *
+ * Three guards, all server-side: the caller's email must match
+ * BOOTSTRAP_ADMIN_EMAIL, that email must be verified by the provider (so this
+ * only works through Google or a verified email/password account, never
+ * through Discord or Battle.net where we get no trustworthy email), and the
+ * claim is taken in a transaction that flips site/bootstrap.adminClaimed — so
+ * it can only ever succeed once.
+ */
+export const claimFirstAdmin = onCall(async (req) => {
+  const uid = requireAuth(req);
+  const expected = BOOTSTRAP_ADMIN_EMAIL.value().trim().toLowerCase();
+  const callerEmail = String(req.auth?.token.email ?? "").toLowerCase();
+
+  if (!expected) throw new HttpsError("failed-precondition", "No bootstrap admin is configured.");
+  if (!req.auth?.token.email_verified) {
+    throw new HttpsError("permission-denied", "Sign in with a verified email address first.");
+  }
+  if (callerEmail !== expected) throw new HttpsError("permission-denied", "That account cannot claim admin.");
+
+  const ref = db.doc("site/bootstrap");
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (snap.exists && snap.get("adminClaimed") === true) {
+      throw new HttpsError("failed-precondition", "Admin has already been claimed.");
+    }
+    tx.set(ref, { adminClaimed: true, claimedBy: uid, claimedAt: FieldValue.serverTimestamp() }, { merge: true });
+  });
+
+  const user = await auth.getUser(uid);
+  await auth.setCustomUserClaims(uid, { ...user.customClaims, role: "admin" });
+  await db.doc(`members/${uid}`).set({ role: "admin" }, { merge: true });
+  await auth.revokeRefreshTokens(uid);
+
+  return { uid, role: "admin" as const };
+});
 
 /** Admin-only role changes. This is the only writer of the role claim. */
 export const setRole = onCall(async (req) => {

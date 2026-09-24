@@ -28,9 +28,26 @@ service cloud.firestore {
 
     // ---- public site content -------------------------------------------
     // Readable by anyone; officers and admins edit it through the admin panel.
-    match /site/{document=**} {
+    //
+    // Deliberately NOT a recursive /site/{document=**} wildcard: Firestore ORs
+    // every matching rule, so a broad write rule here could not be narrowed
+    // again for site/bootstrap below.
+    match /site/settings {
       allow read: if true;
       allow write: if isOfficer();
+    }
+
+    match /site/content/{collection}/{id} {
+      allow read: if true;
+      allow write: if isOfficer();
+    }
+
+    // One-time first-admin latch, written only by claimFirstAdmin through the
+    // Admin SDK. No client may touch it, or an officer could re-open the
+    // bootstrap and claim admin.
+    match /site/bootstrap {
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     match /news/{id} {

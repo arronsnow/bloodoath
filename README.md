@@ -26,6 +26,7 @@ there is only one copy in git; `public/assets` is generated and gitignored.
 | `npm run typecheck` | `tsc -b --noEmit` |
 | `npm run sync:assets` | Refresh `public/assets` from `prototype/assets` |
 | `npm run emulators` | Firebase emulator suite (UI on :4000) |
+| `npm test` | Firestore security-rules tests (needs Java) |
 
 ## The prototype is the visual spec
 

@@ -12,7 +12,9 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
-    "emulators": "firebase emulators:start"
+    "emulators": "firebase emulators:start",
+    "test:rules": "firebase emulators:exec --only firestore --project bloodoath-rules-test \"vitest run\"",
+    "test": "npm run test:rules"
   },
   "dependencies": {
     "firebase": "^11.10.0",
@@ -22,6 +24,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.28.0",
+    "@firebase/rules-unit-testing": "^4.0.1",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.5.0",
@@ -32,7 +35,8 @@
     "globals": "^16.2.0",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.33.0",
-    "vite": "^6.3.5"
+    "vite": "^6.3.5",
+    "vitest": "^3.2.7"
   },
   "allowScripts": {
     "esbuild@0.25.12": true

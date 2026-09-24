@@ -8,6 +8,12 @@ export const BATTLENET_CLIENT_SECRET = defineSecret("BATTLENET_CLIENT_SECRET");
 export const DISCORD_CLIENT_ID = defineString("DISCORD_CLIENT_ID");
 export const BATTLENET_CLIENT_ID = defineString("BATTLENET_CLIENT_ID");
 
+/**
+ * The one account allowed to claim admin on a fresh project, by verified
+ * email. Used exactly once by claimFirstAdmin and then inert.
+ */
+export const BOOTSTRAP_ADMIN_EMAIL = defineString("BOOTSTRAP_ADMIN_EMAIL", { default: "" });
+
 /** Comma-separated allowlist of redirect URIs we accept codes for. */
 export const OAUTH_REDIRECT_URIS = defineString("OAUTH_REDIRECT_URIS", {
   default: "http://localhost:5173/auth/callback,https://bloodoathguild.com/auth/callback",

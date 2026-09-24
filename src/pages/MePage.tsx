@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { doc, onSnapshot, collection, type DocumentData } from "firebase/firestore";
+import { httpsCallable } from "firebase/functions";
 import { useAuth } from "../lib/auth";
-import { firestore } from "../lib/firebase";
+import { firestore, functions } from "../lib/firebase";
 import { startOAuth, providerConfigured } from "../lib/oauth";
 
 interface ProbeResult {
@@ -16,10 +17,22 @@ interface SyncResult {
 }
 
 export default function MePage() {
-  const { user, role, isAdmin, signOut } = useAuth();
+  const { user, role, isAdmin, signOut, refreshRole } = useAuth();
   const location = useLocation();
   const [member, setMember] = useState<DocumentData | null>(null);
   const [characters, setCharacters] = useState<DocumentData[]>([]);
+  const [claimMsg, setClaimMsg] = useState("");
+
+  async function claimAdmin() {
+    setClaimMsg("");
+    try {
+      await httpsCallable(functions(), "claimFirstAdmin")({});
+      await refreshRole();
+      setClaimMsg("You're the admin now.");
+    } catch (e) {
+      setClaimMsg(e instanceof Error ? e.message : "That didn't work.");
+    }
+  }
 
   const probe = (location.state as { probe?: ProbeResult } | null)?.probe;
   const sync = (location.state as { sync?: SyncResult } | null)?.sync;
@@ -112,6 +125,20 @@ export default function MePage() {
             </p>
           )}
         </section>
+
+        {!isAdmin && (
+          <section className="account-card">
+            <h2>Claim admin</h2>
+            <p className="account-note">
+              One-time setup for a fresh project. Only works for the configured bootstrap email, only with a verified
+              address, and only until somebody claims it.
+            </p>
+            <button className="btn btn-ghost" type="button" onClick={() => void claimAdmin()}>
+              Claim admin
+            </button>
+            {claimMsg && <p className="account-note account-warn">{claimMsg}</p>}
+          </section>
+        )}
 
         {isAdmin && (
           <section className="account-card">

@@ -86,26 +86,27 @@ npx firebase deploy --only firestore:rules,storage,functions,hosting
 
 ## 8. Make yourself an admin
 
-Roles are custom claims, and `setRole` is admin-only — so the very first admin
-has to be set out of band. Once you've signed in once (which creates the user):
+Roles are custom claims and `setRole` is admin-only, so the first admin is a
+chicken-and-egg problem. `claimFirstAdmin` solves it without ever downloading a
+service-account key.
 
-```bash
-npx firebase functions:shell
-# then:
-# (paste your uid from Firebase console > Authentication > Users)
+`functions/.env` already has:
+
+```
+BOOTSTRAP_ADMIN_EMAIL=admin@arronsnow.com
 ```
 
-Or one-off with the Admin SDK:
+Then:
 
-```js
-// scripts/make-admin.mjs — run with a service-account key, then delete the key
-import { initializeApp, cert } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
-initializeApp({ credential: cert("./service-account.json") });
-await getAuth().setCustomUserClaims("<your-uid>", { role: "admin" });
-```
+1. Sign in at `/login` with **Google**, using that address. It has to be Google
+   or a verified email/password account — Discord and Battle.net don't give us
+   a trustworthy email, so the function refuses them.
+2. Go to `/me` → **Claim admin**.
 
-Sign out and back in to pick the claim up.
+The call checks the email matches, that the provider marked it verified, and
+flips a latch at `site/bootstrap` inside a transaction — so it can only ever
+succeed once. No client can write that latch, not even an officer. After that,
+every role change goes through `setRole` from the admin panel.
 
 ## 9. Answer the Forever namespace question
 

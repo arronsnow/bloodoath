@@ -82,3 +82,4 @@ rewrite.
 | `probeNamespaces` | admin | Find out which namespace holds Forever characters |
 | `discordSignIn` | public | Same pattern, Discord |
 | `setRole` | admin | The only writer of the role claim |
+| `claimFirstAdmin` | signed in | One-time first-admin bootstrap, by verified email |
