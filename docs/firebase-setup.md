@@ -46,6 +46,14 @@ gcloud projects add-iam-policy-binding blood-oath-guild   --member=serviceAccoun
 The deploy grants `roles/secretmanager.secretAccessor` on each secret to that
 same account automatically, so no extra work there.
 
+### Functions run as the Firebase Admin SDK account
+
+`FUNCTIONS_SERVICE_ACCOUNT` is **not** a usable name in `functions/.env` —
+Cloud Functions reserves the `FUNCTIONS_` prefix and strips it silently, with
+no deploy error. The setting simply never arrives, and the deploy reports "no
+changes detected" because the endpoint definition is unchanged. It is called
+`RUNTIME_SERVICE_ACCOUNT` here for that reason.
+
 ### The compute service account needs runtime roles too
 
 `776832553504-compute@developer.gserviceaccount.com` is both the build identity
@@ -60,7 +68,15 @@ FirebaseAuthError: auth/insufficient-permission
   permission to access the requested resource.
 ```
 
-Grant all three at once (IAM → Grant access → that principal):
+**This project sidesteps it** by running the functions as
+`firebase-adminsdk-fbsvc@blood-oath-guild.iam.gserviceaccount.com` instead (see
+`setGlobalOptions` in `functions/src/index.ts`). That account is created with
+Firebase Authentication Admin, Service Account Token Creator and Firestore
+access already, so nothing had to be granted, and the identity that builds every
+container in the project stays narrow.
+
+If you would rather use the default compute account, grant it all three at once
+(IAM → Grant access → that principal):
 
 | Role | Id | Why |
 | --- | --- | --- |

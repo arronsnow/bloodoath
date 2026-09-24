@@ -22,7 +22,30 @@ import {
 import { userInfo, accountCharacters, toStored } from "./battlenet.js";
 
 initializeApp();
-setGlobalOptions({ region: "us-central1", maxInstances: 10 });
+
+/*
+ * Run as the Firebase Admin SDK service account rather than the default
+ * compute one.
+ *
+ * Gen2 functions default to PROJECT_NUMBER-compute@developer, which under an
+ * organization is created with no role bindings at all -- so Auth and
+ * Firestore calls fail at runtime with auth/insufficient-permission. The
+ * firebase-adminsdk account already carries exactly what these functions need
+ * (Firebase Authentication Admin, Service Account Token Creator, Firestore),
+ * so using it avoids widening a general-purpose identity that also builds
+ * every container in the project.
+ *
+ * Unset falls back to the platform default, which is correct anywhere the
+ * compute account does hold the usual Editor role.
+ */
+const serviceAccount =
+  process.env.RUNTIME_SERVICE_ACCOUNT || "firebase-adminsdk-fbsvc@blood-oath-guild.iam.gserviceaccount.com";
+
+setGlobalOptions({
+  region: "us-central1",
+  maxInstances: 10,
+  ...(serviceAccount ? { serviceAccount } : {}),
+});
 
 const db = getFirestore();
 const auth = getAuth();
@@ -383,7 +406,11 @@ export const claimFirstAdmin = onCall(async (req) => {
   const user = await auth.getUser(uid);
   await auth.setCustomUserClaims(uid, { ...user.customClaims, role: "admin" });
   await db.doc(`members/${uid}`).set({ role: "admin" }, { merge: true });
-  await auth.revokeRefreshTokens(uid);
+
+  // Deliberately no revokeRefreshTokens here. It would invalidate the caller's
+  // own session, signing them out the instant they claimed admin. The client
+  // force-refreshes its ID token straight after this returns, which picks the
+  // new claim up without a round trip through the login screen.
 
   return { uid, role: "admin" as const };
 });
@@ -403,7 +430,9 @@ export const setRole = onCall(async (req) => {
   await auth.setCustomUserClaims(uid, { ...user.customClaims, role });
   // Mirrored for display only; security rules read the claim, never this.
   await db.doc(`members/${uid}`).set({ role }, { merge: true });
-  // Force the next getIdToken(true) on their side to pick the new claim up.
+  // Revoked on purpose: a role change must take effect at once, particularly a
+  // demotion, and claims otherwise linger in an issued token for up to an hour.
+  // The cost is that the affected member is signed out and has to sign back in.
   await auth.revokeRefreshTokens(uid);
 
   return { uid, role };
