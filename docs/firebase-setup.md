@@ -7,11 +7,43 @@
 | Project | `blood-oath-guild` (number 776832553504) |
 | Web app | `1:776832553504:web:9929c6184c2698a5d42245` |
 | Firestore | `(default)`, **nam5** (US multi-region), rules + indexes deployed |
-| Plan | Spark — **Blaze still required** before Functions or Storage |
+| Plan | Blaze, enabled |
+| Functions | **blocked** — build service account is missing a role, see below |
+| Storage | bucket not created yet (console "Get Started") |
 | Auth providers | none enabled yet |
 | OAuth apps | Discord and Battle.net not registered yet |
+| Secrets | **placeholders** — must be replaced with real values |
 
-Remaining steps are 2 (Blaze), 3 (providers), 4-6 (OAuth apps and secrets).
+### Blocker: Cloud Build service account permission
+
+Every function fails to build with *"Could not build the function due to a
+missing permission on the build service account."* Since 2024 Google no longer
+grants the default compute service account the Editor role on new projects, so
+Cloud Functions builds fail out of the box. Grant it the builder role:
+
+Cloud console → **IAM & Admin → IAM** → tick **Include Google-provided role
+grants** → find `776832553504-compute@developer.gserviceaccount.com` → Edit →
+Add role → **Cloud Build Service Account** (`roles/cloudbuild.builds.builder`)
+→ Save. Wait a minute for propagation, then `firebase deploy --only functions`.
+
+With gcloud installed it is one command:
+
+```bash
+gcloud projects add-iam-policy-binding blood-oath-guild   --member=serviceAccount:776832553504-compute@developer.gserviceaccount.com   --role=roles/cloudbuild.builds.builder
+```
+
+### The secrets are placeholders
+
+`DISCORD_CLIENT_SECRET` and `BATTLENET_CLIENT_SECRET` currently hold
+`PLACEHOLDER_REPLACE_BEFORE_USE`. They exist only because the CLI refuses to
+deploy *any* function while *any* function in the codebase references a missing
+secret. Replace both before either provider will work:
+
+```bash
+firebase functions:secrets:set DISCORD_CLIENT_SECRET
+firebase functions:secrets:set BATTLENET_CLIENT_SECRET
+firebase deploy --only functions
+```
 
 Note on the Firestore location: `firebase deploy` creates the database
 implicitly and defaults to `nam5` rather than a single region. It is permanent.
