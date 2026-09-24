@@ -30,3 +30,16 @@
   .account{padding-top:calc(env(safe-area-inset-top,0px) + 110px)}
   .account-card{padding:22px}
 }
+
+/* Header account chip. Replaces the Apply button once you're signed in; a
+   logged-out visitor never sees it, so the public header is untouched. */
+.account-chip{display:inline-flex;align-items:center;gap:9px;text-decoration:none;
+  font:600 14.5px/1 var(--body);padding:11px 16px 11px 13px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--line-2);color:var(--text);
+  transition:background .2s,border-color .2s;max-width:190px}
+.account-chip:hover{background:var(--panel-2);border-color:var(--text)}
+.account-chip-dot{width:8px;height:8px;border-radius:50%;flex:none;
+  background:var(--crimson-2);box-shadow:0 0 10px var(--crimson-2)}
+.account-chip-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav:not(.scrolled) .account-chip{background:rgba(255,240,235,.07);
+  border-color:rgba(255,230,222,.18);color:#f4ede8}

@@ -1,6 +1,12 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { guild } from "../../types/guild";
 import { useCommandPalette } from "../ui/CommandPalette";
+import { hasPersistedSession } from "../../lib/authPresence";
+import ApplyButton from "./ApplyButton";
+
+// Only ever loaded for someone who already has a session, so the landing page
+// bundle stays free of the Firebase SDK.
+const AccountChip = lazy(() => import("./AccountChip"));
 
 const isApplePlatform = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -9,6 +15,17 @@ export default function SiteHeader() {
   const palette = useCommandPalette();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [maybeSignedIn, setMaybeSignedIn] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    void hasPersistedSession().then((yes) => {
+      if (live) setMaybeSignedIn(yes);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 30);
@@ -46,9 +63,13 @@ export default function SiteHeader() {
             <button className="kbd-btn" type="button" onClick={palette.open} aria-label="Open quick navigation">
               Jump to <kbd>{isApplePlatform() ? "⌘K" : "Ctrl K"}</kbd>
             </button>
-            <a className="btn btn-primary" href="#join">
-              Apply
-            </a>
+            {maybeSignedIn ? (
+              <Suspense fallback={<ApplyButton />}>
+                <AccountChip />
+              </Suspense>
+            ) : (
+              <ApplyButton />
+            )}
             <button
               className="menu-btn"
               type="button"
