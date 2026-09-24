@@ -7,15 +7,28 @@
     "discordUrl": "#",
     "launch": "2026-11-04T15:00:00-05:00"
   },
-
   "nav": [
-    { "label": "Programs", "href": "#programs" },
-    { "label": "Roadmap", "href": "#roadmap" },
-    { "label": "Recruiting", "href": "#recruiting" },
-    { "label": "News", "href": "#news" },
-    { "label": "FAQ", "href": "#faq" }
+    {
+      "label": "Programs",
+      "href": "#programs"
+    },
+    {
+      "label": "Roadmap",
+      "href": "#roadmap"
+    },
+    {
+      "label": "Recruiting",
+      "href": "#recruiting"
+    },
+    {
+      "label": "News",
+      "href": "#news"
+    },
+    {
+      "label": "FAQ",
+      "href": "#faq"
+    }
   ],
-
   "hero": {
     "pill": "Forming now for World of Warcraft: Forever",
     "pillLive": "Live now on World of Warcraft: Forever",
@@ -23,16 +36,31 @@
     "countdownLabel": "Until Forever launches · Nov 4",
     "countdownLabelLive": "Forever is live. Log in and whisper an officer."
   },
-
   "media": {
-    "orgrimmar": { "mp4": "/assets/video/orgrimmar.mp4", "poster": "/assets/video/orgrimmar.jpg" },
-    "cliffs": { "mp4": "/assets/video/cliffs.mp4", "poster": "/assets/video/cliffs.jpg" },
-    "tower": { "mp4": "/assets/video/tower.mp4", "poster": "/assets/video/tower.jpg" },
-    "azeroth": { "mp4": "/assets/video/azeroth.mp4", "poster": "/assets/video/azeroth.jpg" }
+    "orgrimmar": {
+      "mp4": "/assets/video/orgrimmar.mp4",
+      "poster": "/assets/video/orgrimmar.jpg"
+    },
+    "cliffs": {
+      "mp4": "/assets/video/cliffs.mp4",
+      "poster": "/assets/video/cliffs.jpg"
+    },
+    "tower": {
+      "mp4": "/assets/video/tower.mp4",
+      "poster": "/assets/video/tower.jpg"
+    },
+    "azeroth": {
+      "mp4": "/assets/video/azeroth.mp4",
+      "poster": "/assets/video/azeroth.jpg"
+    }
   },
-  "sceneOrder": ["orgrimmar", "cliffs", "tower", "azeroth"],
+  "sceneOrder": [
+    "orgrimmar",
+    "cliffs",
+    "tower",
+    "azeroth"
+  ],
   "sceneSeconds": 9,
-
   "programs": {
     "heading": "One guild. Every way to play.",
     "intro": "Raid night is the backbone, but most of the game happens between pulls. Pick your lane or run all of them.",
@@ -41,7 +69,10 @@
         "id": "raid",
         "className": "c-raid",
         "visual": "raid",
-        "tags": ["10 · 20 · 40-player", "Schedule TBD"],
+        "tags": [
+          "10 · 20 · 40-player",
+          "Schedule TBD"
+        ],
         "bigStat": "40",
         "title": "Raiding",
         "text": "We raid the new 10 and 20-player content from the start and step up to 40-player raids as they open. Nights, times and loot rules get settled with the roster before the first pull."
@@ -56,122 +87,500 @@
       {
         "id": "pvp",
         "className": "c-pvp",
-        "tags": ["World PvP", "Battlegrounds"],
+        "tags": [
+          "World PvP",
+          "Battlegrounds"
+        ],
         "title": "PvP",
         "text": "Premade battleground nights and a standing response when the Alliance camps our quest hubs."
       },
       {
         "id": "leveling",
         "className": "c-lvl",
-        "tags": ["Launch night", "1–60"],
+        "tags": [
+          "Launch night",
+          "1–60"
+        ],
         "title": "Leveling crew",
         "text": "Nobody levels alone. We group up for elites, share quest routes and keep a running board of who's where so you always have a party."
       },
       {
         "id": "social",
         "className": "c-soc",
-        "tags": ["Crafting", "Guild bank", "Events"],
+        "tags": [
+          "Crafting",
+          "Guild bank",
+          "Events"
+        ],
         "title": "Crafters & social",
         "text": "A shared crafting directory, a guild bank that funds raid consumables, and weekend events that have nothing to do with parses."
       }
     ]
   },
-
   "roadmapSection": {
     "heading": "The road to 60",
     "intro": "Where the guild is right now, and what happens next."
   },
   "roadmap": [
-    { "when": "Sep 17", "title": "Beta opens", "text": "Officers test classes, routes and the new zones.", "state": "done" },
-    { "when": "Now", "title": "Charter forming", "text": "Recruiting a founding roster and locking in a realm.", "state": "now" },
-    { "when": "Nov 4", "title": "Launch night", "text": "Guild formed at login, leveling groups go out together.", "state": "" },
-    { "when": "Week 2+", "title": "Dungeon groups", "text": "Running instances together as people hit them on the way to 60.", "state": "" },
-    { "when": "At 60", "title": "First raids", "text": "10 and 20-player first, 40-player as they open. Schedule set with the roster.", "state": "" }
+    {
+      "when": "Sep 17",
+      "title": "Beta opens",
+      "text": "Officers test classes, routes and the new zones.",
+      "state": "done"
+    },
+    {
+      "when": "Now",
+      "title": "Charter forming",
+      "text": "Recruiting a founding roster and locking in a realm.",
+      "state": "now"
+    },
+    {
+      "when": "Nov 4",
+      "title": "Launch night",
+      "text": "Guild formed at login, leveling groups go out together.",
+      "state": ""
+    },
+    {
+      "when": "Week 2+",
+      "title": "Dungeon groups",
+      "text": "Running instances together as people hit them on the way to 60.",
+      "state": ""
+    },
+    {
+      "when": "At 60",
+      "title": "First raids",
+      "text": "10 and 20-player first, 40-player as they open. Schedule set with the roster.",
+      "state": ""
+    }
   ],
-
   "recruiting": {
     "heading": "Who we need",
     "intro": "Every class is welcome for leveling and dungeons. This board shows what the raid roster needs most.",
     "filters": [
-      { "role": "All", "label": "All roles" },
-      { "role": "Tank", "label": "Tank" },
-      { "role": "Healer", "label": "Healer" },
-      { "role": "Melee", "label": "Melee DPS" },
-      { "role": "Ranged", "label": "Ranged DPS" }
+      {
+        "role": "All",
+        "label": "All roles"
+      },
+      {
+        "role": "Tank",
+        "label": "Tank"
+      },
+      {
+        "role": "Healer",
+        "label": "Healer"
+      },
+      {
+        "role": "Melee",
+        "label": "Melee DPS"
+      },
+      {
+        "role": "Ranged",
+        "label": "Ranged DPS"
+      }
     ]
   },
   "classes": [
-    { "name": "Warrior", "color": "#C79C6E", "roles": ["Tank", "Melee"], "status": "open", "icon": "/assets/icons/warrior.webp" },
-    { "name": "Shaman", "color": "#0070DE", "roles": ["Healer", "Melee", "Ranged"], "status": "open", "icon": "/assets/icons/shaman.webp" },
-    { "name": "Priest", "color": "#E6E1DA", "roles": ["Healer", "Ranged"], "status": "open", "icon": "/assets/icons/priest.webp" },
-    { "name": "Paladin", "color": "#F58CBA", "roles": ["Tank", "Healer", "Melee"], "status": "limited", "icon": "/assets/icons/paladin.webp" },
-    { "name": "Druid", "color": "#FF7D0A", "roles": ["Tank", "Healer", "Melee", "Ranged"], "status": "limited", "icon": "/assets/icons/druid.webp" },
-    { "name": "Mage", "color": "#69CCF0", "roles": ["Ranged"], "status": "limited", "icon": "/assets/icons/mage.webp" },
-    { "name": "Warlock", "color": "#9482C9", "roles": ["Ranged"], "status": "limited", "icon": "/assets/icons/warlock.webp" },
-    { "name": "Hunter", "color": "#ABD473", "roles": ["Ranged"], "status": "limited", "icon": "/assets/icons/hunter.webp" },
-    { "name": "Rogue", "color": "#FFF569", "roles": ["Melee"], "status": "closed", "icon": "/assets/icons/rogue.webp" }
+    {
+      "name": "Warrior",
+      "color": "#C79C6E",
+      "roles": [
+        "Tank",
+        "Melee"
+      ],
+      "status": "open",
+      "icon": "/assets/icons/warrior.webp",
+      "specs": [
+        {
+          "name": "Arms",
+          "role": "Melee",
+          "status": "open"
+        },
+        {
+          "name": "Fury",
+          "role": "Melee",
+          "status": "open"
+        },
+        {
+          "name": "Protection",
+          "role": "Tank",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "name": "Shaman",
+      "color": "#0070DE",
+      "roles": [
+        "Healer",
+        "Melee",
+        "Ranged"
+      ],
+      "status": "open",
+      "icon": "/assets/icons/shaman.webp",
+      "specs": [
+        {
+          "name": "Elemental",
+          "role": "Ranged",
+          "status": "open"
+        },
+        {
+          "name": "Enhancement",
+          "role": "Melee",
+          "status": "open"
+        },
+        {
+          "name": "Restoration",
+          "role": "Healer",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "name": "Priest",
+      "color": "#E6E1DA",
+      "roles": [
+        "Healer",
+        "Ranged"
+      ],
+      "status": "open",
+      "icon": "/assets/icons/priest.webp",
+      "specs": [
+        {
+          "name": "Shadow",
+          "role": "Ranged",
+          "status": "open"
+        },
+        {
+          "name": "Discipline",
+          "role": "Healer",
+          "status": "open"
+        },
+        {
+          "name": "Holy",
+          "role": "Healer",
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "name": "Paladin",
+      "color": "#F58CBA",
+      "roles": [
+        "Tank",
+        "Healer",
+        "Melee"
+      ],
+      "status": "limited",
+      "icon": "/assets/icons/paladin.webp",
+      "specs": [
+        {
+          "name": "Retribution",
+          "role": "Melee",
+          "status": "limited"
+        },
+        {
+          "name": "Protection",
+          "role": "Tank",
+          "status": "limited"
+        },
+        {
+          "name": "Holy",
+          "role": "Healer",
+          "status": "limited"
+        }
+      ]
+    },
+    {
+      "name": "Druid",
+      "color": "#FF7D0A",
+      "roles": [
+        "Tank",
+        "Healer",
+        "Melee",
+        "Ranged"
+      ],
+      "status": "limited",
+      "icon": "/assets/icons/druid.webp",
+      "specs": [
+        {
+          "name": "Balance",
+          "role": "Ranged",
+          "status": "limited"
+        },
+        {
+          "name": "Feral DPS",
+          "role": "Melee",
+          "status": "limited"
+        },
+        {
+          "name": "Feral Tank",
+          "role": "Tank",
+          "status": "limited"
+        },
+        {
+          "name": "Restoration",
+          "role": "Healer",
+          "status": "limited"
+        }
+      ]
+    },
+    {
+      "name": "Mage",
+      "color": "#69CCF0",
+      "roles": [
+        "Ranged"
+      ],
+      "status": "limited",
+      "icon": "/assets/icons/mage.webp",
+      "specs": [
+        {
+          "name": "Arcane",
+          "role": "Ranged",
+          "status": "limited"
+        },
+        {
+          "name": "Fire",
+          "role": "Ranged",
+          "status": "limited"
+        },
+        {
+          "name": "Frost",
+          "role": "Ranged",
+          "status": "limited"
+        }
+      ]
+    },
+    {
+      "name": "Warlock",
+      "color": "#9482C9",
+      "roles": [
+        "Ranged"
+      ],
+      "status": "limited",
+      "icon": "/assets/icons/warlock.webp",
+      "specs": [
+        {
+          "name": "Affliction",
+          "role": "Ranged",
+          "status": "limited"
+        },
+        {
+          "name": "Demonology",
+          "role": "Ranged",
+          "status": "limited"
+        },
+        {
+          "name": "Destruction",
+          "role": "Ranged",
+          "status": "limited"
+        }
+      ]
+    },
+    {
+      "name": "Hunter",
+      "color": "#ABD473",
+      "roles": [
+        "Ranged"
+      ],
+      "status": "limited",
+      "icon": "/assets/icons/hunter.webp",
+      "specs": [
+        {
+          "name": "Beast Mastery",
+          "role": "Ranged",
+          "status": "limited"
+        },
+        {
+          "name": "Marksmanship",
+          "role": "Ranged",
+          "status": "limited"
+        }
+      ]
+    },
+    {
+      "name": "Rogue",
+      "color": "#FFF569",
+      "roles": [
+        "Melee"
+      ],
+      "status": "closed",
+      "icon": "/assets/icons/rogue.webp",
+      "specs": [
+        {
+          "name": "Assassination",
+          "role": "Melee",
+          "status": "closed"
+        },
+        {
+          "name": "Combat",
+          "role": "Melee",
+          "status": "closed"
+        },
+        {
+          "name": "Subtlety",
+          "role": "Melee",
+          "status": "closed"
+        }
+      ]
+    }
   ],
-
   "newsSection": {
     "heading": "From the war room",
     "intro": "Announcements, beta notes and raid recaps.",
     "soonMessage": "Full posts arrive once the news section is wired up."
   },
   "news": [
-    { "date": "Sep 21, 2026", "tag": "Announcement", "title": "Blood Oath is forming for Forever", "hue": 355 },
-    { "date": "Sep 19, 2026", "tag": "Beta notes", "title": "First impressions from the beta", "hue": 20 },
-    { "date": "Sep 15, 2026", "tag": "Guide", "title": "Our launch night plan, step by step", "hue": 335 }
+    {
+      "date": "Sep 21, 2026",
+      "tag": "Announcement",
+      "title": "Blood Oath is forming for Forever",
+      "hue": 355
+    },
+    {
+      "date": "Sep 19, 2026",
+      "tag": "Beta notes",
+      "title": "First impressions from the beta",
+      "hue": 20
+    },
+    {
+      "date": "Sep 15, 2026",
+      "tag": "Guide",
+      "title": "Our launch night plan, step by step",
+      "hue": 335
+    }
   ],
-
   "join": {
     "heading": "Take the oath",
     "intro": "Three quick steps. At the end you'll get a ready-made application to post in our Discord, and an officer will reach out within a day or two.",
     "perks": [
-      { "title": "Day-one invite.", "text": "Charter signed before launch, so you're in the guild the moment you log in." },
-      { "title": "Funded consumables.", "text": "The guild bank helps cover flasks and food for raids." },
-      { "title": "Adults with lives.", "text": "Raid times get picked with the roster, and no guilt for missing a week." }
+      {
+        "title": "Day-one invite.",
+        "text": "Charter signed before launch, so you're in the guild the moment you log in."
+      },
+      {
+        "title": "Funded consumables.",
+        "text": "The guild bank helps cover flasks and food for raids."
+      },
+      {
+        "title": "Adults with lives.",
+        "text": "Raid times get picked with the roster, and no guilt for missing a week."
+      }
     ],
-    "races": ["Orc", "Troll", "Tauren", "Undead", "Undecided"],
-    "roles": ["Tank", "Healer", "Melee DPS", "Ranged DPS"],
-    "focus": ["Raiding", "Dungeons", "PvP", "Leveling", "Crafting", "Social"]
+    "races": [
+      "Orc",
+      "Troll",
+      "Tauren",
+      "Undead",
+      "Undecided"
+    ],
+    "roles": [
+      "Tank",
+      "Healer",
+      "Melee DPS",
+      "Ranged DPS"
+    ],
+    "focus": [
+      "Raiding",
+      "Dungeons",
+      "PvP",
+      "Leveling",
+      "Crafting",
+      "Social"
+    ]
   },
-
   "faqSection": {
     "heading": "Questions",
     "intro": "Ask anything else in Discord."
   },
   "faq": [
-    ["Do I need raid experience?", "No. We care about showing up prepared and being good to play with. We'll teach the fights."],
-    ["What's the raid schedule?", "Still to be decided. Raid nights and times get set with the roster once people are hitting 60, and we'll announce them in Discord. We'll run 10 and 20-player raids from the start and 40-player raids as they open."],
-    ["Can I join if I only want to level and do dungeons?", "Yes. Plenty of members never raid. You'll still get groups, guild runs and a place to hang out."],
-    ["How does loot work?", "Our loot system is posted in Discord before the first raid and applied the same way to everyone, officers included."],
-    ["Is there an age requirement?", "We're an adult guild, 18 and up."]
+    [
+      "Do I need raid experience?",
+      "No. We care about showing up prepared and being good to play with. We'll teach the fights."
+    ],
+    [
+      "What's the raid schedule?",
+      "Still to be decided. Raid nights and times get set with the roster once people are hitting 60, and we'll announce them in Discord. We'll run 10 and 20-player raids from the start and 40-player raids as they open."
+    ],
+    [
+      "Can I join if I only want to level and do dungeons?",
+      "Yes. Plenty of members never raid. You'll still get groups, guild runs and a place to hang out."
+    ],
+    [
+      "How does loot work?",
+      "Our loot system is posted in Discord before the first raid and applied the same way to everyone, officers included."
+    ],
+    [
+      "Is there an age requirement?",
+      "We're an adult guild, 18 and up."
+    ]
   ],
-
   "final": {
     "heading": "Azeroth is waiting.",
     "text": "Sign the charter before launch and log in on day one with a guild already behind you.",
     "scene": "azeroth"
   },
-
   "footer": {
     "notice": "© 2026 Blood Oath · bloodoathguild.com · Fan-run guild. World of Warcraft is a trademark of Blizzard Entertainment.",
     "links": [
-      { "label": "Programs", "href": "#programs" },
-      { "label": "Recruiting", "href": "#recruiting" },
-      { "label": "Apply", "href": "#join" }
+      {
+        "label": "Programs",
+        "href": "#programs"
+      },
+      {
+        "label": "Recruiting",
+        "href": "#recruiting"
+      },
+      {
+        "label": "Apply",
+        "href": "#join"
+      }
     ]
   },
-
   "palette": [
-    ["Programs", "Section", "#programs"],
-    ["Roadmap", "Section", "#roadmap"],
-    ["Recruiting board", "Section", "#recruiting"],
-    ["News", "Section", "#news"],
-    ["Apply to Blood Oath", "Action", "#join"],
-    ["FAQ", "Section", "#faq"],
-    ["Join the Discord", "Link", "discord"],
-    ["Back to top", "Section", "#top"],
-    ["Toggle theme", "Action", "theme"]
+    [
+      "Programs",
+      "Section",
+      "#programs"
+    ],
+    [
+      "Roadmap",
+      "Section",
+      "#roadmap"
+    ],
+    [
+      "Recruiting board",
+      "Section",
+      "#recruiting"
+    ],
+    [
+      "News",
+      "Section",
+      "#news"
+    ],
+    [
+      "Apply to Blood Oath",
+      "Action",
+      "#join"
+    ],
+    [
+      "FAQ",
+      "Section",
+      "#faq"
+    ],
+    [
+      "Join the Discord",
+      "Link",
+      "discord"
+    ],
+    [
+      "Back to top",
+      "Section",
+      "#top"
+    ],
+    [
+      "Toggle theme",
+      "Action",
+      "theme"
+    ]
   ]
 }

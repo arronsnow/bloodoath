@@ -50,12 +50,20 @@ export interface RoadmapStep {
   state: RoadmapState;
 }
 
+export interface ClassSpec {
+  name: string;
+  role: Role;
+  status: ClassStatus;
+}
+
 export interface ClassEntry {
   name: string;
   color: string;
+  /** Derived from specs, so the filter and the cards cannot disagree. */
   roles: Role[];
   status: ClassStatus;
   icon: string;
+  specs: ClassSpec[];
 }
 
 export interface RoleFilter {

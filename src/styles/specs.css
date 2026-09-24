@@ -1,0 +1,16 @@
+/* Spec chips on the recruiting board. Replaces the prototype's role chips —
+   same pill language, but one per spec with its own recruiting status. */
+.specs{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}
+.spec{font-size:12.5px;color:var(--muted);background:var(--panel-2);padding:4px 9px;border-radius:7px;
+  border:1px solid transparent;transition:opacity .25s,border-color .2s,color .2s}
+
+/* Open specs get the class colour; the card already tints from --c, so this
+   reads as "this spec, in this class" rather than a generic highlight. */
+.spec.open{color:var(--text);border-color:color-mix(in oklab,var(--c) 45%,transparent);
+  background:color-mix(in oklab,var(--c) 12%,var(--panel-2))}
+.spec.limited{color:var(--gold);border-color:color-mix(in oklab,var(--gold) 30%,transparent)}
+.spec.closed{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1px}
+
+/* Filtering by role fades the specs that don't fill it, so a part-matching
+   class still shows which of its specs is the one being asked for. */
+.spec-muted{opacity:.3}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ROLE_LABEL, STATUS_LABEL, type Role } from "../../types/guild";
+import { STATUS_LABEL, type Role } from "../../types/guild";
 import { useContent } from "../../lib/content";
 
 export default function Recruiting() {
@@ -42,9 +42,17 @@ export default function Recruiting() {
                     <span className={"badge " + c.status}>{STATUS_LABEL[c.status]}</span>
                   </div>
                 </div>
-                <div className="roles">
-                  {c.roles.map((r) => (
-                    <span key={r}>{ROLE_LABEL[r]}</span>
+                <div className="specs">
+                  {c.specs.map((s) => (
+                    <span
+                      className={
+                        "spec " + s.status + (role !== "All" && s.role !== role ? " spec-muted" : "")
+                      }
+                      key={s.name}
+                      title={`${s.name} — ${s.role} — ${STATUS_LABEL[s.status]}`}
+                    >
+                      {s.name}
+                    </span>
                   ))}
                 </div>
               </div>

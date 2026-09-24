@@ -53,6 +53,27 @@ function FieldInput({ field, value, onChange }: { field: Field; value: unknown; 
       />
     );
   }
+  if (field.type === "specs") {
+    // Edited as text because a nested object-array editor would be a lot of UI
+    // for a list that changes a few times a season.
+    const specs = Array.isArray(value) ? (value as { name: string; role: string; status: string }[]) : [];
+    return (
+      <textarea
+        id={id}
+        rows={6}
+        value={specs.map((s) => `${s.name} | ${s.role} | ${s.status}`).join("\n")}
+        onChange={(e) =>
+          onChange(
+            e.target.value
+              .split(/\r?\n/)
+              .map((line) => line.split("|").map((x) => x.trim()))
+              .filter((parts) => parts[0])
+              .map(([name, role = "Melee", status = "open"]) => ({ name, role, status })),
+          )
+        }
+      />
+    );
+  }
   if (field.type === "color") {
     return (
       <span className="admin-color">

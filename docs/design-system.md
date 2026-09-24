@@ -61,8 +61,14 @@ then the bold label "Until Forever launches · Nov 4" *under* the countdown.
 1. Status strip
 2. Programs bento grid with cursor spotlight
 3. "Road to 60" roadmap timeline
-4. Recruiting board: 3×3 class cards with role filter chips
-5. News cards
+4. Recruiting board: 3×3 class cards, each listing its specs. Spec chips carry
+   their own recruiting status — open specs tint with the class colour, limited
+   go gold, closed are struck through. Filtering by role dims classes that
+   cannot fill it and fades the specs within a card that do not, so a part-match
+   still shows *which* spec is wanted. A class's roles are derived from its
+   specs, so the filter and the chips cannot disagree.
+5. News cards, followed by "Straight from Blizzard" — official forum posts,
+   deliberately subordinate to the guild's own. See [blueposts.md](blueposts.md).
 6. Three-step application wizard
 7. FAQ accordion
 8. Final CTA card with the `azeroth` clip as background

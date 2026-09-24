@@ -11,6 +11,7 @@ export type Field =
   | { key: string; label: string; type: "text" | "textarea" | "number" | "color"; hint?: string }
   | { key: string; label: string; type: "select"; options: { value: string; label: string }[] }
   | { key: string; label: string; type: "tags"; hint?: string }
+  | { key: string; label: string; type: "specs"; hint?: string }
   | { key: string; label: string; type: "checkbox" };
 
 export interface CollectionSchema {
@@ -69,10 +70,15 @@ export const COLLECTIONS: CollectionSchema[] = [
           { value: "closed", label: "Closed" },
         ],
       },
-      { key: "roles", label: "Roles", type: "tags", hint: "Tank, Healer, Melee, Ranged" },
+      {
+        key: "specs",
+        label: "Specs",
+        type: "specs",
+        hint: "One per line: Name | Role | status. Role is Tank, Healer, Melee or Ranged; status is open, limited or closed.",
+      },
       { key: "icon", label: "Icon path", type: "text" },
     ],
-    blank: { name: "New class", color: "#C79C6E", status: "open", roles: [], icon: "" },
+    blank: { name: "New class", color: "#C79C6E", status: "open", specs: [], icon: "" },
   },
   {
     key: "programs",

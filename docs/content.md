@@ -34,9 +34,27 @@ Warrior, Shaman, Priest, Paladin, Druid, Mage, Warlock, Hunter, Rogue — Foreve
 allows Horde Paladins. Icons are in `prototype/assets/icons/` as 160px webp,
 alongside the `source-*.png` originals.
 
-Each class carries a recruiting status (`open`, `limited`, `closed`) and the
-roles it can fill (Tank, Healer, Melee, Ranged), which drive the recruiting
-board's filter chips.
+Each class carries a recruiting status (`open`, `limited`, `closed`) and a list
+of specs, each with its own role and status:
+
+| Class | Specs |
+| --- | --- |
+| Warrior | Arms, Fury, Protection |
+| Shaman | Elemental, Enhancement, Restoration |
+| Priest | Shadow, Discipline, Holy |
+| Paladin | Retribution, Protection, Holy |
+| Druid | Balance, Feral DPS, Feral Tank, Restoration |
+| Mage | Arcane, Fire, Frost |
+| Warlock | Affliction, Demonology, Destruction |
+| Hunter | Beast Mastery, Marksmanship |
+| Rogue | Assassination, Combat, Subtlety |
+
+27 specs. A class's roles are **derived** from its specs rather than stored, so
+the filter chips and the card contents cannot drift apart. Specs were seeded at
+their class's status and are meant to be tuned individually in the admin panel —
+a guild usually wants Protection Warriors without wanting more Arms.
+
+This list is also the intended spine for per-spec class guides.
 
 ## FAQ
 

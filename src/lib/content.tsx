@@ -37,13 +37,19 @@ function merge(settings: Record<string, unknown> | null, cols: Collections): Gui
   }
 
   if (cols.classes?.length) {
-    g.classes = sorted(cols.classes).map((d) => ({
-      name: String(d.name ?? ""),
-      color: String(d.color ?? "#888"),
-      roles: (d.roles ?? []) as Guild["classes"][number]["roles"],
-      status: (d.status ?? "open") as Guild["classes"][number]["status"],
-      icon: String(d.icon ?? ""),
-    }));
+    g.classes = sorted(cols.classes).map((d) => {
+      const specs = (Array.isArray(d.specs) ? d.specs : []) as Guild["classes"][number]["specs"];
+      return {
+        name: String(d.name ?? ""),
+        color: String(d.color ?? "#888"),
+        // Derived, never stored: a class's roles are exactly the roles its
+        // specs cover, so the filter can never disagree with the chips.
+        roles: [...new Set(specs.map((s) => s.role))] as Guild["classes"][number]["roles"],
+        status: (d.status ?? "open") as Guild["classes"][number]["status"],
+        icon: String(d.icon ?? ""),
+        specs,
+      };
+    });
   }
 
   if (cols.programs?.length) {

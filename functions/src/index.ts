@@ -454,26 +454,50 @@ export const checkForeverApi = onCall({ secrets: [BATTLENET_CLIENT_SECRET] }, as
  * visitor, and the site still has something to show if the forums are down.
  * Records are replaced, never appended, so an edited post updates in place.
  */
-async function syncBlue(): Promise<{ count: number; newest: string | null }> {
+async function syncBlue(): Promise<{ count: number; pruned: number; newest: string | null }> {
   const posts = await fetchBluePosts();
   if (!posts.length) {
     console.warn("blueposts: search returned nothing — category slug or group names may have changed");
-    return { count: 0, newest: null };
+    return { count: 0, pruned: 0, newest: null };
   }
 
   const batch = db.batch();
   for (const p of posts) {
     batch.set(db.doc(`blueposts/${p.id}`), { ...p, syncedAt: FieldValue.serverTimestamp() }, { merge: true });
   }
+
+  /*
+   * Prune inside the window the search covers.
+   *
+   * Writing without deleting leaves anything the feed stops returning stuck on
+   * the page forever — a post Blizzard deleted, or one a later filter rejects.
+   * A stale "77 posts were merged into an existing topic" notice sat on the
+   * front page until this existed.
+   *
+   * Only documents newer than the oldest post in this batch are eligible, so
+   * genuine older history is never touched just because it has scrolled out of
+   * the search results.
+   */
+  const oldest = posts.reduce((m, p) => (p.createdAt < m ? p.createdAt : m), posts[0].createdAt);
+  const keep = new Set(posts.map((p) => p.id));
+  const existing = await db.collection("blueposts").where("createdAt", ">=", oldest).get();
+  let pruned = 0;
+  for (const d of existing.docs) {
+    if (!keep.has(d.id)) {
+      batch.delete(d.ref);
+      pruned++;
+    }
+  }
+
   await batch.commit();
 
-  return { count: posts.length, newest: posts[0]?.createdAt ?? null };
+  return { count: posts.length, pruned, newest: posts[0]?.createdAt ?? null };
 }
 
 /** Every 30 minutes. Blizzard post a few times a week; this is politely often. */
 export const syncBluePostsScheduled = onSchedule({ schedule: "*/30 * * * *", timeZone: "Etc/UTC" }, async () => {
   const r = await syncBlue();
-  console.log(`blueposts: synced ${r.count}, newest ${r.newest}`);
+  console.log(`blueposts: synced ${r.count}, pruned ${r.pruned}, newest ${r.newest}`);
 });
 
 /** Same sync on demand, for officers who don't want to wait half an hour. */

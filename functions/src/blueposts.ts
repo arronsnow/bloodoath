@@ -59,6 +59,12 @@ export interface BluePost {
 const clean = (html: string) =>
   html
     .replace(/<[^>]*>/g, "")
+    // Discourse's blurb inlines link hrefs as text, so a post that embeds a
+    // video reads as "…coming soon https://www.youtube.com/watch …". Drop bare
+    // URLs: the card links to the original anyway.
+    .replace(/https?:\/\/\S+/g, "")
+    // …and relative forum links, which come through as raw paths.
+    .replace(/\/en\/[a-z0-9-]+\/t\/\S+/gi, "")
     .replace(/&hellip;/g, "…")
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
@@ -113,6 +119,17 @@ async function searchGroup(group: string, attempt = 0): Promise<BluePost[]> {
   });
 }
 
+/**
+ * Moderation housekeeping rather than news. Community managers merge, split and
+ * close threads constantly, and those posts carry a blue flair like any other —
+ * but "77 posts were merged into an existing topic" is not something a guild's
+ * front page should lead with.
+ */
+const isHousekeeping = (p: BluePost) =>
+  /posts? (were|was) merged into|this topic (is now|was) (closed|unlisted)|moved to a new topic/i.test(
+    p.excerpt,
+  );
+
 export async function fetchBluePosts(): Promise<BluePost[]> {
   // Sequential, spaced. Firing these in parallel trips Discourse's rate limit
   // immediately, and four requests every half hour is not worth rushing.
@@ -126,5 +143,6 @@ export async function fetchBluePosts(): Promise<BluePost[]> {
   return all
     .flat()
     .filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)))
+    .filter((p) => !isHousekeeping(p))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
