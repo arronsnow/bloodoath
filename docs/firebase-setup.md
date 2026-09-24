@@ -8,29 +8,43 @@
 | Web app | `1:776832553504:web:9929c6184c2698a5d42245` |
 | Firestore | `(default)`, **nam5** (US multi-region), rules + indexes deployed |
 | Plan | Blaze, enabled |
-| Functions | **blocked** — build service account is missing a role, see below |
+| Functions | all 7 deployed, Node 22 gen2, us-central1 |
 | Storage | bucket not created yet (console "Get Started") |
 | Auth providers | none enabled yet |
 | OAuth apps | Discord and Battle.net not registered yet |
 | Secrets | **placeholders** — must be replaced with real values |
 
-### Blocker: Cloud Build service account permission
+### Getting Functions to build on a fresh project
 
-Every function fails to build with *"Could not build the function due to a
-missing permission on the build service account."* Since 2024 Google no longer
-grants the default compute service account the Editor role on new projects, so
-Cloud Functions builds fail out of the box. Grant it the builder role:
+First deploys fail with *"Could not build the function due to a missing
+permission on the build service account."* Two separate things cause it, and
+the second is easy to misdiagnose as the first:
 
-Cloud console → **IAM & Admin → IAM** → tick **Include Google-provided role
-grants** → find `776832553504-compute@developer.gserviceaccount.com` → Edit →
-Add role → **Cloud Build Service Account** (`roles/cloudbuild.builds.builder`)
-→ Save. Wait a minute for propagation, then `firebase deploy --only functions`.
+1. **Compute Engine API is not enabled.** Functions gen2 build as
+   `PROJECT_NUMBER-compute@developer.gserviceaccount.com`, and that account is
+   only created when Compute Engine is first enabled. Before that it does not
+   exist, so there is nothing to grant a role *to*. Enable
+   `compute.googleapis.com` first.
 
-With gcloud installed it is one command:
+2. **The account has no roles.** Under an organization, the
+   `iam.automaticIamGrantsForDefaultServiceAccounts` policy suppresses the
+   automatic Editor grant, so the account is created with zero bindings. It
+   therefore does **not** appear on the IAM page at all — that page only lists
+   principals that already hold a role. Check **IAM & Admin → Service
+   Accounts** instead, which lists accounts regardless of bindings.
+
+   Grant it **Cloud Build Service Account** (`roles/cloudbuild.builds.builder`)
+   via IAM → Grant access. That one role covers Artifact Registry, the build
+   staging bucket and logs. Allow a minute for propagation before retrying.
 
 ```bash
+# with gcloud, both steps are:
+gcloud services enable compute.googleapis.com --project blood-oath-guild
 gcloud projects add-iam-policy-binding blood-oath-guild   --member=serviceAccount:776832553504-compute@developer.gserviceaccount.com   --role=roles/cloudbuild.builds.builder
 ```
+
+The deploy grants `roles/secretmanager.secretAccessor` on each secret to that
+same account automatically, so no extra work there.
 
 ### The secrets are placeholders
 
