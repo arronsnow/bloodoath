@@ -1,13 +1,40 @@
 # Firebase and OAuth setup
 
-One-time setup. Everything in the repo is written and waiting on these values.
+## Current state
+
+| | |
+| --- | --- |
+| Project | `blood-oath-guild` (number 776832553504) |
+| Web app | `1:776832553504:web:9929c6184c2698a5d42245` |
+| Firestore | `(default)`, **nam5** (US multi-region), rules + indexes deployed |
+| Plan | Spark — **Blaze still required** before Functions or Storage |
+| Auth providers | none enabled yet |
+| OAuth apps | Discord and Battle.net not registered yet |
+
+Remaining steps are 2 (Blaze), 3 (providers), 4-6 (OAuth apps and secrets).
+
+Note on the Firestore location: `firebase deploy` creates the database
+implicitly and defaults to `nam5` rather than a single region. It is permanent.
+`nam5` spans us-central1 and us-east1, so Functions in us-central1 still hit a
+local replica; it costs roughly 1.7x a single region, which at guild scale is
+pennies either way.
 
 ## 1. Firebase project
 
+**Done.** For reference, this is what it took:
+
 ```bash
-npx firebase login
-npx firebase projects:create bloodoath --display-name "Blood Oath"
+npx firebase login          # must run in a real terminal, not a non-interactive shell
+npx firebase projects:create <id> --display-name "Blood Oath"
 ```
+
+Two things bite here. Project ids are global, so short names are usually taken
+(`bloodoath` and `bloodoathguild` both were). And `projects:create` fails with
+`Callers must accept Terms of Service` until the account has opened
+https://console.cloud.google.com once — the Firebase ToS is a *separate*
+acceptance, and missing that one surfaces as an opaque 403 from `:addFirebase`.
+If the CLI stalls on either, create the project in the Firebase console
+instead; it walks you through both acceptances.
 
 Then point the repo at it. `.firebaserc` ships with an empty `projects` map on
 purpose — the Firebase CLI validates the active project on *every* command
