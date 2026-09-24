@@ -1,0 +1,76 @@
+import { collection, doc, getDocs, writeBatch } from "firebase/firestore";
+import { firestore } from "./firebase";
+import { guild } from "../types/guild";
+
+/**
+ * Write the bundled defaults into Firestore.
+ *
+ * Runs in the browser under the signed-in officer's credentials, so a fresh
+ * project needs no service-account key — the security rules already allow
+ * officers to write site content, and this asks for nothing they couldn't do
+ * through the editor by hand.
+ *
+ * Slugs are derived from the content rather than auto-generated, so re-seeding
+ * overwrites the same documents instead of duplicating them.
+ */
+
+const slug = (s: string, i: number) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40) || `item-${i}`;
+
+export interface SeedResult {
+  written: number;
+  collections: Record<string, number>;
+}
+
+export async function seedFromDefaults(): Promise<SeedResult> {
+  const db = firestore();
+  const batch = writeBatch(db);
+  const counts: Record<string, number> = {};
+  let written = 0;
+
+  const put = (name: string, ref: ReturnType<typeof doc>, data: Record<string, unknown>) => {
+    batch.set(ref, data, { merge: true });
+    counts[name] = (counts[name] ?? 0) + 1;
+    written++;
+  };
+
+  put("settings", doc(db, "site/settings"), { ...guild.site });
+
+  guild.roadmap.forEach((s, i) =>
+    put("roadmap", doc(db, "site", "content", "roadmap", slug(s.title, i)), { ...s, order: i }),
+  );
+
+  guild.classes.forEach((c, i) =>
+    put("classes", doc(db, "site", "content", "classes", slug(c.name, i)), { ...c, order: i }),
+  );
+
+  guild.programs.cards.forEach((c, i) =>
+    put("programs", doc(db, "site", "content", "programs", c.id || slug(c.title, i)), { ...c, order: i }),
+  );
+
+  guild.faq.forEach(([q, a], i) =>
+    put("faq", doc(db, "site", "content", "faq", slug(q, i)), { q, a, order: i }),
+  );
+
+  guild.news.forEach((n, i) =>
+    put("news", doc(db, "news", slug(n.title, i)), { ...n, body: "", draft: false, order: i }),
+  );
+
+  await batch.commit();
+  return { written, collections: counts };
+}
+
+/** How much is already in Firestore, so the admin page can say whether seeding is needed. */
+export async function contentCounts(): Promise<Record<string, number>> {
+  const db = firestore();
+  const out: Record<string, number> = {};
+  for (const name of ["roadmap", "classes", "programs", "faq"]) {
+    out[name] = (await getDocs(collection(db, "site", "content", name))).size;
+  }
+  out.news = (await getDocs(collection(db, "news"))).size;
+  return out;
+}

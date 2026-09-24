@@ -25,3 +25,4 @@
 /* Added after the prototype's cascade — new selectors only, nothing above is
    overridden. */
 @import "./account.css";
+@import "./admin.css";

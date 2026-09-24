@@ -21,6 +21,22 @@ export const router = createBrowserRouter([
             lazy: load(() => import("./components/layout/RequireAuth")),
             children: [{ path: "/me", lazy: load(() => import("./pages/MePage")) }],
           },
+          {
+            // Officers and admins only; the guard is convenience, the Firestore
+            // rules are what actually protect the content.
+            lazy: load(() => import("./components/layout/RequireOfficer")),
+            children: [
+              {
+                path: "/admin",
+                lazy: load(() => import("./pages/admin/AdminLayout")),
+                children: [
+                  { index: true, lazy: load(() => import("./pages/admin/AdminHome")) },
+                  { path: "settings", lazy: load(() => import("./pages/admin/AdminSettings")) },
+                  { path: ":key", lazy: load(() => import("./pages/admin/AdminCollection")) },
+                ],
+              },
+            ],
+          },
         ],
       },
     ],

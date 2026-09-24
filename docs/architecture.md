@@ -77,13 +77,19 @@ copy-to-Discord output as a fallback.
 
 1. ~~Scaffold Vite + React + TS and port the prototype 1:1 as static React,
    content from a local JSON mirroring the prototype's `GUILD` object.~~ **Done.**
-2. Firebase project + Hosting + emulators (Auth, Firestore, Storage, Functions).
-   Move content reads to Firestore with a seed script built from `guild.json`.
+2. ~~Firebase project + Hosting + emulators. Move content reads to Firestore
+   with a seed built from `guild.json`.~~ **Done bar Hosting.** Firestore,
+   Storage, Functions and rules are deployed to `blood-oath-guild`; content is
+   served from Firestore with the JSON as the build-time default.
 3. ~~Auth: Google, email, Discord and Battle.net custom-token functions; roles
    via custom claims plus security rules.~~ **Written, pending project config —
    see [firebase-setup.md](firebase-setup.md).** Rules covered by 15 emulator
    tests (`npm test`).
-4. Admin panel for all site content.
+4. ~~Admin panel for all site content.~~ **Done.** `/admin`, officer and above.
+   Site settings plus a schema-driven editor at `/admin/:key` covering roadmap,
+   recruiting board, programs, FAQ and news — add, edit, reorder, delete. The
+   overview seeds Firestore from `src/data/guild.json` using the signed-in
+   officer's own credentials, so no service-account key is needed.
 5. Member dashboard: characters and professions.
 6. Events and sign-ups (raids 10/20/40, dungeon groups, PvP, social).
 7. Applications pipeline.
