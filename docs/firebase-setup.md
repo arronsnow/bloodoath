@@ -46,6 +46,42 @@ gcloud projects add-iam-policy-binding blood-oath-guild   --member=serviceAccoun
 The deploy grants `roles/secretmanager.secretAccessor` on each secret to that
 same account automatically, so no extra work there.
 
+### The compute service account needs runtime roles too
+
+`776832553504-compute@developer.gserviceaccount.com` is both the build identity
+and the **runtime** identity for gen2 functions. Under an organization it is
+created with no role bindings at all, so beyond the build role it also needs
+permission to do the things the functions actually do. Otherwise deploys
+succeed, requests arrive, and the code throws:
+
+```
+FirebaseAuthError: auth/insufficient-permission
+  Credential implementation provided to initializeApp() ... has insufficient
+  permission to access the requested resource.
+```
+
+Grant all three at once (IAM → Grant access → that principal):
+
+| Role | Id | Why |
+| --- | --- | --- |
+| Firebase Authentication Admin | `roles/firebaseauth.admin` | `getUser`, `setCustomUserClaims`, `createUser`, `revokeRefreshTokens` |
+| Cloud Datastore User | `roles/datastore.user` | every Firestore read and write the functions do |
+| Service Account Token Creator | `roles/iam.serviceAccountTokenCreator` | `createCustomToken` signs via the IAM signBlob API, which needs this **on the account itself** |
+
+That third one is the easy one to miss: Discord and Battle.net sign-in both mint
+custom tokens, and without it they fail at the last step even though everything
+else works.
+
+Granting `roles/editor` instead would also work — that is what the default
+compute account normally carries — but these three are the actual surface.
+
+```bash
+# with gcloud
+for R in roles/firebaseauth.admin roles/datastore.user roles/iam.serviceAccountTokenCreator; do
+  gcloud projects add-iam-policy-binding blood-oath-guild     --member=serviceAccount:776832553504-compute@developer.gserviceaccount.com --role=$R
+done
+```
+
 ### Callables 403 if they were first deployed under a restrictive org policy
 
 Symptom: every callable returns `FirebaseError: internal` in the browser, and a
