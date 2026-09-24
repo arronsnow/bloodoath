@@ -7,12 +7,13 @@
 | Project | `blood-oath-guild` (number 776832553504) |
 | Web app | `1:776832553504:web:9929c6184c2698a5d42245` |
 | Firestore | `(default)`, **nam5** (US multi-region), rules + indexes deployed |
-| Plan | Blaze, enabled |
-| Functions | all 7 deployed, Node 22 gen2, us-central1 |
+| Plan | Blaze, enabled (free trial credit, ~Dec 2026) |
+| Functions | all 8 deployed, Node 22 gen2, us-central1, running as firebase-adminsdk |
 | Storage | bucket not created yet (console "Get Started") |
-| Auth providers | none enabled yet |
-| OAuth apps | Discord and Battle.net not registered yet |
-| Secrets | **placeholders** — must be replaced with real values |
+| Auth providers | Google + Email/Password enabled; verified end to end |
+| Admin | admin@arronsnow.com holds the admin claim; site/bootstrap latched |
+| Battle.net | client id wired; **secret still a placeholder** |
+| Discord | app not registered yet |
 
 ### Getting Functions to build on a fresh project
 
