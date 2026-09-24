@@ -27,6 +27,24 @@ setGlobalOptions({ region: "us-central1", maxInstances: 10 });
 const db = getFirestore();
 const auth = getAuth();
 
+/*
+ * Callables must be publicly invokable at the Cloud Run layer: the Firebase ID
+ * token is checked inside the function, long after infrastructure IAM has
+ * decided whether to let the request through at all. Without the allUsers
+ * invoker binding the platform returns a bare 403 and our code never runs.
+ *
+ * firebase-tools grants that binding for callables in the *create* path only
+ * (release/fabricator.js -> isCallableTriggered -> setInvokerCreate). Its
+ * update path handles https, task queue, blocking and scheduled triggers but
+ * has no callable branch, so the binding is never reapplied. Setting an
+ * `invoker` option changes nothing — the create path hardcodes ["public"] for
+ * callables and the update path ignores it.
+ *
+ * So if a function is first deployed while something blocks allUsers (an org
+ * policy, say), redeploying will not fix it. The function has to be deleted
+ * and created again.
+ */
+
 type Role = "member" | "officer" | "admin";
 const ROLES: Role[] = ["member", "officer", "admin"];
 

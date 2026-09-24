@@ -46,6 +46,49 @@ gcloud projects add-iam-policy-binding blood-oath-guild   --member=serviceAccoun
 The deploy grants `roles/secretmanager.secretAccessor` on each secret to that
 same account automatically, so no extra work there.
 
+### Callables 403 if they were first deployed under a restrictive org policy
+
+Symptom: every callable returns `FirebaseError: internal` in the browser, and a
+raw POST to the function URL returns Google's HTML **403 Forbidden** page rather
+than a JSON error from our code. That 403 is Cloud Run refusing the request
+before the function runs.
+
+Cause: callables need `allUsers` granted `roles/run.invoker`. Two things have to
+line up, and the order matters.
+
+1. **Domain restricted sharing** (`iam.allowedPolicyMemberDomains`), inherited
+   from the organization, blocks any binding to `allUsers`. Override it for this
+   project: Cloud console → IAM & Admin → Organization Policies → Domain
+   restricted sharing → Manage policy → **Override parent's policy** → add a
+   rule → **Allow all** → Set policy. The Rules section does not appear until
+   the override radio is selected, and "Set policy" stays clickable while still
+   on "Inherit", which saves a no-op that looks like success.
+
+2. **firebase-tools only grants the binding when a callable is created.** In
+   `release/fabricator.js` the create path has an `isCallableTriggered` branch
+   calling `setInvokerCreate(..., ["public"])`; the update path handles https,
+   task queue, blocking and scheduled triggers and has no callable branch. So a
+   callable first deployed while step 1 was still blocking stays private
+   forever — redeploying will not fix it, and an `invoker` option makes no
+   difference because create hardcodes `["public"]` and update ignores it.
+
+   Delete the functions and deploy again:
+
+   ```bash
+   npx firebase functions:delete ensureMember battlenetSignIn claimFirstAdmin      discordSignIn linkBattlenet probeNamespaces setRole syncCharacters      --region us-central1 --force
+   npx firebase deploy --only functions
+   ```
+
+   They hold no state, so this costs nothing but a couple of minutes.
+
+Verify with an unauthenticated call. Reaching our code looks like JSON:
+
+```bash
+curl -s -X POST https://us-central1-blood-oath-guild.cloudfunctions.net/ensureMember   -H "Content-Type: application/json" -d '{"data":{}}'
+# good: {"error":{"status":"UNAUTHENTICATED",...}}
+# bad:  <html>...403 Forbidden...</html>
+```
+
 ### The secrets are placeholders
 
 `DISCORD_CLIENT_SECRET` and `BATTLENET_CLIENT_SECRET` currently hold
