@@ -19,7 +19,7 @@ import {
   REGIONS,
   type Region,
 } from "./config.js";
-import { userInfo, accountCharacters, toStored } from "./battlenet.js";
+import { userInfo, accountCharacters, toStored, localised } from "./battlenet.js";
 
 initializeApp();
 
@@ -355,14 +355,20 @@ export const probeNamespaces = onCall(
     const region = ((req.data as { region?: Region })?.region ?? DEFAULT_REGION) as Region;
     if (!REGIONS.includes(region)) throw new HttpsError("invalid-argument", "Unknown region.");
 
-    const results: { namespace: string; characters: number; sample: string[] }[] = [];
+    const results: { namespace: string; characters: number; sample: string[]; realms: string[] }[] = [];
     for (const ns of CANDIDATE_NAMESPACES) {
       const chars = await accountCharacters(token.access_token, region, ns);
       if (chars) {
         results.push({
           namespace: `${ns}-${region}`,
           characters: chars.length,
-          sample: chars.slice(0, 5).map((c) => `${c.name} (${c.level})`),
+          // Realm is the tell. Blizzard may surface a new flavour's characters
+          // under an existing namespace rather than minting one, so the realm
+          // name is what actually identifies which game they belong to.
+          sample: chars
+            .slice(0, 6)
+            .map((c) => `${c.name} ${c.level} · ${localised(c.realm?.name) || c.realm?.slug || "?"}`),
+          realms: [...new Set(chars.map((c) => localised(c.realm?.name) || c.realm?.slug || "?"))],
         });
       }
     }

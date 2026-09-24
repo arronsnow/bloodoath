@@ -37,6 +37,29 @@ alive) rather than a nightly job.
 linked to a different member, otherwise two accounts could claim the same
 roster and character sync would fight over the same documents.
 
+## Probe result, 24 Sep 2026
+
+Ran against a live Battle.net account. Realms in brackets are what identifies
+the flavour:
+
+| Namespace | Characters | Realms |
+| --- | --- | --- |
+| `profile-forever-us` | — | endpoint returns nothing |
+| `profile-classic-forever-us` | — | endpoint returns nothing |
+| `profile-classic2x-us` | — | endpoint returns nothing |
+| `profile-classic1x-us` | 2 | Crusader Strike (Classic Era / SoD) |
+| `profile-classic-us` | 4 | Dreamscythe (Classic Anniversary) |
+| `profile-us` | 19 | Wyrmrest Accord, Stormrage (retail) |
+
+No namespace returned a Forever realm. The low-level characters under
+`profile-classic-us` looked promising until realms were added to the probe —
+Dreamscythe is an Anniversary realm, not Forever.
+
+**Caveat:** this is only conclusive if the account actually has Forever beta
+characters. An account with none is indistinguishable from an API that does not
+expose them. Re-run the probe with a known Forever character before treating
+this as settled.
+
 ## The open question: which namespace is Forever?
 
 Blizzard scopes profile data per game flavour:
