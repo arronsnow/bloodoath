@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { guild, ROLE_LABEL, STATUS_LABEL, type Role } from "../../types/guild";
+import { ROLE_LABEL, STATUS_LABEL, type Role } from "../../types/guild";
+import { useContent } from "../../lib/content";
 
 export default function Recruiting() {
-  const { recruiting, classes } = guild;
+  const { recruiting, classes } = useContent();
   const [role, setRole] = useState<Role | "All">("All");
 
   return (

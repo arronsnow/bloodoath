@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { guild } from "../../types/guild";
 import { useCommandPalette } from "../ui/CommandPalette";
 import { hasPersistedSession } from "../../lib/authPresence";
 import ApplyButton from "./ApplyButton";
+import { useContent } from "../../lib/content";
 
 // Only ever loaded for someone who already has a session, so the landing page
 // bundle stays free of the Firebase SDK.
@@ -11,7 +11,7 @@ const AccountChip = lazy(() => import("./AccountChip"));
 const isApplePlatform = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
 export default function SiteHeader() {
-  const { nav } = guild;
+  const { nav } = useContent();
   const palette = useCommandPalette();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);

@@ -1,5 +1,5 @@
 import ApplyWizard from "./ApplyWizard";
-import { guild } from "../../types/guild";
+import { useContent } from "../../lib/content";
 
 function Check() {
   return (
@@ -10,7 +10,7 @@ function Check() {
 }
 
 export default function Join() {
-  const { join } = guild;
+  const { join } = useContent();
   return (
     <section id="join" style={{ paddingTop: 0 }}>
       <div className="wrap join">

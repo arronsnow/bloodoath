@@ -1,5 +1,5 @@
 import type { Countdown as CountdownValue } from "../../lib/useCountdown";
-import { guild } from "../../types/guild";
+import { useContent } from "../../lib/content";
 
 const UNITS = [
   ["days", "days"],
@@ -9,7 +9,7 @@ const UNITS = [
 ] as const;
 
 export default function Countdown({ value }: { value: CountdownValue }) {
-  const { hero } = guild;
+  const { hero } = useContent();
   return (
     <div className="countdown" aria-live="off">
       <div className="cd-grid">

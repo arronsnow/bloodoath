@@ -1,9 +1,9 @@
-import { guild } from "../../types/guild";
 import { useTheme } from "../../lib/theme";
 import { useToast } from "../../lib/toast";
+import { useContent } from "../../lib/content";
 
 export default function Footer() {
-  const { footer } = guild;
+  const { footer } = useContent();
   const { theme, cycleTheme } = useTheme();
   const toast = useToast();
 

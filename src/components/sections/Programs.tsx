@@ -1,6 +1,6 @@
 import type { PointerEvent } from "react";
 import RaidFormation from "./RaidFormation";
-import { guild } from "../../types/guild";
+import { useContent } from "../../lib/content";
 
 /** Cursor spotlight: the card's ::before reads --mx / --my. */
 function spotlight(e: PointerEvent<HTMLElement>) {
@@ -10,7 +10,7 @@ function spotlight(e: PointerEvent<HTMLElement>) {
 }
 
 export default function Programs() {
-  const { programs } = guild;
+  const { programs } = useContent();
   return (
     <section id="programs">
       <div className="wrap">

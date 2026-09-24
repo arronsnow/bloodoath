@@ -1,8 +1,8 @@
-import { guild } from "../../types/guild";
 import { useToast } from "../../lib/toast";
+import { useContent } from "../../lib/content";
 
 export default function News() {
-  const { newsSection, news } = guild;
+  const { newsSection, news } = useContent();
   const toast = useToast();
 
   return (

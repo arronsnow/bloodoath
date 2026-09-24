@@ -8,12 +8,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { guild } from "../../types/guild";
 import { reduced } from "../../lib/motion";
-import { hasDiscordInvite } from "../../lib/discord";
 import { useTheme } from "../../lib/theme";
 import { useToast } from "../../lib/toast";
 import type { PaletteItem } from "../../types/guild";
+import { useContent } from "../../lib/content";
 
 const PaletteContext = createContext<{ open: () => void } | null>(null);
 
@@ -24,7 +23,7 @@ export function useCommandPalette() {
 }
 
 export function CommandPaletteProvider({ children }: { children: ReactNode }) {
-  const items = guild.palette;
+  const { palette: items, site } = useContent();
   const { cycleTheme } = useTheme();
   const toast = useToast();
 
@@ -60,16 +59,16 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (i[2] === "discord") {
-        if (!hasDiscordInvite()) {
-          toast("Add the Discord invite link in the GUILD config.");
+        if (site.discordUrl === "#") {
+          toast("Add the Discord invite link in site settings.");
           return;
         }
-        window.open(guild.site.discordUrl, "_blank", "noopener");
+        window.open(site.discordUrl, "_blank", "noopener");
         return;
       }
       document.querySelector(i[2])?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
     },
-    [close, cycleTheme, toast],
+    [close, cycleTheme, toast, site.discordUrl],
   );
 
   useEffect(() => {

@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
-import { guild } from "../../types/guild";
 import { reduced } from "../../lib/motion";
-import { discordLinkProps } from "../../lib/discord";
+import { useDiscordLink } from "../../lib/discord";
+import { useContent } from "../../lib/content";
 
 /** The closing clip loads 200px before it scrolls in and plays only on screen. */
 export default function FinalCta() {
-  const { final, media } = guild;
+  const { final, media } = useContent();
+  const discordLink = useDiscordLink();
   const videoRef = useRef<HTMLVideoElement>(null);
   const scene = media[final.scene];
 
@@ -44,7 +45,7 @@ export default function FinalCta() {
             <a className="btn btn-primary btn-lg" href="#join">
               Take the oath
             </a>
-            <a className="btn btn-ghost btn-lg" {...discordLinkProps()}>
+            <a className="btn btn-ghost btn-lg" {...discordLink}>
               Join the Discord
             </a>
           </div>

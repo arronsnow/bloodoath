@@ -1,7 +1,7 @@
-import { guild } from "../../types/guild";
+import { useContent } from "../../lib/content";
 
 export default function StatusStrip() {
-  const { site } = guild;
+  const { site } = useContent();
   return (
     <div className="strip">
       <div className="wrap">

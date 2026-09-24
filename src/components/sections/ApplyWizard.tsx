@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
-import { guild } from "../../types/guild";
-import { discordLinkProps } from "../../lib/discord";
+import { useDiscordLink } from "../../lib/discord";
 import { useToast } from "../../lib/toast";
+import { useContent } from "../../lib/content";
 
 const STEPS = [0, 1, 2, 3];
 
@@ -11,7 +11,8 @@ const STEPS = [0, 1, 2, 3];
  * (hidden by CSS) while you move between them.
  */
 export default function ApplyWizard() {
-  const { join, classes } = guild;
+  const { join, classes } = useContent();
+  const discordLink = useDiscordLink();
   const formRef = useRef<HTMLFormElement>(null);
   const toast = useToast();
 
@@ -179,7 +180,7 @@ Notes: ${String(f.get("about") || "").trim() || "None"}`,
           <button className="btn btn-primary" type="button" onClick={copy}>
             Copy application
           </button>
-          <a className="btn btn-ghost" {...discordLinkProps()}>
+          <a className="btn btn-ghost" {...discordLink}>
             Open Discord
           </a>
         </div>

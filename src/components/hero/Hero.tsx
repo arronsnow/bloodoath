@@ -3,11 +3,12 @@ import Wordmark from "./Wordmark";
 import Countdown from "./Countdown";
 import { useHeroScenes } from "./useHeroScenes";
 import { useCountdown } from "../../lib/useCountdown";
-import { discordLinkProps } from "../../lib/discord";
-import { guild } from "../../types/guild";
+import { useDiscordLink } from "../../lib/discord";
+import { useContent } from "../../lib/content";
 
 export default function Hero() {
-  const { site, hero, sceneOrder, media } = guild;
+  const { site, hero, sceneOrder, media } = useContent();
+  const discordLink = useDiscordLink();
   const { mediaRef, registerVideo, registerDot, dotsHidden } = useHeroScenes();
   const countdown = useCountdown(site.launch);
 
@@ -48,7 +49,7 @@ export default function Hero() {
             <a className="btn btn-primary btn-lg" href="#join">
               Take the oath
             </a>
-            <a className="btn btn-ghost btn-lg" {...discordLinkProps()}>
+            <a className="btn btn-ghost btn-lg" {...discordLink}>
               Join the Discord
             </a>
           </div>

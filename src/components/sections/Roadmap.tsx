@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { guild } from "../../types/guild";
+import { useContent } from "../../lib/content";
 
 export default function Roadmap() {
-  const { roadmapSection, roadmap } = guild;
+  const { roadmapSection, roadmap } = useContent();
   const timelineRef = useRef<HTMLDivElement>(null);
   const [filled, setFilled] = useState(false);
 

@@ -1,7 +1,7 @@
-import { guild } from "../../types/guild";
+import { useContent } from "../../lib/content";
 
 export default function Faq() {
-  const { faqSection, faq } = guild;
+  const { faqSection, faq } = useContent();
   return (
     <section id="faq" style={{ paddingTop: 0 }}>
       <div className="wrap">
