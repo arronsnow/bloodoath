@@ -9,8 +9,14 @@ npx firebase login
 npx firebase projects:create bloodoath --display-name "Blood Oath"
 ```
 
-Then put the project id in `.firebaserc` (it currently says
-`REPLACE_WITH_PROJECT_ID`), or run `npx firebase use --add`.
+Then point the repo at it. `.firebaserc` ships with an empty `projects` map on
+purpose — the Firebase CLI validates the active project on *every* command
+(including `login`), so a placeholder string in there breaks the CLI before you
+have even signed in.
+
+```bash
+npx firebase use --add
+```
 
 Create the web app and grab its config:
 
