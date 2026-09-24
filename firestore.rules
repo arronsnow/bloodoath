@@ -50,6 +50,13 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Whether Blizzard has exposed Forever through the API yet. Written only by
+    // the scheduled watcher; world-readable so the site can say so.
+    match /site/apiWatch {
+      allow read: if true;
+      allow write: if false;
+    }
+
     match /news/{id} {
       allow read: if resource.data.draft == false || isOfficer();
       allow write: if isOfficer();

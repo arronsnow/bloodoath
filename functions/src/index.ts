@@ -2,6 +2,7 @@ import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import { setGlobalOptions } from "firebase-functions/v2";
 
 import { exchangeCode, getJson, assertAllowedRedirect } from "./oauth.js";
@@ -20,6 +21,7 @@ import {
   type Region,
 } from "./config.js";
 import { userInfo, accountCharacters, toStored, localised } from "./battlenet.js";
+import { clientToken, realmIndex, DYNAMIC_CANDIDATES, FOREVER_CANDIDATES, type RealmProbe } from "./gamedata.js";
 
 initializeApp();
 
@@ -375,6 +377,70 @@ export const probeNamespaces = onCall(
     return { region, results };
   },
 );
+
+
+// ------------------------------------------------------- Forever API watch ---
+
+/**
+ * Has Blizzard exposed Forever through the API yet?
+ *
+ * Character import is blocked until they do, and the Profile API cannot answer
+ * this on a schedule because it is user-scoped. The Game Data realm index can:
+ * it runs on client credentials, so this checks unattended and records what it
+ * finds at site/apiWatch, which the site and admin panel can read.
+ *
+ * Two known-good namespaces are probed alongside the candidates as controls. A
+ * negative result only means something if they came back positive.
+ */
+async function checkForeverNamespace(): Promise<{
+  detected: RealmProbe | null;
+  controlsHealthy: boolean;
+  probes: RealmProbe[];
+}> {
+  const token = await clientToken(BATTLENET_CLIENT_ID.value(), BATTLENET_CLIENT_SECRET.value());
+  const region = DEFAULT_REGION;
+
+  const probes: RealmProbe[] = [];
+  for (const ns of DYNAMIC_CANDIDATES) probes.push(await realmIndex(token, ns, region));
+
+  const controlsHealthy = probes.some((p) => !FOREVER_CANDIDATES.has(p.namespace.replace(`-${region}`, "")) && p.exists);
+  const detected = probes.find((p) => FOREVER_CANDIDATES.has(p.namespace.replace(`-${region}`, "")) && p.exists) ?? null;
+
+  await db.doc("site/apiWatch").set(
+    {
+      checkedAt: FieldValue.serverTimestamp(),
+      controlsHealthy,
+      foreverAvailable: Boolean(detected),
+      ...(detected ? { foreverNamespace: detected.namespace, foreverRealms: detected.sample } : {}),
+      probes: probes.map((p) => ({ namespace: p.namespace, exists: p.exists, realms: p.realms })),
+    },
+    { merge: true },
+  );
+
+  if (detected) {
+    // Loud on purpose: this is the event the whole character-import feature
+    // has been waiting on, and it should be obvious in the logs.
+    console.log(`FOREVER NAMESPACE DETECTED: ${detected.namespace} (${detected.realms} realms)`);
+  } else if (!controlsHealthy) {
+    console.error("apiWatch: control namespaces empty too — credentials or Game Data API may be broken");
+  }
+
+  return { detected, controlsHealthy, probes };
+}
+
+/** Every six hours. Cloud Scheduler's free tier covers this comfortably. */
+export const watchForeverApi = onSchedule(
+  { schedule: "0 */6 * * *", timeZone: "Etc/UTC", secrets: [BATTLENET_CLIENT_SECRET] },
+  async () => {
+    await checkForeverNamespace();
+  },
+);
+
+/** Same check, on demand, for when you do not want to wait six hours. */
+export const checkForeverApi = onCall({ secrets: [BATTLENET_CLIENT_SECRET] }, async (req) => {
+  requireAdmin(req);
+  return await checkForeverNamespace();
+});
 
 // ------------------------------------------------------------------ roles ---
 

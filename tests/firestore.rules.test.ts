@@ -62,6 +62,17 @@ describe("the first-admin latch", () => {
   });
 });
 
+describe("the Forever API watch", () => {
+  it("is world readable but writable by nobody", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "site/apiWatch"), { foreverAvailable: false });
+    });
+    await assertSucceeds(getDoc(doc(anon(), "site/apiWatch")));
+    await assertFails(setDoc(doc(as("o1", "officer"), "site/apiWatch"), { foreverAvailable: true }));
+    await assertFails(setDoc(doc(as("a1", "admin"), "site/apiWatch"), { foreverAvailable: true }));
+  });
+});
+
 describe("members", () => {
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {

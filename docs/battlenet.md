@@ -55,10 +55,33 @@ No namespace returned a Forever realm. The low-level characters under
 `profile-classic-us` looked promising until realms were added to the probe —
 Dreamscythe is an Anniversary realm, not Forever.
 
-**Caveat:** this is only conclusive if the account actually has Forever beta
-characters. An account with none is indistinguishable from an API that does not
-expose them. Re-run the probe with a known Forever character before treating
-this as settled.
+Confirmed conclusive: the account does hold Forever beta characters, and none
+of them appear under any namespace.
+
+Corroborated independently through the Game Data API, which needs no user
+token, on the same date:
+
+| Dynamic namespace | Realms |
+| --- | --- |
+| `dynamic-forever-us` | 0 |
+| `dynamic-classic-forever-us` | 0 |
+| `dynamic-classic2x-us` | 0 |
+| `dynamic-classic-us` (control) | 50 |
+| `dynamic-us` (control) | 345 |
+
+Two healthy controls mean the negative result is real rather than broken
+credentials. **Forever is not in the Battle.net API at all as of 24 Sep 2026.**
+
+## Watching for it to change
+
+`watchForeverApi` runs every six hours on client credentials and records the
+result at `site/apiWatch` (world-readable, written only by the function).
+`checkForeverApi` is the same check on demand, admin only.
+
+It watches the Game Data realm index rather than the Profile API because
+profile data is user-scoped: the namespace probe needs somebody to sit through
+an OAuth round trip, so it cannot run unattended. A realm index appearing under
+a Forever namespace is the earliest unattended signal that import is possible.
 
 ## The open question: which namespace is Forever?
 
