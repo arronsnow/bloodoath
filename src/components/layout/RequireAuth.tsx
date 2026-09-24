@@ -5,9 +5,13 @@ import { firebaseEnabled } from "../../lib/firebase";
 /**
  * Gate for the member and admin areas. This is convenience only — Firestore
  * security rules are what actually protect the data.
+ *
+ * The refused screen always offers a way out. Without one it is a dead end:
+ * the only sign-out button lives on /me, so a signed-in user who is refused
+ * here would have no way to switch accounts.
  */
 export default function RequireAuth({ minRole = "member" }: { minRole?: Role }) {
-  const { user, role, loading } = useAuth();
+  const { user, role, loading, signOut } = useAuth();
   const location = useLocation();
 
   if (!firebaseEnabled) return <Navigate to="/login" replace />;
@@ -20,7 +24,25 @@ export default function RequireAuth({ minRole = "member" }: { minRole?: Role }) 
       <main id="top" className="account">
         <div className="wrap account-panel">
           <h1>Not your door</h1>
-          <p className="account-note">That area needs {minRole} access.</p>
+          {role ? (
+            <p className="account-note">
+              You're signed in as <strong>{user.email ?? user.displayName}</strong> with {role} access. That area
+              needs {minRole}.
+            </p>
+          ) : (
+            <p className="account-note">
+              You're signed in as <strong>{user.email ?? user.displayName}</strong>, but your account hasn't been
+              given a role yet. An officer can sort that out.
+            </p>
+          )}
+          <div className="provider-stack">
+            <a className="btn btn-ghost" href="/">
+              Back to the site
+            </a>
+            <button className="btn btn-ghost" type="button" onClick={() => void signOut()}>
+              Sign out
+            </button>
+          </div>
         </div>
       </main>
     );

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   onAuthStateChanged,
   signOut as fbSignOut,
@@ -36,17 +36,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<Role | null>(null);
   const [loading, setLoading] = useState(firebaseEnabled);
+  // Only ever provision a given uid once per session.
+  const provisioned = useRef<string | null>(null);
 
   useEffect(() => {
     if (!firebaseEnabled) return;
     return onAuthStateChanged(firebaseAuth(), async (u) => {
       setUser(u);
-      if (u) {
-        const res = await u.getIdTokenResult();
-        setRole((res.claims.role as Role) ?? null);
-      } else {
+      if (!u) {
         setRole(null);
+        provisioned.current = null;
+        setLoading(false);
+        return;
       }
+
+      let claims = (await u.getIdTokenResult()).claims;
+
+      // Google and email/password never pass through a Cloud Function, so the
+      // first time we see one they have no role claim and no member doc.
+      if (!claims.role && provisioned.current !== u.uid) {
+        provisioned.current = u.uid;
+        try {
+          await httpsCallable(functions(), "ensureMember")({});
+          claims = (await u.getIdTokenResult(true)).claims;
+        } catch (e) {
+          console.error("ensureMember failed", e);
+        }
+      }
+
+      setRole((claims.role as Role) ?? null);
       setLoading(false);
     });
   }, []);

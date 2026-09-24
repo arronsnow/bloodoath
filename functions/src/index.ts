@@ -62,6 +62,46 @@ async function ensureRole(uid: string): Promise<Role> {
   return "member";
 }
 
+/**
+ * Merge into a member doc, stamping joinedAt only the first time. A plain
+ * set({...}, {merge:true}) would push joinedAt forward on every sign-in.
+ */
+async function upsertMember(uid: string, data: Record<string, unknown>) {
+  const ref = db.doc(`members/${uid}`);
+  const snap = await ref.get();
+  await ref.set(snap.exists ? data : { ...data, joinedAt: FieldValue.serverTimestamp() }, { merge: true });
+}
+
+// ----------------------------------------------------------- native auth ---
+
+/**
+ * Give a natively-authenticated user their member role and profile doc.
+ *
+ * Discord and Battle.net get this inside their sign-in functions, but Google
+ * and email/password go straight to Firebase Auth and never touch a function —
+ * so those users would end up with no role claim and no member doc, locked out
+ * of the member area. The client calls this once whenever it sees a signed-in
+ * user without a role, then refreshes the token to pick the claim up.
+ *
+ * Self-service by design: anyone who can sign in is a member. `member` only
+ * grants reading your own profile and the event list.
+ */
+export const ensureMember = onCall(async (req) => {
+  const uid = requireAuth(req);
+  const role = await ensureRole(uid);
+  const user = await auth.getUser(uid);
+  const providers = user.providerData.map((p) => p.providerId);
+
+  await upsertMember(uid, {
+    displayName: user.displayName ?? user.email ?? "Member",
+    email: user.email ?? null,
+    role,
+    ...(providers.length ? { providers: FieldValue.arrayUnion(...providers) } : {}),
+  });
+
+  return { role };
+});
+
 // ---------------------------------------------------------------- Discord ---
 
 interface DiscordUser {
@@ -101,16 +141,12 @@ export const discordSignIn = onCall(
 
     const role = await ensureRole(uid);
 
-    await db.doc(`members/${uid}`).set(
-      {
-        displayName,
-        discord: { id: me.id, username: me.username, avatar },
-        providers: FieldValue.arrayUnion("discord"),
-        role,
-        joinedAt: FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
+    await upsertMember(uid, {
+      displayName,
+      discord: { id: me.id, username: me.username, avatar },
+      providers: FieldValue.arrayUnion("discord"),
+      role,
+    });
 
     return { token: await auth.createCustomToken(uid, { role }) };
   },
@@ -148,16 +184,12 @@ export const battlenetSignIn = onCall(
 
     const role = await ensureRole(uid);
 
-    await db.doc(`members/${uid}`).set(
-      {
-        displayName: me.battletag,
-        battlenet: { id: me.sub, battletag: me.battletag, linkedAt: FieldValue.serverTimestamp() },
-        providers: FieldValue.arrayUnion("battlenet"),
-        role,
-        joinedAt: FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
+    await upsertMember(uid, {
+      displayName: me.battletag,
+      battlenet: { id: me.sub, battletag: me.battletag, linkedAt: FieldValue.serverTimestamp() },
+      providers: FieldValue.arrayUnion("battlenet"),
+      role,
+    });
 
     return { token: await auth.createCustomToken(uid, { role }) };
   },
