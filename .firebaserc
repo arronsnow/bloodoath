@@ -1,3 +1,7 @@
 {
-  "projects": {}
+  "projects": {
+    "default": "blood-oath-guild"
+  },
+  "targets": {},
+  "etags": {}
 }
