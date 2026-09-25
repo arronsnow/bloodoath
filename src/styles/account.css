@@ -142,6 +142,12 @@
 /* Seven pills have to survive a half-width column, so they wrap and shrink
    rather than forcing the grid wider. */
 .night-seg span{padding:8px 12px;font-size:13.5px}
+/* Region and offset read as one control. The offset takes a fixed share rather
+   than sizing to its longest option, so the pair does not jump about as the
+   selection changes. */
+.tz-row{display:flex;gap:10px;width:100%}
+.tz-row input{flex:1 1 55%;min-width:0}
+.tz-row select{flex:1 1 45%;min-width:0}
 .time-range{display:flex;gap:14px;flex-wrap:wrap;width:100%}
 .time-range .field{min-width:130px}
 .time-range input{width:100%}

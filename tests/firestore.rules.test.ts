@@ -152,6 +152,7 @@ describe("members", () => {
     await assertSucceeds(
       updateDoc(doc(as("u1", "member"), "members/u1"), {
         timezone: "America/New_York",
+        utcOffset: -240,
         availability: { nights: ["tue", "thu"], from: "20:00", to: "23:00" },
       }),
     );

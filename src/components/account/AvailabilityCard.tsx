@@ -19,12 +19,87 @@ export interface Availability {
   note?: string;
 }
 
+/**
+ * Every UTC offset actually in use, in minutes east of UTC, with a hint on the
+ * ones a WoW roster will mostly be picking from.
+ *
+ * Not generated from a loop over whole hours: real offsets include the
+ * half- and quarter-hour ones, and somebody in Adelaide or Kathmandu picking
+ * the nearest hour is exactly the sort of quiet wrongness this field exists to
+ * prevent.
+ */
+const OFFSETS: { minutes: number; hint?: string }[] = [
+  { minutes: -720 },
+  { minutes: -660 },
+  { minutes: -600, hint: "Hawaii" },
+  { minutes: -570 },
+  { minutes: -540, hint: "Alaska" },
+  { minutes: -480, hint: "Pacific" },
+  { minutes: -420, hint: "Mountain" },
+  { minutes: -360, hint: "Central" },
+  { minutes: -300, hint: "Eastern" },
+  { minutes: -240 },
+  { minutes: -210 },
+  { minutes: -180, hint: "Brazil" },
+  { minutes: -120 },
+  { minutes: -60 },
+  { minutes: 0, hint: "UK / Portugal" },
+  { minutes: 60, hint: "Central Europe" },
+  { minutes: 120, hint: "Eastern Europe" },
+  { minutes: 180, hint: "Moscow" },
+  { minutes: 210 },
+  { minutes: 240 },
+  { minutes: 270 },
+  { minutes: 300 },
+  { minutes: 330, hint: "India" },
+  { minutes: 345 },
+  { minutes: 360 },
+  { minutes: 390 },
+  { minutes: 420 },
+  { minutes: 480 },
+  { minutes: 525 },
+  { minutes: 540, hint: "Korea / Japan" },
+  { minutes: 570 },
+  { minutes: 600, hint: "Sydney" },
+  { minutes: 630 },
+  { minutes: 660 },
+  { minutes: 720, hint: "New Zealand" },
+  { minutes: 765 },
+  { minutes: 780 },
+  { minutes: 840 },
+];
+
+const formatOffset = (minutes: number) => {
+  const sign = minutes < 0 ? "-" : "+";
+  const abs = Math.abs(minutes);
+  return `UTC${sign}${String(Math.floor(abs / 60)).padStart(2, "0")}:${String(abs % 60).padStart(2, "0")}`;
+};
+
+const offsetLabel = (o: { minutes: number; hint?: string }) =>
+  o.hint ? `${formatOffset(o.minutes)} · ${o.hint}` : formatOffset(o.minutes);
+
 /** Whatever the browser already knows, so nobody hunts through a timezone list. */
 const guessZone = () => {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || "";
   } catch {
     return "";
+  }
+};
+
+/**
+ * The browser's current offset, as a starting point only.
+ *
+ * getTimezoneOffset() counts minutes *behind* UTC, so it is negated here to
+ * match the convention everybody actually writes: New York in summer is -240,
+ * printed as UTC-04:00.
+ */
+const guessOffset = () => {
+  try {
+    const guess = -new Date().getTimezoneOffset();
+    return OFFSETS.some((o) => o.minutes === guess) ? guess : 0;
+  } catch {
+    return 0;
   }
 };
 
@@ -41,13 +116,16 @@ const guessZone = () => {
 export default function AvailabilityCard({
   uid,
   timezone,
+  utcOffset,
   availability,
 }: {
   uid: string;
   timezone?: string;
+  utcOffset?: number;
   availability?: Availability;
 }) {
   const [zone, setZone] = useState(timezone ?? "");
+  const [offset, setOffset] = useState<number>(utcOffset ?? guessOffset());
   const [nights, setNights] = useState<string[]>(availability?.nights ?? []);
   const [from, setFrom] = useState(availability?.from ?? "20:00");
   const [to, setTo] = useState(availability?.to ?? "23:00");
@@ -58,6 +136,9 @@ export default function AvailabilityCard({
   // Only adopt server state while the field is still untouched, so a save
   // round-tripping back does not clobber what is being edited.
   useEffect(() => setZone((z) => z || timezone || guessZone()), [timezone]);
+  useEffect(() => {
+    if (typeof utcOffset === "number") setOffset((o) => (o === guessOffset() ? utcOffset : o));
+  }, [utcOffset]);
   useEffect(() => {
     if (availability?.nights) setNights((n) => (n.length ? n : availability.nights!));
   }, [availability]);
@@ -73,6 +154,7 @@ export default function AvailabilityCard({
         doc(firestore(), "members", uid),
         {
           timezone: zone.trim(),
+          utcOffset: offset,
           availability: {
             // Kept in week order regardless of click order, so officers reading
             // a roster see Mon–Sun rather than whatever sequence was tapped.
@@ -100,16 +182,29 @@ export default function AvailabilityCard({
         calendar.
       </p>
 
-      <label className="field full">
+      <div className="field full">
         Timezone
-        <input
-          value={zone}
-          onChange={(e) => setZone(e.target.value)}
-          placeholder="America/New_York"
-          spellCheck={false}
-        />
-        <span className="account-fine">Pre-filled from your browser. Used to compare nights across the roster.</span>
-      </label>
+        <div className="tz-row">
+          <input
+            value={zone}
+            onChange={(e) => setZone(e.target.value)}
+            placeholder="America/New_York"
+            spellCheck={false}
+            aria-label="Timezone region"
+          />
+          <select value={offset} onChange={(e) => setOffset(Number(e.target.value))} aria-label="UTC offset">
+            {OFFSETS.map((o) => (
+              <option key={o.minutes} value={o.minutes}>
+                {offsetLabel(o)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <span className="account-fine">
+          Both start from your browser, which a VPN will get wrong — set the offset yourself. It is what the roster
+          gets compared on.
+        </span>
+      </div>
 
       <div className="field full">
         Nights you could raid
