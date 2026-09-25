@@ -6,6 +6,7 @@ import { useAuth } from "../lib/auth";
 import { firestore, functions } from "../lib/firebase";
 import { useContent } from "../lib/content";
 import { startOAuth } from "../lib/oauth";
+import { avatarClass } from "../lib/avatars";
 import ProfileCard from "../components/account/ProfileCard";
 import SignInMethods from "../components/account/SignInMethods";
 
@@ -68,7 +69,11 @@ export default function MePage() {
         <header className="account-head">
           <div className="account-identity">
             <span className="avatar avatar-static">
-              {photoURL ? <img src={photoURL} alt="" /> : <span className="avatar-initial">{initial}</span>}
+              {photoURL ? (
+                <img src={photoURL} alt="" className={avatarClass(photoURL)} />
+              ) : (
+                <span className="avatar-initial">{initial}</span>
+              )}
             </span>
             <div>
               <h1>{name || "Your profile"}</h1>

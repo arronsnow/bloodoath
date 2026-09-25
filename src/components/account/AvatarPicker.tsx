@@ -3,6 +3,7 @@ import { deleteObject, getDownloadURL, getStorage, ref, uploadBytes } from "fire
 import { doc, setDoc } from "firebase/firestore";
 import { firestore } from "../../lib/firebase";
 import { useContent } from "../../lib/content";
+import { avatarPresets, avatarClass } from "../../lib/avatars";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
@@ -32,10 +33,7 @@ export default function AvatarPicker({
   const [msg, setMsg] = useState("");
   const [drag, setDrag] = useState(false);
 
-  const presets = [
-    { key: "horde", src: "/assets/brand/horde-symbol.png", label: "Horde" },
-    ...classes.map((c) => ({ key: c.name, src: c.icon, label: c.name })),
-  ];
+  const presets = avatarPresets(classes);
 
   const isUploaded = Boolean(current && current.includes("firebasestorage"));
 
@@ -88,7 +86,11 @@ export default function AvatarPicker({
     <div className="avatar-editor">
       <div className="avatar-current">
         <span className="avatar avatar-static">
-          {current ? <img src={current} alt="" /> : <span className="avatar-initial">{initial}</span>}
+          {current ? (
+            <img src={current} alt="" className={avatarClass(current)} />
+          ) : (
+            <span className="avatar-initial">{initial}</span>
+          )}
         </span>
         <div className="avatar-current-text">
           <strong>Your picture</strong>
@@ -113,7 +115,7 @@ export default function AvatarPicker({
             disabled={busy}
             onClick={() => void save(p.src)}
           >
-            <img src={p.src} alt="" />
+            <img src={p.src} alt="" className={p.contain ? "avatar-contain" : undefined} />
           </button>
         ))}
       </div>

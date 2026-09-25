@@ -123,3 +123,8 @@
 @media (max-width:900px){
   .account-grid{grid-template-columns:1fr}
 }
+
+/* Letterbox rather than crop, for art that is not square. The Horde mark is
+   247x420 — cover would show a vertical slice through the middle of it. */
+.avatar img.avatar-contain,
+.avatar-preset img.avatar-contain{object-fit:contain;padding:19%;background:var(--panel-2)}
