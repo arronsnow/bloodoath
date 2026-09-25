@@ -99,9 +99,10 @@ export default function MePage() {
           </p>
         )}
 
-        {/* Two columns: the profile editor is tall, so pairing it with the
-            shorter sign-in and character cards keeps Characters near the top
-            instead of pushed below a full-width stack. */}
+        {/* Left is the profile you edit, right is what the account *is*:
+            characters first, then how you sign in, then the housekeeping.
+            Availability collapses to a summary so the left column cannot push
+            the right one down the page. */}
         <div className="account-grid">
           <div className="account-col">
             <ProfileCard
@@ -117,6 +118,31 @@ export default function MePage() {
           </div>
 
           <div className="account-col">
+            {/* First thing in the right column: characters are what a member
+                comes here to look at, and they were sitting under everything
+                else. */}
+            <section className="account-card">
+              <h2>Characters</h2>
+              {characters.length ? (
+                <ul className="char-list">
+                  {characters.map((c) => (
+                    <li key={c.id}>
+                      <strong>{c.name}</strong> <span className="account-fine">{c.realm}</span>
+                      <span className="account-fine">
+                        {" "}
+                        · {c.level} {c.race} {c.class}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="account-note">
+                  No characters yet. Forever's profile API hasn't been confirmed, so imports are switched off until
+                  it is.
+                </p>
+              )}
+            </section>
+
             <SignInMethods
               user={user}
               methods={{
@@ -142,30 +168,6 @@ export default function MePage() {
             />
           </div>
         </div>
-
-        {/* Full width under both columns: a roster grows, and it reads much
-            better as rows across the page than squeezed into a half column. */}
-        <section className="account-card">
-          <h2>Characters</h2>
-          {characters.length ? (
-            <ul className="char-list">
-              {characters.map((c) => (
-                <li key={c.id}>
-                  <strong>{c.name}</strong> <span className="account-fine">{c.realm}</span>
-                  <span className="account-fine">
-                    {" "}
-                    · {c.level} {c.race} {c.class}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="account-note">
-              No characters yet. Forever's profile API hasn't been confirmed, so imports are switched off until it
-              is.
-            </p>
-          )}
-        </section>
 
         {/* Only on a fresh project, and only until somebody takes it. Every
             member used to see this, which was confusing and pointless. */}

@@ -176,6 +176,76 @@ const defaultSlot = (existing: number): Slot =>
   existing === 0 ? { from: "20:00", to: "23:00" } : { from: "21:00", to: "00:00" };
 
 /**
+ * "9:00 PM" the way somebody would say it, not the way an input stores it.
+ * Whole hours drop their minutes, because "9pm" is shorter than "9:00pm" and
+ * says the same thing.
+ */
+const clockLabel = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  if (Number.isNaN(h)) return t;
+  const meridiem = h >= 12 ? "pm" : "am";
+  const hour = h % 12 === 0 ? 12 : h % 12;
+  return m ? `${hour}:${String(m).padStart(2, "0")}${meridiem}` : `${hour}${meridiem}`;
+};
+
+/**
+ * 1pm–4pm reads better as 1–4pm; 9pm–12am has to keep both.
+ *
+ * No "+1d" here, unlike the editor: am/pm already makes a window that runs past
+ * midnight obvious, where the editor's 24-hour inputs make 21:00–00:00 look
+ * like somebody typed it wrong.
+ */
+const slotLabel = (slot: Slot) => {
+  const from = clockLabel(slot.from);
+  const to = clockLabel(slot.to);
+  const meridiem = from.slice(-2);
+  return to.endsWith(meridiem) ? `${from.slice(0, -2)}–${to}` : `${from}–${to}`;
+};
+
+const sameSlots = (a: Slot[], b: Slot[]) =>
+  a.length === b.length && a.every((s, i) => s.from === b[i].from && s.to === b[i].to);
+
+/**
+ * Collapse the week into as few lines as it honestly needs.
+ *
+ * Five identical weekdays are one line, not five. Runs are only merged when
+ * they are actually adjacent and actually identical, so the summary can never
+ * claim an availability somebody did not enter.
+ */
+const summarise = (days: DayMap): { when: string; times: string }[] => {
+  const out: { when: string; times: string }[] = [];
+  let run: (typeof DAYS)[number][] = [];
+
+  const flush = () => {
+    if (!run.length) return;
+    const slots = days[run[0].key];
+    const when =
+      run.length === 1
+        ? run[0].label
+        : run.length === 2
+          ? `${run[0].label} & ${run[1].label}`
+          : `${run[0].label}–${run[run.length - 1].label}`;
+    out.push({ when, times: slots.map(slotLabel).join(", ") });
+    run = [];
+  };
+
+  for (const d of DAYS) {
+    const slots = days[d.key];
+    if (!slots.length) {
+      flush();
+      continue;
+    }
+    if (run.length && sameSlots(days[run[0].key], slots)) run.push(d);
+    else {
+      flush();
+      run = [d];
+    }
+  }
+  flush();
+  return out;
+};
+
+/**
  * When a member can actually raid.
  *
  * The guild's own FAQ says raid nights get settled with the roster once people
@@ -198,6 +268,7 @@ export default function AvailabilityCard({
   const [days, setDays] = useState<DayMap>(() => toDays(availability));
   const [note, setNote] = useState(availability?.note ?? "");
   const [touched, setTouched] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
@@ -268,11 +339,53 @@ export default function AvailabilityCard({
       );
       setMsg("Saved.");
       setTouched(false);
+      setEditing(false);
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Could not save that.");
     } finally {
       setBusy(false);
     }
+  }
+
+  const summary = summarise(days);
+
+  /*
+   * Collapsed by default. Seven days of time inputs is a tall card, and it sat
+   * above Characters — so the price of a control most people touch once was
+   * pushing the roster half a page down for everybody, every visit.
+   */
+  if (!editing) {
+    return (
+      <section className="account-card">
+        <div className="card-head">
+          <h2>Availability</h2>
+          <button className="btn btn-ghost" type="button" onClick={() => setEditing(true)}>
+            {anySlots ? "Edit" : "Set availability"}
+          </button>
+        </div>
+
+        {anySlots ? (
+          <>
+            <dl className="avail-summary">
+              {summary.map((line) => (
+                <div key={line.when}>
+                  <dt>{line.when}</dt>
+                  <dd>{line.times}</dd>
+                </div>
+              ))}
+            </dl>
+            <span className="account-fine">
+              {formatOffset(offset)} · {zone}
+            </span>
+          </>
+        ) : (
+          <p className="account-note">
+            Nothing set yet. Raid nights get decided with the roster, so this is how you get a say.
+          </p>
+        )}
+        {msg && <span className="account-fine">{msg}</span>}
+      </section>
+    );
   }
 
   return (
@@ -404,7 +517,22 @@ export default function AvailabilityCard({
         <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void save()}>
           {busy ? "Saving…" : "Save availability"}
         </button>
-        {!anySlots && <span className="account-fine">Nothing set yet — add a time to any day.</span>}
+        <button
+          className="btn btn-ghost"
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            // Drop the edits rather than keeping them staged invisibly behind a
+            // collapsed card, where the next save would write them by surprise.
+            setDays(toDays(availability));
+            setNote(availability?.note ?? "");
+            setTouched(false);
+            setEditing(false);
+            setMsg("");
+          }}
+        >
+          Cancel
+        </button>
         {msg && <span className="account-fine">{msg}</span>}
       </div>
     </section>
