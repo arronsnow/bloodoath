@@ -389,7 +389,7 @@ export default function AvailabilityCard({
   }
 
   return (
-    <section className="account-card">
+    <section className="account-card avail-edit">
       <h2>Availability</h2>
       <p className="account-note">
         Raid nights get set with the roster, so this is how you get a say. Officers see the overlap, not your
@@ -448,19 +448,21 @@ export default function AvailabilityCard({
                         aria-label={`${d.label} end`}
                         onChange={(e) => setSlot(d.key, i, { to: e.target.value })}
                       />
-                      {crossesMidnight(s) && (
-                        <span className="account-fine slot-next" title="Runs past midnight into the next day">
-                          +1d
-                        </span>
-                      )}
-                      <button
-                        className="slot-remove"
-                        type="button"
-                        aria-label={`Remove this ${d.label} time`}
-                        onClick={() => removeSlot(d.key, i)}
-                      >
-                        ✕
-                      </button>
+                      <div className="slot-foot">
+                        {crossesMidnight(s) && (
+                          <span className="account-fine slot-next" title="Runs past midnight into the next day">
+                            +1d
+                          </span>
+                        )}
+                        <button
+                          className="slot-remove"
+                          type="button"
+                          aria-label={`Remove this ${d.label} time`}
+                          onClick={() => removeSlot(d.key, i)}
+                        >
+                          ✕
+                        </button>
+                      </div>
                     </div>
                   ))}
 

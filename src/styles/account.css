@@ -124,6 +124,10 @@
 @media (max-width:900px){
   .account-grid{grid-template-columns:1fr}
 }
+/* Editing availability takes the whole width. A week reads as a week when the
+   days sit side by side, and seven days will not do that in half a page —
+   so for as long as the editor is open, the page drops to one column. */
+.account-grid:has(.avail-edit){grid-template-columns:1fr}
 
 /* Letterbox rather than crop, for art that is not square. The Horde mark is
    247x420 — cover would show a vertical slice through the middle of it.
@@ -162,6 +166,7 @@
 .slot input[type=time]{width:auto;min-width:112px;padding:9px 10px;font-size:14.5px}
 .slot-dash{color:var(--faint)}
 .slot-next{border:1px solid var(--line-2);border-radius:999px;padding:2px 7px;font-size:11.5px}
+.slot-foot{display:flex;align-items:center;gap:6px}
 .slot-remove{background:none;border:0;padding:4px 6px;cursor:pointer;color:var(--faint);font-size:13px;line-height:1}
 .slot-remove:hover{color:var(--crimson-2)}
 .day-actions{display:flex;gap:14px;flex-wrap:wrap}
@@ -169,6 +174,38 @@
    a toolbar and drown the times they sit under. */
 .linkish{background:none;border:0;padding:0;cursor:pointer;color:var(--muted);font-size:13px;text-decoration:underline}
 .linkish:hover{color:var(--text)}
+
+/* --- availability editor, week across --------------------------------- */
+/*
+ * Seven columns need room a half-page column has not got, so the grid drops to
+ * one while the editor is open and the days lay out across it.
+ *
+ * The threshold is not a guess. A time input asks for 135px at the body size,
+ * and seven of those plus their controls do not fit a 1030px window — which is
+ * how the first attempt came out reading "01:0(". At 13px it asks for 105px,
+ * and a column then needs 121px, so the week fits from about 1000px up. Below
+ * that the rows stack, which is also the only thing that works on a phone.
+ */
+@media (min-width:1000px){
+  .avail-edit .day-rows{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
+  .avail-edit .day-row{flex-direction:column;align-items:stretch;gap:0;
+    padding:0 8px;border-top:0;border-left:1px solid var(--line)}
+  .avail-edit .day-row:first-child{border-left:0;padding-left:0}
+  .avail-edit .day-row:last-child{padding-right:0}
+  .avail-edit .day-name{width:auto;padding:0 0 12px}
+  /* Top-packed: every column is as tall as the busiest day, and without this a
+     quiet day's controls drift to the bottom of the week. */
+  .avail-edit .day-slots{gap:16px;justify-items:stretch;align-content:start}
+  .avail-edit .day-empty{padding-top:0}
+  /* From over to, rather than beside it: two time inputs will not fit across a
+     seventh of the page. */
+  .avail-edit .slot{flex-direction:column;align-items:stretch;gap:4px}
+  .avail-edit .slot input[type=time]{width:100%;min-width:0;font-size:13px;padding:8px 6px}
+  .avail-edit .slot-dash{display:none}
+  .avail-edit .slot-foot{justify-content:flex-end}
+  .avail-edit .day-actions{flex-direction:column;align-items:flex-start;gap:6px;padding-top:2px}
+  .avail-edit .linkish{font-size:12.5px}
+}
 /* Region and offset read as one control. The offset takes a fixed share rather
    than sizing to its longest option, so the pair does not jump about as the
    selection changes. */
