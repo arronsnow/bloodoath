@@ -99,7 +99,7 @@ export default function LoginPage() {
         <h1>{mode === "register" ? "Create an account" : "Sign in"}</h1>
         <p className="account-note">
           {mode === "register"
-            ? "You can link Battle.net and Discord afterwards, or just use one of them to sign in."
+            ? "You can link Battle.net, Discord and Twitch afterwards, or just use one of them to sign in."
             : "Use the account you'll play on. Battle.net is the quickest — it links your characters at the same time."}
         </p>
 

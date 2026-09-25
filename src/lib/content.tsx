@@ -125,9 +125,17 @@ export function ContentProvider({ children }: { children: ReactNode }) {
         );
       }
 
+      /*
+       * Constrained to published posts, and not as an optimisation: the news
+       * rule is `draft == false || isOfficer()`, and Firestore rules are not
+       * filters. An unconstrained listen asks for documents the rule might deny,
+       * so it is refused outright — which silently cost every signed-out visitor
+       * the entire news feed, falling back to the bundled defaults.
+       */
+      const { query, where } = await import("firebase/firestore");
       unsubs.push(
         onSnapshot(
-          collection(db, "news"),
+          query(collection(db, "news"), where("draft", "==", false)),
           (s) => setCols((c) => ({ ...c, news: s.docs.map((d) => ({ id: d.id, ...d.data() })) as Row[] })),
           warn("news"),
         ),
