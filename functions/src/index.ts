@@ -243,6 +243,44 @@ export const linkDiscord = onCall(
   },
 );
 
+
+/**
+ * Detach a linked identity from the caller's own account.
+ *
+ * Refuses to unlink the provider the account signs in *with*: uid
+ * `discord:123` has no password and no other credential, so dropping its
+ * Discord link would lock the member out of their own profile permanently.
+ */
+export const unlinkProvider = onCall(async (req) => {
+  const uid = requireAuth(req);
+  const { provider } = (req.data ?? {}) as { provider?: string };
+
+  if (provider !== "discord" && provider !== "battlenet") {
+    throw new HttpsError("invalid-argument", "Unknown provider.");
+  }
+  if (uid.startsWith(`${provider}:`)) {
+    throw new HttpsError(
+      "failed-precondition",
+      `You signed in with ${provider === "discord" ? "Discord" : "Battle.net"}, so it cannot be unlinked — it is how you get in.`,
+    );
+  }
+
+  await db.doc(`members/${uid}`).set(
+    { [provider]: FieldValue.delete(), providers: FieldValue.arrayRemove(provider) },
+    { merge: true },
+  );
+
+  // Imported characters belong to the Battle.net account, not the member.
+  if (provider === "battlenet") {
+    const chars = await db.collection(`members/${uid}/characters`).get();
+    const batch = db.batch();
+    chars.docs.forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+  }
+
+  return { provider, unlinked: true };
+});
+
 // -------------------------------------------------------------- Battle.net ---
 
 /**
@@ -572,6 +610,26 @@ export const syncBluePosts = onCall(async (req) => {
  */
 export const claimFirstAdmin = onCall(async (req) => {
   const uid = requireAuth(req);
+  const ref = db.doc("site/bootstrap");
+
+  /*
+   * The latch is checked before anything about the caller, on purpose.
+   *
+   * The public `adminClaimed` flag was added after the first admin had already
+   * been claimed on this project, so the latch can be set while the flag is
+   * missing — and then every member is shown a prompt that cannot possibly
+   * succeed. Checking identity first meant the wrong account got "you cannot
+   * claim admin" and the flag was never repaired, because the only account that
+   * could repair it was the one that would never click the button.
+   *
+   * Reading first lets whoever clicks it backfill the flag for everyone.
+   */
+  const latch = await ref.get();
+  if (latch.exists && latch.get("adminClaimed") === true) {
+    await db.doc("site/settings").set({ adminClaimed: true }, { merge: true });
+    throw new HttpsError("failed-precondition", "Admin has already been claimed.");
+  }
+
   const expected = BOOTSTRAP_ADMIN_EMAIL.value().trim().toLowerCase();
   const callerEmail = String(req.auth?.token.email ?? "").toLowerCase();
 
@@ -581,7 +639,7 @@ export const claimFirstAdmin = onCall(async (req) => {
   }
   if (callerEmail !== expected) throw new HttpsError("permission-denied", "That account cannot claim admin.");
 
-  const ref = db.doc("site/bootstrap");
+  // Re-checked inside a transaction so two simultaneous claims cannot both win.
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (snap.exists && snap.get("adminClaimed") === true) {
@@ -593,6 +651,10 @@ export const claimFirstAdmin = onCall(async (req) => {
   const user = await auth.getUser(uid);
   await auth.setCustomUserClaims(uid, { ...user.customClaims, role: "admin" });
   await db.doc(`members/${uid}`).set({ role: "admin" }, { merge: true });
+  // Mirrored into world-readable settings so the client can hide the claim
+  // prompt. site/bootstrap is admin-only, so members could not otherwise tell
+  // that the offer is already gone, and every one of them saw the card.
+  await db.doc("site/settings").set({ adminClaimed: true }, { merge: true });
 
   // Deliberately no revokeRefreshTokens here. It would invalidate the caller's
   // own session, signing them out the instant they claimed admin. The client

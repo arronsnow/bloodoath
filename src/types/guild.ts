@@ -6,6 +6,9 @@ export type RoadmapState = "done" | "now" | "";
 export type SceneName = "orgrimmar" | "cliffs" | "tower" | "azeroth";
 
 export interface SiteSettings {
+  /** Set once by claimFirstAdmin; hides the first-run claim prompt for good. */
+  adminClaimed?: boolean;
+  photoURL?: string | null;
   faction: string;
   realm: string;
   membersSigned: number;

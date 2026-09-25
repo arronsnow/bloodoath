@@ -4,6 +4,7 @@ import {
   signOut as fbSignOut,
   signInWithPopup,
   signInWithCustomToken,
+  updateProfile,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   GoogleAuthProvider,
@@ -23,7 +24,7 @@ interface AuthValue {
   isAdmin: boolean;
   signInWithGoogle: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
-  registerWithEmail: (email: string, password: string) => Promise<void>;
+  registerWithEmail: (email: string, password: string, displayName: string) => Promise<void>;
   /** Completes a Discord/Battle.net round trip using the code from the callback. */
   completeOAuthSignIn: (provider: Provider, code: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -94,8 +95,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await refreshRole();
       },
 
-      registerWithEmail: async (email, password) => {
-        await createUserWithEmailAndPassword(firebaseAuth(), email, password);
+      registerWithEmail: async (email, password, displayName) => {
+        const cred = await createUserWithEmailAndPassword(firebaseAuth(), email, password);
+        // Set before ensureMember runs, so the member doc is created with the
+        // chosen name rather than the email address.
+        await updateProfile(cred.user, { displayName });
         await refreshRole();
       },
 

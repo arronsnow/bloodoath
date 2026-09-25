@@ -106,6 +106,12 @@ describe("members", () => {
     await assertSucceeds(updateDoc(doc(as("u1", "member"), "members/u1"), { timezone: "PT" }));
   });
 
+  it("lets a member set their own avatar", async () => {
+    await assertSucceeds(
+      updateDoc(doc(as("u1", "member"), "members/u1"), { photoURL: "/assets/icons/warrior.webp" }),
+    );
+  });
+
   it("stops a member granting themselves a role", async () => {
     await assertFails(updateDoc(doc(as("u1", "member"), "members/u1"), { role: "admin" }));
   });
