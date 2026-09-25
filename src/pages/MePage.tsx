@@ -99,16 +99,25 @@ export default function MePage() {
           </p>
         )}
 
-        {/* Left is the profile you edit, right is what the account *is*:
-            characters first, then how you sign in, then the housekeeping.
-            Availability collapses to a summary so the left column cannot push
-            the right one down the page. */}
+        {/* Left is you: who you are, the account itself, and when you play.
+            Right is what you brought with you: characters first, then the
+            identities they arrived through. Availability collapses to a summary
+            so the left column cannot push the right one down the page. */}
         <div className="account-grid">
           <div className="account-col">
             <ProfileCard
               uid={user.uid}
               displayName={name}
               photoURL={photoURL}
+            />
+            <AccountCard
+              joinedAt={member?.joinedAt as Timestamp | undefined}
+              username={member?.username as string | undefined}
+              onDeleted={() => {
+                // The auth user is already gone server-side; this just clears
+                // the local session so the app does not sit on a dead token.
+                void signOut().finally(() => navigate("/", { replace: true }));
+              }}
             />
             <AvailabilityCard
               uid={user.uid}
@@ -156,15 +165,6 @@ export default function MePage() {
               discordName={discord?.username}
               twitchName={twitch?.login}
               username={member?.username as string | undefined}
-            />
-            <AccountCard
-              joinedAt={member?.joinedAt as Timestamp | undefined}
-              username={member?.username as string | undefined}
-              onDeleted={() => {
-                // The auth user is already gone server-side; this just clears
-                // the local session so the app does not sit on a dead token.
-                void signOut().finally(() => navigate("/", { replace: true }));
-              }}
             />
           </div>
         </div>
