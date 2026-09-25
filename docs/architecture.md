@@ -50,9 +50,10 @@ First draft — `src/data/guild.json` mirrors the content half of it today.
   admin panel.
 - `members/{uid}` — displayName, username, usernameKey, discord {id, username,
   avatar}, providers[], role (mirror of the claim, for display only), joinedAt,
-  timezone (IANA region, best-effort from the browser), utcOffset (minutes
-  east of UTC, chosen by the member because a VPN makes detection
-  unreliable), availability {nights[], from, to, note}, notes. Private to its owner
+  utcOffset (minutes east of UTC, chosen by the member because a VPN makes
+  detection unreliable), timezone (IANA region, derived from utcOffset and
+  never typed — the browser's own zone while the member has not overridden the
+  offset, a representative zone for that offset once they have), availability {nights[], from, to, note}, notes. Private to its owner
   and the officers.
 - `publicProfiles/{uid}` — the shareable slice of a member, written only by the server, from
   `syncPublicProfile`: username, usernameKey, displayName, photoURL,

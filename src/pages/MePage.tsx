@@ -111,7 +111,6 @@ export default function MePage() {
             />
             <AvailabilityCard
               uid={user.uid}
-              timezone={member?.timezone as string | undefined}
               utcOffset={member?.utcOffset as number | undefined}
               availability={member?.availability as Availability | undefined}
             />

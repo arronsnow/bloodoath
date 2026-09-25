@@ -20,53 +20,59 @@ export interface Availability {
 }
 
 /**
- * Every UTC offset actually in use, in minutes east of UTC, with a hint on the
- * ones a WoW roster will mostly be picking from.
+ * Every UTC offset actually in use, in minutes east of UTC, each with a
+ * representative IANA zone and a hint on the ones a WoW roster will mostly be
+ * picking from.
  *
- * Not generated from a loop over whole hours: real offsets include the
- * half- and quarter-hour ones, and somebody in Adelaide or Kathmandu picking
- * the nearest hour is exactly the sort of quiet wrongness this field exists to
+ * Not generated from a loop over whole hours: real offsets include the half-
+ * and quarter-hour ones, and somebody in Adelaide or Kathmandu picking the
+ * nearest hour is exactly the sort of quiet wrongness this field exists to
  * prevent.
+ *
+ * The zone is representative and nothing more. An offset maps to many zones —
+ * UTC-05:00 is New York in winter and Chicago in summer and Bogota all year —
+ * so this names one of them to make the choice legible, and the offset stays
+ * the thing anybody compares on.
  */
-const OFFSETS: { minutes: number; hint?: string }[] = [
-  { minutes: -720 },
-  { minutes: -660 },
-  { minutes: -600, hint: "Hawaii" },
-  { minutes: -570 },
-  { minutes: -540, hint: "Alaska" },
-  { minutes: -480, hint: "Pacific" },
-  { minutes: -420, hint: "Mountain" },
-  { minutes: -360, hint: "Central" },
-  { minutes: -300, hint: "Eastern" },
-  { minutes: -240 },
-  { minutes: -210 },
-  { minutes: -180, hint: "Brazil" },
-  { minutes: -120 },
-  { minutes: -60 },
-  { minutes: 0, hint: "UK / Portugal" },
-  { minutes: 60, hint: "Central Europe" },
-  { minutes: 120, hint: "Eastern Europe" },
-  { minutes: 180, hint: "Moscow" },
-  { minutes: 210 },
-  { minutes: 240 },
-  { minutes: 270 },
-  { minutes: 300 },
-  { minutes: 330, hint: "India" },
-  { minutes: 345 },
-  { minutes: 360 },
-  { minutes: 390 },
-  { minutes: 420 },
-  { minutes: 480 },
-  { minutes: 525 },
-  { minutes: 540, hint: "Korea / Japan" },
-  { minutes: 570 },
-  { minutes: 600, hint: "Sydney" },
-  { minutes: 630 },
-  { minutes: 660 },
-  { minutes: 720, hint: "New Zealand" },
-  { minutes: 765 },
-  { minutes: 780 },
-  { minutes: 840 },
+const OFFSETS: { minutes: number; zone: string; hint?: string }[] = [
+  { minutes: -720, zone: "Etc/GMT+12" },
+  { minutes: -660, zone: "Pacific/Pago_Pago" },
+  { minutes: -600, zone: "Pacific/Honolulu", hint: "Hawaii" },
+  { minutes: -570, zone: "Pacific/Marquesas" },
+  { minutes: -540, zone: "America/Anchorage", hint: "Alaska" },
+  { minutes: -480, zone: "America/Los_Angeles", hint: "Pacific" },
+  { minutes: -420, zone: "America/Denver", hint: "Mountain" },
+  { minutes: -360, zone: "America/Chicago", hint: "Central" },
+  { minutes: -300, zone: "America/New_York", hint: "Eastern" },
+  { minutes: -240, zone: "America/Halifax" },
+  { minutes: -210, zone: "America/St_Johns" },
+  { minutes: -180, zone: "America/Sao_Paulo", hint: "Brazil" },
+  { minutes: -120, zone: "Atlantic/South_Georgia" },
+  { minutes: -60, zone: "Atlantic/Azores" },
+  { minutes: 0, zone: "Europe/London", hint: "UK / Portugal" },
+  { minutes: 60, zone: "Europe/Berlin", hint: "Central Europe" },
+  { minutes: 120, zone: "Europe/Helsinki", hint: "Eastern Europe" },
+  { minutes: 180, zone: "Europe/Moscow", hint: "Moscow" },
+  { minutes: 210, zone: "Asia/Tehran" },
+  { minutes: 240, zone: "Asia/Dubai" },
+  { minutes: 270, zone: "Asia/Kabul" },
+  { minutes: 300, zone: "Asia/Karachi" },
+  { minutes: 330, zone: "Asia/Kolkata", hint: "India" },
+  { minutes: 345, zone: "Asia/Kathmandu" },
+  { minutes: 360, zone: "Asia/Dhaka" },
+  { minutes: 390, zone: "Asia/Yangon" },
+  { minutes: 420, zone: "Asia/Bangkok" },
+  { minutes: 480, zone: "Asia/Singapore" },
+  { minutes: 525, zone: "Australia/Eucla" },
+  { minutes: 540, zone: "Asia/Tokyo", hint: "Korea / Japan" },
+  { minutes: 570, zone: "Australia/Adelaide" },
+  { minutes: 600, zone: "Australia/Sydney", hint: "Sydney" },
+  { minutes: 630, zone: "Australia/Lord_Howe" },
+  { minutes: 660, zone: "Pacific/Noumea" },
+  { minutes: 720, zone: "Pacific/Auckland", hint: "New Zealand" },
+  { minutes: 765, zone: "Pacific/Chatham" },
+  { minutes: 780, zone: "Pacific/Apia" },
+  { minutes: 840, zone: "Pacific/Kiritimati" },
 ];
 
 const formatOffset = (minutes: number) => {
@@ -75,7 +81,7 @@ const formatOffset = (minutes: number) => {
   return `UTC${sign}${String(Math.floor(abs / 60)).padStart(2, "0")}:${String(abs % 60).padStart(2, "0")}`;
 };
 
-const offsetLabel = (o: { minutes: number; hint?: string }) =>
+const offsetLabel = (o: (typeof OFFSETS)[number]) =>
   o.hint ? `${formatOffset(o.minutes)} · ${o.hint}` : formatOffset(o.minutes);
 
 /** Whatever the browser already knows, so nobody hunts through a timezone list. */
@@ -104,6 +110,20 @@ const guessOffset = () => {
 };
 
 /**
+ * The region shown beside the offset. Derived, never typed.
+ *
+ * While the selection still matches the browser, this is the browser's own
+ * zone — the most accurate answer available, and the one that gets daylight
+ * saving right. Once somebody overrides the offset, the browser's zone is by
+ * definition wrong for them, so it falls back to the representative zone for
+ * whatever they picked.
+ */
+const zoneForOffset = (minutes: number) =>
+  minutes === guessOffset()
+    ? guessZone() || OFFSETS.find((o) => o.minutes === minutes)?.zone || ""
+    : (OFFSETS.find((o) => o.minutes === minutes)?.zone ?? "");
+
+/**
  * When a member can actually raid.
  *
  * The guild's own FAQ says raid nights get settled with the roster once people
@@ -115,16 +135,13 @@ const guessOffset = () => {
  */
 export default function AvailabilityCard({
   uid,
-  timezone,
   utcOffset,
   availability,
 }: {
   uid: string;
-  timezone?: string;
   utcOffset?: number;
   availability?: Availability;
 }) {
-  const [zone, setZone] = useState(timezone ?? "");
   const [offset, setOffset] = useState<number>(utcOffset ?? guessOffset());
   const [nights, setNights] = useState<string[]>(availability?.nights ?? []);
   const [from, setFrom] = useState(availability?.from ?? "20:00");
@@ -133,12 +150,15 @@ export default function AvailabilityCard({
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
-  // Only adopt server state while the field is still untouched, so a save
+  // Only adopt server state while the control is still untouched, so a save
   // round-tripping back does not clobber what is being edited.
-  useEffect(() => setZone((z) => z || timezone || guessZone()), [timezone]);
   useEffect(() => {
     if (typeof utcOffset === "number") setOffset((o) => (o === guessOffset() ? utcOffset : o));
   }, [utcOffset]);
+
+  // Follows the dropdown rather than being stored separately, so the two can
+  // never disagree.
+  const zone = zoneForOffset(offset);
   useEffect(() => {
     if (availability?.nights) setNights((n) => (n.length ? n : availability.nights!));
   }, [availability]);
@@ -153,7 +173,7 @@ export default function AvailabilityCard({
       await setDoc(
         doc(firestore(), "members", uid),
         {
-          timezone: zone.trim(),
+          timezone: zone,
           utcOffset: offset,
           availability: {
             // Kept in week order regardless of click order, so officers reading
@@ -185,13 +205,7 @@ export default function AvailabilityCard({
       <div className="field full">
         Timezone
         <div className="tz-row">
-          <input
-            value={zone}
-            onChange={(e) => setZone(e.target.value)}
-            placeholder="America/New_York"
-            spellCheck={false}
-            aria-label="Timezone region"
-          />
+          <input value={zone} readOnly tabIndex={-1} aria-label="Timezone region" className="tz-zone" />
           <select value={offset} onChange={(e) => setOffset(Number(e.target.value))} aria-label="UTC offset">
             {OFFSETS.map((o) => (
               <option key={o.minutes} value={o.minutes}>
@@ -201,8 +215,8 @@ export default function AvailabilityCard({
           </select>
         </div>
         <span className="account-fine">
-          Both start from your browser, which a VPN will get wrong — set the offset yourself. It is what the roster
-          gets compared on.
+          Set the offset yourself — it starts from your browser, which a VPN will get wrong. The region follows it
+          and is only there to make the choice readable; the offset is what the roster gets compared on.
         </span>
       </div>
 
