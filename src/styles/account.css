@@ -148,6 +148,13 @@
 
 /* --- account housekeeping ---------------------------------------------- */
 .danger-row strong{color:var(--crimson-2)}
+/* The sign-in rows ellipsize their fine print because it holds a value of
+   unknown length — a battletag, an email, a URL — and one long one would
+   otherwise push the row around. This row holds a sentence the member has to
+   actually read before clicking, so it wraps, and the button aligns to the top
+   of it rather than floating beside the middle of two lines. */
+.danger-row{align-items:flex-start}
+.danger-row .account-fine{white-space:normal;overflow:visible;max-width:46ch}
 .btn-danger{border-color:rgba(200,44,60,.45);color:var(--crimson-2)}
 .btn-danger:hover:not(:disabled){background:rgba(200,44,60,.12);border-color:var(--crimson-2)}
 
