@@ -1,27 +1,55 @@
-/* "Straight from Blizzard" — official forum posts, under the guild's own news.
-   Visually subordinate on purpose: the guild's voice leads, Blizzard's is
-   clearly sourced and clearly theirs. */
-.blue{margin-top:56px;border-top:1px solid var(--line);padding-top:28px}
-.blue-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:6px}
-.blue-head h3{margin:0;font:750 22px/1.1 var(--display);font-stretch:112%}
-.blue-all{font-size:14px;color:var(--muted);text-decoration:none}
+/* "Straight from Blizzard" — official forum posts, now a row of cards at the
+   top of the page. Their words, their pictures where they have them, always
+   linking back; the chip and the blue dot keep it plainly sourced rather than
+   passing for the guild's own news. */
+.blue{padding:64px 0 8px}
+.blue-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.blue-head h2{margin:0;display:flex;align-items:center;gap:11px;
+  font:750 26px/1.1 var(--display);font-stretch:112%}
+.blue-all{font-size:14px;color:var(--muted);text-decoration:none;white-space:nowrap}
 .blue-all:hover{color:var(--text)}
-
-.blue-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
-.blue-list li{border-top:1px solid var(--line)}
-.blue-list li:first-child{border-top:0}
-.blue-list a{display:grid;gap:5px;padding:16px 0;text-decoration:none;color:inherit}
-.blue-list a:hover .blue-title{color:var(--crimson-2)}
-
-.blue-meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--faint)}
 /* Blizzard blue, the one place on the site that isn't crimson — it is the
    whole point of the label. */
-.blue-dot{width:7px;height:7px;border-radius:50%;background:#00a2ff;box-shadow:0 0 9px rgba(0,162,255,.6);flex:none}
-.blue-title{font:650 18px/1.3 var(--display);font-stretch:106%;transition:color .2s}
-.blue-excerpt{color:var(--muted);font-size:14.5px;line-height:1.55;max-width:70ch;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.blue-dot{width:9px;height:9px;border-radius:50%;background:#00a2ff;
+  box-shadow:0 0 10px rgba(0,162,255,.65);flex:none}
 
+.blue-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+
+.blue-card{display:grid;grid-template-rows:auto 1fr;text-decoration:none;color:inherit;
+  border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;background:var(--panel);
+  transition:border-color .2s,transform .2s}
+.blue-card:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.blue-card:hover .blue-title{color:var(--crimson-2)}
+
+/* Fixed ratio so three cards line up whatever shape the source image is —
+   a YouTube thumbnail and a screenshot are not the same proportions. */
+.blue-shot{display:block;aspect-ratio:16/9;background:var(--panel-2);overflow:hidden}
+.blue-shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.blue-card:hover .blue-shot img{transform:scale(1.03)}
+
+.blue-body{display:grid;gap:9px;align-content:start;padding:18px 20px 20px}
+.blue-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.blue-when{font-size:12.5px;color:var(--faint)}
+.chip{font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;
+  border-radius:999px;padding:4px 9px;background:rgba(0,162,255,.14);color:#4fb8ff}
+.chip-video{background:rgba(227,38,58,.14);color:var(--crimson-2)}
+
+.blue-title{font:650 18px/1.32 var(--display);font-stretch:106%;transition:color .2s}
+.blue-excerpt{color:var(--muted);font-size:14.5px;line-height:1.55;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.blue-more{font-size:13.5px;color:var(--muted);margin-top:2px}
+.blue-card:hover .blue-more{color:var(--text)}
+
+@media (max-width:900px){
+  .blue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* Two across leaves a third card alone on a row; it reads better full width
+     than as an orphan beside a gap. */
+  .blue-card:last-child:nth-child(odd){grid-column:1/-1}
+  .blue-card:last-child:nth-child(odd) .blue-shot{aspect-ratio:21/9}
+}
 @media (max-width:600px){
-  .blue{margin-top:40px}
-  .blue-title{font-size:16.5px}
+  .blue{padding-top:44px}
+  .blue-head h2{font-size:22px}
+  .blue-grid{grid-template-columns:1fr}
+  .blue-card:last-child:nth-child(odd) .blue-shot{aspect-ratio:16/9}
 }

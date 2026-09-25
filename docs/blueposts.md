@@ -53,3 +53,20 @@ admin, since the next sync would overwrite an edit anyway.
 | --- | --- | --- |
 | `syncBluePostsScheduled` | every 30 min | Mirror the feed |
 | `syncBluePosts` | callable, officer | The same sync on demand |
+
+## Pictures
+
+Discourse's search endpoint returns no image — `image_url` is not even present
+on the topic objects it serves — so the sync spends one extra request per topic
+on `/t/{id}.json` and takes the first real image out of the opening post's
+rendered HTML, skipping emoji, avatars and plugin chrome. Blizzard's
+announcements are mostly video embeds, and the onebox leaves the video
+thumbnail there to be found; that is where the "Video" chip comes from.
+
+Only the newest few topics are looked up (`IMAGE_LOOKUPS`), spaced like the
+searches. A picture for a post nobody will see is a request spent against the
+rate limit that emptied this feed once already.
+
+Plenty of posts are plain text and will never have one. Those fall back to the
+site's own scene art, chosen so that no two cards in a row show the same still,
+and a thumbnail that 404s falls back the same way.

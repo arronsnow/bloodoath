@@ -1,6 +1,5 @@
 import { useToast } from "../../lib/toast";
 import { useContent } from "../../lib/content";
-import BluePosts from "./BluePosts";
 
 export default function News() {
   const { newsSection, news } = useContent();
@@ -55,7 +54,6 @@ export default function News() {
             </a>
           ))}
         </div>
-        <BluePosts />
       </div>
     </section>
   );

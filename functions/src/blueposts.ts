@@ -25,6 +25,9 @@ export const FOREVER_CATEGORY = "wow-forever";
  */
 export const BLUE_GROUPS = ["community-manager", "game-designer", "technical-support", "blizzard-employee"];
 
+/** How many of the newest posts get a picture looked up. The page shows three. */
+const IMAGE_LOOKUPS = 6;
+
 interface SearchPost {
   id: number;
   username: string;
@@ -54,6 +57,10 @@ export interface BluePost {
   url: string;
   createdAt: string;
   group: string;
+  /** First image in the post, when it has one. See topicImage. */
+  image?: string;
+  /** "video" when that image came from an embedded video. */
+  kind?: "video" | "post";
 }
 
 const clean = (html: string) =>
@@ -120,6 +127,42 @@ async function searchGroup(group: string, attempt = 0): Promise<BluePost[]> {
 }
 
 /**
+ * The first real image in a post, or nothing.
+ *
+ * Search returns no image at all — `image_url` is absent from the topic objects
+ * that endpoint serves — so this costs one extra request per topic. Worth it:
+ * Blizzard's announcement posts are mostly video embeds, and Discourse's onebox
+ * leaves the video's thumbnail in the rendered HTML where it can be picked up.
+ *
+ * Plenty of posts are plain text and will never have one. That is what the
+ * fallback art on the client is for; this returns undefined and says nothing.
+ */
+const SKIP = /\/images\/emoji\/|\/user_avatar\/|letter_avatar|\/plugins\/|\.svg(\?|$)/i;
+
+async function topicImage(topicId: number): Promise<{ image?: string; kind: "video" | "post" }> {
+  try {
+    const res = await fetch(`${FORUM}/t/${topicId}.json`, {
+      headers: { Accept: "application/json", "User-Agent": "bloodoathguild.com (guild site)" },
+    });
+    if (!res.ok) return { kind: "post" };
+
+    const data = (await res.json()) as { post_stream?: { posts?: { cooked?: string }[] } };
+    const cooked = data.post_stream?.posts?.[0]?.cooked ?? "";
+
+    for (const m of cooked.matchAll(/<img[^>]+src="([^"]+)"/g)) {
+      const src = m[1];
+      // Emoji, avatars and plugin chrome are not illustrations.
+      if (SKIP.test(src)) continue;
+      if (!/^https?:\/\//.test(src)) continue;
+      return { image: src, kind: /youtube|ytimg/i.test(src) ? "video" : "post" };
+    }
+  } catch (e) {
+    console.warn("blueposts: topic image", topicId, (e as Error)?.message);
+  }
+  return { kind: "post" };
+}
+
+/**
  * Moderation housekeeping rather than news. Community managers merge, split and
  * close threads constantly, and those posts carry a blue flair like any other —
  * but "77 posts were merged into an existing topic" is not something a guild's
@@ -140,9 +183,33 @@ export async function fetchBluePosts(): Promise<BluePost[]> {
   }
 
   const seen = new Set<string>();
-  return all
+  const posts = all
     .flat()
     .filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)))
     .filter((p) => !isHousekeeping(p))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  /*
+   * One topic request each for the newest few, spaced like the searches above.
+   * Bounded on purpose: the front page shows three, and fetching a picture for
+   * a post nobody will see is a request spent against a rate limit that has
+   * already emptied this feed once.
+   *
+   * A topic is fetched once even when several of its posts are blue, since the
+   * image comes from the opening post either way.
+   */
+  const wanted = posts.slice(0, IMAGE_LOOKUPS);
+  const byTopic = new Map<number, { image?: string; kind: "video" | "post" }>();
+  for (const [i, p] of wanted.entries()) {
+    if (byTopic.has(p.topicId)) continue;
+    if (i) await sleep(600);
+    byTopic.set(p.topicId, await topicImage(p.topicId));
+  }
+  for (const p of wanted) {
+    const found = byTopic.get(p.topicId);
+    if (found?.image) p.image = found.image;
+    p.kind = found?.kind ?? "post";
+  }
+
+  return posts;
 }
