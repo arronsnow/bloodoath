@@ -1,8 +1,10 @@
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
+import { getStorage } from "firebase-admin/storage";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
+import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import { setGlobalOptions } from "firebase-functions/v2";
 
 import { exchangeCode, getJson, assertAllowedRedirect } from "./oauth.js";
@@ -742,6 +744,115 @@ export const syncBluePosts = onCall(async (req) => {
   const r = await syncBlue();
   console.log(`blueposts: manual sync by ${uid} — ${r.count}`);
   return r;
+});
+
+
+// ------------------------------------------------------ public profiles ---
+
+/**
+ * Mirror the shareable parts of a member into `publicProfiles/{uid}`.
+ *
+ * `members/{uid}` is private to the owner and officers, and Firestore rules
+ * cannot hide individual fields — a read is all-or-nothing. So a public profile
+ * needs a separate document holding only what is safe to show, written by the
+ * server so a member cannot put something private in it or claim someone else's
+ * username.
+ *
+ * Deliberately excluded: email, availability, timezone, the identity links, and
+ * anything else a member might not expect strangers to see. Availability is
+ * guild business and stays behind the sign-in.
+ */
+export const mirrorPublicProfile = onDocumentWritten("members/{uid}", async (event) => {
+  const uid = event.params.uid;
+  const before = event.data?.before;
+  const after = event.data?.after;
+  const ref = db.doc(`publicProfiles/${uid}`);
+
+  // Only when the roster actually gained or lost somebody, not on every edit.
+  if (before?.exists !== after?.exists) await recountMembers();
+
+  if (!after?.exists) {
+    await ref.delete().catch(() => {});
+    return;
+  }
+
+  const m = after.data()!;
+  if (!m.username) {
+    // Nothing to be found by, so nothing to publish.
+    await ref.delete().catch(() => {});
+    return;
+  }
+
+  await ref.set(
+    {
+      uid,
+      username: m.username,
+      usernameKey: m.usernameKey ?? String(m.username).toLowerCase(),
+      displayName: m.displayName ?? m.username,
+      photoURL: m.photoURL ?? null,
+      role: m.role ?? "member",
+      joinedAt: m.joinedAt ?? null,
+    },
+    { merge: true },
+  );
+});
+
+/**
+ * Recount the roster into `site/stats`.
+ *
+ * An aggregate count rather than an incrementing counter: a missed or retried
+ * trigger would leave an increment permanently wrong, and at guild scale the
+ * exact count costs a single billed read. The status strip reads this instead
+ * of a number an officer has to remember to bump.
+ */
+async function recountMembers() {
+  try {
+    const snap = await db.collection("members").count().get();
+    await db.doc("site/stats").set(
+      { members: snap.data().count, countedAt: FieldValue.serverTimestamp() },
+      { merge: true },
+    );
+  } catch (e) {
+    // A stale count is not worth failing the mirror over.
+    console.warn("recountMembers:", (e as Error)?.message);
+  }
+}
+
+// --------------------------------------------------------------- account ---
+
+/**
+ * Delete the caller's own account, everything attached to it, and the auth user.
+ *
+ * Members could previously unlink every identity but never actually leave. The
+ * order matters: release the username first so it becomes available again even
+ * if a later step fails, and delete the auth user last so a partial failure
+ * leaves an account that can still sign in and retry rather than an orphaned
+ * pile of documents nobody can reach.
+ */
+export const deleteAccount = onCall(async (req) => {
+  const uid = requireAuth(req);
+
+  const memberRef = db.doc(`members/${uid}`);
+  const member = await memberRef.get();
+
+  const key = member.get("usernameKey") as string | undefined;
+  if (key) await db.doc(`usernames/${key}`).delete().catch(() => {});
+
+  const characters = await db.collection(`members/${uid}/characters`).get();
+  const batch = db.batch();
+  characters.docs.forEach((d) => batch.delete(d.ref));
+  batch.delete(memberRef);
+  batch.delete(db.doc(`publicProfiles/${uid}`));
+  await batch.commit();
+
+  // Uploaded avatars live under members/<uid>/ in Storage.
+  await getStorage()
+    .bucket()
+    .deleteFiles({ prefix: `members/${uid}/` })
+    .catch((e) => console.warn("deleteAccount: storage cleanup", e?.message));
+
+  await auth.deleteUser(uid);
+  return { deleted: true };
 });
 
 // ------------------------------------------------------------------ roles ---

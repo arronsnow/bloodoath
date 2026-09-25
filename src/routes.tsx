@@ -16,6 +16,8 @@ export const router = createBrowserRouter([
         lazy: load(() => import("./components/layout/AccountLayout")),
         children: [
           { path: "/login", lazy: load(() => import("./pages/LoginPage")) },
+          // Public: no guard, and it reads publicProfiles rather than members.
+          { path: "/u/:username", lazy: load(() => import("./pages/ProfilePage")) },
           { path: "/auth/callback", lazy: load(() => import("./pages/AuthCallbackPage")) },
           {
             lazy: load(() => import("./components/layout/RequireAuth")),

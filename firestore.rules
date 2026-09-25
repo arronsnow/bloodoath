@@ -24,7 +24,7 @@ service cloud.firestore {
     function noPrivilegedFields() {
       return !request.resource.data.diff(resource.data).affectedKeys()
         .hasAny(['role', 'battlenet', 'discord', 'twitch', 'providers', 'joinedAt',
-                 'username', 'usernameKey']);
+                 'username', 'usernameKey', 'email']);
     }
 
     // ---- public site content -------------------------------------------
@@ -58,6 +58,13 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Live roster size, recounted by the members trigger. Public so the status
+    // strip can show a real number instead of one somebody remembers to update.
+    match /site/stats {
+      allow read: if true;
+      allow write: if false;
+    }
+
     match /news/{id} {
       allow read: if resource.data.draft == false || isOfficer();
       allow write: if isOfficer();
@@ -86,6 +93,15 @@ service cloud.firestore {
         // Forever profile namespace is confirmed. Officers can correct them.
         allow write: if isOfficer();
       }
+    }
+
+    // The shareable slice of a member, mirrored by mirrorPublicProfile. Public
+    // because that is the point, and written only by the trigger — letting a
+    // client write here would let somebody publish a profile under a username
+    // they do not hold, or put private fields into a public document.
+    match /publicProfiles/{uid} {
+      allow read: if true;
+      allow write: if false;
     }
 
     // Uniqueness index for usernames. Public read so the sign-up form can say

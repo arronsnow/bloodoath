@@ -18,14 +18,21 @@ import { guild as defaults, type Guild } from "../types/guild";
 
 type Row = Record<string, unknown> & { id: string; order?: number };
 type Collections = Partial<Record<"roadmap" | "classes" | "programs" | "faq" | "news", Row[]>>;
+type Stats = { members?: number };
 
 const ContentContext = createContext<Guild>(defaults);
 
 const byOrder = (a: Row, b: Row) => (a.order ?? 0) - (b.order ?? 0);
 const sorted = (rows: Row[]) => rows.slice().sort(byOrder);
 
-function merge(settings: Record<string, unknown> | null, cols: Collections): Guild {
+function merge(settings: Record<string, unknown> | null, stats: Stats, cols: Collections): Guild {
   const g: Guild = { ...defaults, site: { ...defaults.site, ...(settings ?? {}) } };
+
+  // The roster counts itself. `site/stats` is maintained by a Firestore
+  // trigger, so the strip shows what is actually there rather than a number an
+  // officer has to remember to update; the seeded default covers the moment
+  // before it arrives.
+  if (typeof stats.members === "number") g.site.membersSigned = stats.members;
 
   if (cols.roadmap?.length) {
     g.roadmap = sorted(cols.roadmap).map((d) => ({
@@ -86,6 +93,7 @@ function merge(settings: Record<string, unknown> | null, cols: Collections): Gui
 
 export function ContentProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Record<string, unknown> | null>(null);
+  const [stats, setStats] = useState<Stats>({});
   const [cols, setCols] = useState<Collections>({});
 
   useEffect(() => {
@@ -104,6 +112,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
 
       unsubs.push(
         onSnapshot(doc(db, "site/settings"), (s) => setSettings(s.data() ?? null), warn("settings")),
+        onSnapshot(doc(db, "site/stats"), (s) => setStats((s.data() ?? {}) as Stats), warn("stats")),
       );
 
       for (const name of ["roadmap", "classes", "programs", "faq"] as const) {
@@ -134,7 +143,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const value = useMemo(() => merge(settings, cols), [settings, cols]);
+  const value = useMemo(() => merge(settings, stats, cols), [settings, stats, cols]);
 
   return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;
 }

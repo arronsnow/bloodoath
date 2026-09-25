@@ -8,7 +8,8 @@ type Settings = Record<string, unknown>;
 const FIELDS: { key: string; label: string; type: "text" | "number" | "checkbox"; hint?: string }[] = [
   { key: "faction", label: "Faction", type: "text" },
   { key: "realm", label: "Realm", type: "text", hint: "Shown in the status strip. TBD until Blizzard announces." },
-  { key: "membersSigned", label: "Members signed", type: "number" },
+  // "Members signed" is deliberately absent: it is counted from the roster
+  // into site/stats by a trigger, so an editable copy could only ever lie.
   { key: "recruitingOpen", label: "Recruiting open", type: "checkbox" },
   { key: "discordUrl", label: "Discord invite", type: "text", hint: "“#” leaves every Discord button inert." },
   { key: "launch", label: "Launch", type: "text", hint: "ISO 8601 — drives the countdown, e.g. 2026-11-04T15:00:00-05:00" },

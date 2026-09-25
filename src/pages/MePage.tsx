@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { doc, onSnapshot, collection, type DocumentData } from "firebase/firestore";
+import { useLocation, useNavigate } from "react-router-dom";
+import { doc, onSnapshot, collection, type DocumentData, type Timestamp } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
 import { useAuth } from "../lib/auth";
 import { firestore, functions } from "../lib/firebase";
@@ -9,6 +9,8 @@ import { startOAuth } from "../lib/oauth";
 import { avatarClass } from "../lib/avatars";
 import ProfileCard from "../components/account/ProfileCard";
 import SignInMethods from "../components/account/SignInMethods";
+import AvailabilityCard, { type Availability } from "../components/account/AvailabilityCard";
+import AccountCard from "../components/account/AccountCard";
 
 interface ProbeResult {
   region: string;
@@ -24,6 +26,7 @@ export default function MePage() {
   const { user, role, isAdmin, signOut, refreshRole } = useAuth();
   const { site } = useContent();
   const location = useLocation();
+  const navigate = useNavigate();
   const [member, setMember] = useState<DocumentData | null>(null);
   const [characters, setCharacters] = useState<DocumentData[]>([]);
   const [msg, setMsg] = useState("");
@@ -106,6 +109,11 @@ export default function MePage() {
               displayName={name}
               photoURL={photoURL}
             />
+            <AvailabilityCard
+              uid={user.uid}
+              timezone={member?.timezone as string | undefined}
+              availability={member?.availability as Availability | undefined}
+            />
           </div>
 
           <div className="account-col">
@@ -122,6 +130,15 @@ export default function MePage() {
               discordName={discord?.username}
               twitchName={twitch?.login}
               username={member?.username as string | undefined}
+            />
+            <AccountCard
+              joinedAt={member?.joinedAt as Timestamp | undefined}
+              username={member?.username as string | undefined}
+              onDeleted={() => {
+                // The auth user is already gone server-side; this just clears
+                // the local session so the app does not sit on a dead token.
+                void signOut().finally(() => navigate("/", { replace: true }));
+              }}
             />
           </div>
         </div>

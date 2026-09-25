@@ -44,8 +44,24 @@ First draft — `src/data/guild.json` mirrors the content half of it today.
 - `blueposts/{postId}` — Blizzard's official WoW: Forever forum posts, mirrored
   every 30 min by `syncBluePostsScheduled`. Title, author, excerpt, url,
   createdAt. Public read, no client writes. See [blueposts.md](blueposts.md).
-- `members/{uid}` — displayName, discord {id, username, avatar}, providers[],
-  role (mirror of the claim, for display only), joinedAt, timezone, notes
+- `site/stats` — `members`, recounted by the `mirrorPublicProfile` trigger
+  whenever the roster gains or loses somebody. Public read, no client writes;
+  the status strip reads it so "Members signed" is never a number an officer
+  has to remember to update. There is deliberately no editable copy in the
+  admin panel.
+- `members/{uid}` — displayName, username, usernameKey, discord {id, username,
+  avatar}, providers[], role (mirror of the claim, for display only), joinedAt,
+  timezone, availability {nights[], from, to, note}, notes. Private to its owner
+  and the officers.
+- `publicProfiles/{uid}` — the shareable slice of a member, written only by the
+  `mirrorPublicProfile` trigger: username, usernameKey, displayName, photoURL,
+  role, joinedAt. A separate document because Firestore reads are
+  all-or-nothing, so the only way to publish *some* of a member is to copy that
+  some of it elsewhere. Email, availability, timezone and the identity links are
+  deliberately not mirrored. Backs `/u/:username`.
+- `usernames/{key}` — uniqueness index, `key` being the lowercased handle.
+  Public read so the claim form can say "taken" while typing; written only by
+  `setUsername`, in a transaction.
 - `members/{uid}/characters/{id}` — name, race, class, level, spec/role
   (`tank|healer|melee|ranged`), main (bool), professions[{name, skill}]
 - `events/{id}` — type (`raid|dungeon|pvp|social`), title, size (10|20|40|null),

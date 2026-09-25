@@ -137,3 +137,21 @@
   object-fit:contain;object-position:center;
   width:62%;height:62%;padding:0;background:transparent}
 .link-row:has(.twitch) .link-brand{background:rgba(145,70,255,.16);color:#b98bff}
+
+/* --- availability ------------------------------------------------------ */
+/* Seven pills have to survive a half-width column, so they wrap and shrink
+   rather than forcing the grid wider. */
+.night-seg span{padding:8px 12px;font-size:13.5px}
+.time-range{display:flex;gap:14px;flex-wrap:wrap;width:100%}
+.time-range .field{min-width:130px}
+.time-range input{width:100%}
+
+/* --- account housekeeping ---------------------------------------------- */
+.danger-row strong{color:var(--crimson-2)}
+.btn-danger{border-color:rgba(200,44,60,.45);color:var(--crimson-2)}
+.btn-danger:hover:not(:disabled){background:rgba(200,44,60,.12);border-color:var(--crimson-2)}
+
+/* --- public profile ----------------------------------------------------- */
+.profile-public{justify-items:center;text-align:center;gap:12px}
+.profile-public .avatar-lg{width:120px;height:120px}
+.profile-public .avatar-initial{font-size:46px}

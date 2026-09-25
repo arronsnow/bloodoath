@@ -62,6 +62,17 @@ describe("the first-admin latch", () => {
   });
 });
 
+describe("public profiles", () => {
+  it("are world readable and written only by the mirror", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "publicProfiles/u1"), { username: "grimfang" });
+    });
+    await assertSucceeds(getDoc(doc(anon(), "publicProfiles/u1")));
+    await assertFails(setDoc(doc(as("u1", "member"), "publicProfiles/u1"), { username: "grimfang" }));
+    await assertFails(setDoc(doc(as("a1", "admin"), "publicProfiles/u2"), { username: "impostor" }));
+  });
+});
+
 describe("usernames", () => {
   it("are readable so availability can be checked, and writable by nobody", async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
@@ -90,6 +101,17 @@ describe("blue posts", () => {
     await assertSucceeds(getDoc(doc(anon(), "blueposts/1")));
     await assertFails(setDoc(doc(as("o1", "officer"), "blueposts/1"), { title: "Edited" }));
     await assertFails(setDoc(doc(as("a1", "admin"), "blueposts/2"), { title: "Made up" }));
+  });
+});
+
+describe("the roster count", () => {
+  it("is world readable, and no officer can inflate it", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "site/stats"), { members: 3 });
+    });
+    await assertSucceeds(getDoc(doc(anon(), "site/stats")));
+    await assertFails(setDoc(doc(as("o1", "officer"), "site/stats"), { members: 500 }));
+    await assertFails(setDoc(doc(as("a1", "admin"), "site/stats"), { members: 500 }));
   });
 });
 
@@ -124,6 +146,19 @@ describe("members", () => {
 
   it("lets a member edit their own harmless fields", async () => {
     await assertSucceeds(updateDoc(doc(as("u1", "member"), "members/u1"), { timezone: "PT" }));
+  });
+
+  it("lets a member set their own availability", async () => {
+    await assertSucceeds(
+      updateDoc(doc(as("u1", "member"), "members/u1"), {
+        timezone: "America/New_York",
+        availability: { nights: ["tue", "thu"], from: "20:00", to: "23:00" },
+      }),
+    );
+  });
+
+  it("stops a member rewriting their own email field", async () => {
+    await assertFails(updateDoc(doc(as("u1", "member"), "members/u1"), { email: "admin@arronsnow.com" }));
   });
 
   it("lets a member set their own avatar", async () => {
