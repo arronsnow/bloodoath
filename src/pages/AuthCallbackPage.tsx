@@ -55,8 +55,12 @@ export default function AuthCallbackPage() {
         }
 
         if (state.mode === "link") {
-          setNote("Linking your Battle.net account…");
-          const fn = httpsCallable<{ code: string; redirectUri: string }, { battletag: string }>(functions(), "linkBattlenet");
+          const isDiscord = state.provider === "discord";
+          setNote(`Linking your ${isDiscord ? "Discord" : "Battle.net"} account…`);
+          const fn = httpsCallable<{ code: string; redirectUri: string }, unknown>(
+            functions(),
+            isDiscord ? "linkDiscord" : "linkBattlenet",
+          );
           await fn({ code, redirectUri: redirectUri() });
           navigate(state.returnTo || "/me", { replace: true });
           return;

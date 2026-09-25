@@ -196,6 +196,53 @@ export const discordSignIn = onCall(
   },
 );
 
+
+/**
+ * Link Discord to the account the caller is already signed in with.
+ *
+ * Signing in *with* Discord records the identity as a side effect, but a member
+ * who came in through Google, email or Battle.net had no way to attach theirs —
+ * and the guild runs on Discord, so that is the one identity officers actually
+ * need.
+ */
+export const linkDiscord = onCall(
+  { secrets: [DISCORD_CLIENT_SECRET] },
+  async (req) => {
+    const uid = requireAuth(req);
+    const { code, redirectUri } = readCode(req.data);
+
+    const token = await exchangeCode({
+      tokenUrl: DISCORD.tokenUrl,
+      clientId: DISCORD_CLIENT_ID.value(),
+      clientSecret: DISCORD_CLIENT_SECRET.value(),
+      code,
+      redirectUri,
+    });
+
+    const me = await getJson<DiscordUser>(DISCORD.userUrl, token.access_token);
+
+    // One Discord account, one member — otherwise two members could claim the
+    // same person and officers could not tell who is who.
+    const clash = await db.collection("members").where("discord.id", "==", me.id).get();
+    for (const d of clash.docs) {
+      if (d.id !== uid) {
+        throw new HttpsError("already-exists", "That Discord account is already linked to another member.");
+      }
+    }
+
+    await upsertMember(uid, {
+      discord: {
+        id: me.id,
+        username: me.username,
+        avatar: me.avatar ? `https://cdn.discordapp.com/avatars/${me.id}/${me.avatar}.png` : null,
+      },
+      providers: FieldValue.arrayUnion("discord"),
+    });
+
+    return { username: me.global_name || me.username };
+  },
+);
+
 // -------------------------------------------------------------- Battle.net ---
 
 /**

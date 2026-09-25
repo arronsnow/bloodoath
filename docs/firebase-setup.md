@@ -12,8 +12,8 @@
 | Storage | bucket not created yet (console "Get Started") |
 | Auth providers | Google + Email/Password enabled; verified end to end |
 | Admin | admin@arronsnow.com holds the admin claim; site/bootstrap latched |
-| Battle.net | client id wired; **secret still a placeholder** |
-| Discord | app not registered yet |
+| Battle.net | client id and secret set; sign-in, linking and the namespace probe all verified |
+| Discord | client id `1552858751789432912`, secret set, sign-in and linking live |
 
 ### Getting Functions to build on a fresh project
 

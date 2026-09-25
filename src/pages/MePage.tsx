@@ -51,6 +51,7 @@ export default function MePage() {
 
   if (!user) return null;
   const battlenet = member?.battlenet as { battletag?: string } | undefined;
+  const discord = member?.discord as { username?: string } | undefined;
 
   return (
     <main id="top" className="account">
@@ -100,6 +101,29 @@ export default function MePage() {
                 onClick={() => startOAuth("battlenet", "link", "/me")}
               >
                 Link Battle.net
+              </button>
+            </>
+          )}
+        </section>
+
+        <section className="account-card">
+          <h2>Discord</h2>
+          {discord?.username ? (
+            <p className="account-note">
+              Linked as <strong>{discord.username}</strong>. Officers use this to find you in the server.
+            </p>
+          ) : (
+            <>
+              <p className="account-note">
+                The guild runs on Discord — link yours so officers know who you are in the server.
+              </p>
+              <button
+                className="btn btn-ghost"
+                type="button"
+                disabled={!providerConfigured("discord")}
+                onClick={() => startOAuth("discord", "link", "/me")}
+              >
+                Link Discord
               </button>
             </>
           )}
