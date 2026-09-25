@@ -56,12 +56,42 @@ First draft — `src/data/guild.json` mirrors the content half of it today.
 - `applications/{id}` — the wizard's fields, applicant uid if signed in, status
   (`new|accepted|declined`), reviewedBy, reviewedAt
 
-## Auth, in one line
+## Auth
 
-Google and email/password use native Firebase providers. Discord and Battle.net
-have no native provider, so a Cloud Function exchanges the code and mints a
-custom token. Battle.net doubles as the character-import link — see
-[battlenet.md](battlenet.md).
+Two different kinds of thing, which is worth keeping straight:
+
+- **Firebase providers** — `google.com` and `password`. Real credentials, stored
+  on the auth user, usable to sign in directly.
+- **Custom-token identities** — Discord and Battle.net. Firebase has no native
+  provider for either, so a Cloud Function exchanges the OAuth code and mints a
+  custom token. These live on the **member doc**, not the auth user, and a
+  sign-in only works by going back through the function.
+
+An account signed in through Discord (`uid = discord:123`) therefore has *no
+Firebase credential at all* — no email, no password, no reset path. If they lose
+the Discord account they are locked out with nothing to recover from. That is
+why any account can add an email/password credential afterwards:
+`linkWithCredential` works on custom-token users too.
+
+### The invariant
+
+**An account can never be left with no way to sign in.** A "way in" is a
+Firebase provider or a linked custom-token identity. Enforced in two places:
+
+- The UI disables the last remaining method and says why.
+- `unlinkProvider` recounts server-side, because the UI's count is only as good
+  as the snapshot it rendered from — two tabs, or a stale page, and somebody
+  could unlink their way out of their own account.
+
+The provider you signed in *with* can never be unlinked at all, separately from
+the count.
+
+### Why sign-up does not force a password
+
+Requiring one alongside Google would be less secure, not more: it pushes people
+toward a weak or reused password on top of an identity provider already stronger
+than most of them. The robustness comes from the invariant and from making it
+easy to add a password later, not from mandating one up front.
 
 ## Pages
 

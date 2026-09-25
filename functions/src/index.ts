@@ -265,6 +265,30 @@ export const unlinkProvider = onCall(async (req) => {
     );
   }
 
+  /*
+   * Never leave an account with no way back into it.
+   *
+   * Checked on the server as well as in the UI, because the UI's count is only
+   * as good as the snapshot it rendered from — two tabs, or a stale page, and a
+   * member could unlink their way out of their own account with no password, no
+   * email and no recovery.
+   *
+   * A method is a real Firebase credential (google.com, password) or a
+   * custom-token identity we can still mint from (the other of discord /
+   * battlenet).
+   */
+  const user = await auth.getUser(uid);
+  const other = provider === "discord" ? "battlenet" : "discord";
+  const member = await db.doc(`members/${uid}`).get();
+  const remaining = user.providerData.length + (member.get(other) ? 1 : 0);
+
+  if (remaining < 1) {
+    throw new HttpsError(
+      "failed-precondition",
+      "That's your only way to sign in. Add a password or link Google first, then unlink this.",
+    );
+  }
+
   await db.doc(`members/${uid}`).set(
     { [provider]: FieldValue.delete(), providers: FieldValue.arrayRemove(provider) },
     { merge: true },

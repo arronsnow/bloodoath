@@ -101,3 +101,13 @@
   .link-row{flex-wrap:wrap}
   .link-actions{width:100%;justify-content:flex-start}
 }
+
+/* --- sign-in methods -------------------------------------------------- */
+.link-brand{background:var(--panel-2);color:var(--muted)}
+.link-brand-inner{display:contents}
+/* Each service keeps its own colour so a row is identifiable at a glance. */
+.link-row:has(.bnet) .link-brand{background:rgba(0,116,204,.16);color:#3fa9ff}
+.link-row:has(.discord) .link-brand{background:rgba(88,101,242,.16);color:#8b95f7}
+.pw-glyph{font:800 15px/1 var(--body);letter-spacing:1px;color:var(--muted)}
+.pw-form{display:grid;gap:14px;width:100%;padding:4px 0 18px;justify-items:start}
+.pw-form .field{width:min(360px,100%)}

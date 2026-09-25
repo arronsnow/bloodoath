@@ -1,0 +1,308 @@
+import { useState, type ReactNode } from "react";
+import {
+  EmailAuthProvider,
+  GoogleAuthProvider,
+  linkWithCredential,
+  linkWithPopup,
+  sendPasswordResetEmail,
+  unlink,
+  updatePassword,
+  type User,
+} from "firebase/auth";
+import { httpsCallable } from "firebase/functions";
+import { firebaseAuth, functions } from "../../lib/firebase";
+import { startOAuth, providerConfigured } from "../../lib/oauth";
+import ProviderIcon from "../ui/ProviderIcon";
+
+/**
+ * Every way into this account, in one place.
+ *
+ * Firebase providers (google.com, password) are real credentials. Discord and
+ * Battle.net are custom-token identities — our function mints a Firebase token
+ * from them — so they count as ways in too, but they live on the member doc
+ * rather than on the auth user.
+ *
+ * The invariant across all four: an account can never be left with nothing.
+ * Enforced here for a decent message, and again on the server, because this
+ * count is only as good as the snapshot it rendered from.
+ */
+
+export interface MethodState {
+  hasPassword: boolean;
+  hasGoogle: boolean;
+  hasDiscord: boolean;
+  hasBattlenet: boolean;
+}
+
+export const countMethods = (m: MethodState) =>
+  Number(m.hasPassword) + Number(m.hasGoogle) + Number(m.hasDiscord) + Number(m.hasBattlenet);
+
+/** Firebase demands a fresh session before changing credentials. */
+const isStale = (e: unknown) => (e as { code?: string })?.code === "auth/requires-recent-login";
+
+function Row({
+  icon,
+  name,
+  detail,
+  children,
+}: {
+  icon: ReactNode;
+  name: string;
+  detail: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="link-row">
+      <span className="link-brand">{icon}</span>
+      <div className="link-text">
+        <strong>{name}</strong>
+        <span className="account-fine">{detail}</span>
+      </div>
+      <div className="link-actions">{children}</div>
+    </div>
+  );
+}
+
+export default function SignInMethods({
+  user,
+  methods,
+  battletag,
+  discordName,
+}: {
+  user: User;
+  methods: MethodState;
+  battletag?: string;
+  discordName?: string;
+}) {
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [pwOpen, setPwOpen] = useState(false);
+  const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [email, setEmail] = useState(user.email ?? "");
+
+  const total = countMethods(methods);
+  const last = total <= 1;
+  const signedInWith = (p: string) => user.uid.startsWith(`${p}:`);
+
+  const report = (m: string, bad = false) => {
+    setMsg(m);
+    setErr(bad);
+  };
+
+  const run = async (fn: () => Promise<void>, ok: string) => {
+    setBusy(true);
+    report("");
+    try {
+      await fn();
+      report(ok);
+    } catch (e) {
+      report(
+        isStale(e)
+          ? "For security, sign out and back in before changing how you sign in."
+          : e instanceof Error
+            ? e.message
+            : "That didn't work.",
+        true,
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  async function savePassword() {
+    if (pw.length < 8) return report("Use at least 8 characters.", true);
+    if (pw !== pw2) return report("Those passwords don't match.", true);
+
+    await run(async () => {
+      const auth = firebaseAuth();
+      if (methods.hasPassword) {
+        await updatePassword(auth.currentUser!, pw);
+      } else {
+        // Works on any account, including Discord and Battle.net sign-ins that
+        // have no Firebase credential at all — this is what gives them a way
+        // back in if they ever lose the provider they signed up with.
+        const addr = email.trim();
+        if (!addr) throw new Error("Enter an email address.");
+        await linkWithCredential(auth.currentUser!, EmailAuthProvider.credential(addr, pw));
+      }
+      setPw("");
+      setPw2("");
+      setPwOpen(false);
+    }, methods.hasPassword ? "Password changed." : "Password set — you can now sign in with email.");
+  }
+
+  const unlinkRemote = (provider: "discord" | "battlenet") =>
+    run(async () => {
+      await httpsCallable(functions(), "unlinkProvider")({ provider });
+    }, `${provider === "discord" ? "Discord" : "Battle.net"} unlinked.`);
+
+  return (
+    <section className="account-card linked">
+      <h2>Signing in</h2>
+      <p className="account-note">
+        {total === 1
+          ? "You have one way into this account. Adding a second means losing one doesn't lock you out."
+          : `You have ${total} ways into this account.`}
+      </p>
+
+      <Row
+        icon={<span className="pw-glyph">••</span>}
+        name="Password"
+        detail={methods.hasPassword ? `Email sign-in as ${user.email}` : "Not set — no way to recover this account by email."}
+      >
+        <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => setPwOpen((o) => !o)}>
+          {methods.hasPassword ? "Change" : "Add a password"}
+        </button>
+        {methods.hasPassword && user.email && (
+          <button
+            className="btn btn-ghost"
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              void run(
+                () => sendPasswordResetEmail(firebaseAuth(), user.email!),
+                `Reset link sent to ${user.email}.`,
+              )
+            }
+          >
+            Email a reset link
+          </button>
+        )}
+      </Row>
+
+      {pwOpen && (
+        <div className="pw-form">
+          {!methods.hasPassword && (
+            <label className="field full">
+              Email
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+            </label>
+          )}
+          <label className="field full">
+            {methods.hasPassword ? "New password" : "Password"}
+            <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" />
+          </label>
+          <label className="field full">
+            Confirm password
+            <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" />
+          </label>
+          <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void savePassword()}>
+            {busy ? "Saving…" : methods.hasPassword ? "Change password" : "Set password"}
+          </button>
+        </div>
+      )}
+
+      <Row
+        icon={<ProviderIcon provider="google" size={20} />}
+        name="Google"
+        detail={methods.hasGoogle ? (user.email ?? "Linked") : "Not linked"}
+      >
+        {methods.hasGoogle ? (
+          <button
+            className="btn btn-ghost"
+            type="button"
+            disabled={busy || last}
+            title={last ? "This is your only way to sign in." : undefined}
+            onClick={() => void run(async () => void (await unlink(firebaseAuth().currentUser!, "google.com")), "Google unlinked.")}
+          >
+            Unlink
+          </button>
+        ) : (
+          <button
+            className="btn btn-ghost"
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              void run(
+                async () => void (await linkWithPopup(firebaseAuth().currentUser!, new GoogleAuthProvider())),
+                "Google linked.",
+              )
+            }
+          >
+            Link
+          </button>
+        )}
+      </Row>
+
+      <Row
+        icon={<span className="link-brand-inner bnet"><ProviderIcon provider="battlenet" size={20} /></span>}
+        name="Battle.net"
+        detail={battletag ?? "Not linked — needed to import characters."}
+      >
+        {battletag ? (
+          <>
+            <button className="btn btn-primary" type="button" onClick={() => startOAuth("battlenet", "sync", "/me")}>
+              Sync characters
+            </button>
+            {!signedInWith("battlenet") && (
+              <button
+                className="btn btn-ghost"
+                type="button"
+                disabled={busy || last}
+                title={last ? "This is your only way to sign in." : undefined}
+                onClick={() => {
+                  if (confirm("Unlink Battle.net? Imported characters will be removed too.")) {
+                    void unlinkRemote("battlenet");
+                  }
+                }}
+              >
+                Unlink
+              </button>
+            )}
+          </>
+        ) : (
+          <button
+            className="btn btn-ghost"
+            type="button"
+            disabled={!providerConfigured("battlenet")}
+            onClick={() => startOAuth("battlenet", "link", "/me")}
+          >
+            Link
+          </button>
+        )}
+      </Row>
+
+      <Row
+        icon={<span className="link-brand-inner discord"><ProviderIcon provider="discord" size={20} /></span>}
+        name="Discord"
+        detail={discordName ?? "Not linked — how officers find you in the server."}
+      >
+        {discordName ? (
+          !signedInWith("discord") && (
+            <button
+              className="btn btn-ghost"
+              type="button"
+              disabled={busy || last}
+              title={last ? "This is your only way to sign in." : undefined}
+              onClick={() => {
+                if (confirm("Unlink Discord?")) void unlinkRemote("discord");
+              }}
+            >
+              Unlink
+            </button>
+          )
+        ) : (
+          <button
+            className="btn btn-ghost"
+            type="button"
+            disabled={!providerConfigured("discord")}
+            onClick={() => startOAuth("discord", "link", "/me")}
+          >
+            Link
+          </button>
+        )}
+      </Row>
+
+      {(signedInWith("discord") || signedInWith("battlenet")) && !methods.hasPassword && !methods.hasGoogle && (
+        <p className="account-note account-warn">
+          {signedInWith("discord") ? "Discord" : "Battle.net"} is the only thing holding this account. Add a
+          password so you can still get in if you ever lose access to it.
+        </p>
+      )}
+
+      {msg && <p className={err ? "account-note account-warn" : "account-note"}>{msg}</p>}
+    </section>
+  );
+}

@@ -4,10 +4,10 @@ import { doc, onSnapshot, collection, type DocumentData } from "firebase/firesto
 import { httpsCallable } from "firebase/functions";
 import { useAuth } from "../lib/auth";
 import { firestore, functions } from "../lib/firebase";
-import { startOAuth, providerConfigured } from "../lib/oauth";
 import { useContent } from "../lib/content";
-import ProviderIcon from "../components/ui/ProviderIcon";
+import { startOAuth } from "../lib/oauth";
 import ProfileCard from "../components/account/ProfileCard";
+import SignInMethods from "../components/account/SignInMethods";
 
 interface ProbeResult {
   region: string;
@@ -49,21 +49,7 @@ export default function MePage() {
   const initial = (name || user.email || "?").trim().charAt(0).toUpperCase();
   const battlenet = member?.battlenet as { battletag?: string } | undefined;
   const discord = member?.discord as { username?: string } | undefined;
-  /** You cannot unlink the identity you sign in with — it is how you get back in. */
-  const signedInWith = (p: string) => user.uid.startsWith(`${p}:`);
-
-  async function unlink(provider: "discord" | "battlenet") {
-    const label = provider === "discord" ? "Discord" : "Battle.net";
-    const extra = provider === "battlenet" ? " Imported characters will be removed too." : "";
-    if (!confirm(`Unlink ${label}?${extra}`)) return;
-    setMsg("");
-    try {
-      await httpsCallable(functions(), "unlinkProvider")({ provider });
-      setMsg(`${label} unlinked.`);
-    } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Could not unlink that.");
-    }
-  }
+  const providerIds = user.providerData.map((p) => p.providerId);
 
   async function claimAdmin() {
     setMsg("");
@@ -106,85 +92,17 @@ export default function MePage() {
 
         <ProfileCard uid={user.uid} displayName={name} photoURL={photoURL} />
 
-        <section className="account-card linked">
-          <h2>Linked accounts</h2>
-
-          <div className="link-row">
-            <span className="link-brand bnet">
-              <ProviderIcon provider="battlenet" size={20} />
-            </span>
-            <div className="link-text">
-              <strong>Battle.net</strong>
-              <span className="account-fine">
-                {battlenet?.battletag ?? "Not linked — needed to import characters."}
-              </span>
-            </div>
-            <div className="link-actions">
-              {battlenet?.battletag ? (
-                <>
-                  <button
-                    className="btn btn-primary"
-                    type="button"
-                    onClick={() => startOAuth("battlenet", "sync", "/me")}
-                  >
-                    Sync characters
-                  </button>
-                  {!signedInWith("battlenet") && (
-                    <button className="btn btn-ghost" type="button" onClick={() => void unlink("battlenet")}>
-                      Unlink
-                    </button>
-                  )}
-                </>
-              ) : (
-                <button
-                  className="btn btn-ghost"
-                  type="button"
-                  disabled={!providerConfigured("battlenet")}
-                  onClick={() => startOAuth("battlenet", "link", "/me")}
-                >
-                  Link
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="link-row">
-            <span className="link-brand discord">
-              <ProviderIcon provider="discord" size={20} />
-            </span>
-            <div className="link-text">
-              <strong>Discord</strong>
-              <span className="account-fine">
-                {discord?.username ?? "Not linked — how officers find you in the server."}
-              </span>
-            </div>
-            <div className="link-actions">
-              {discord?.username ? (
-                !signedInWith("discord") && (
-                  <button className="btn btn-ghost" type="button" onClick={() => void unlink("discord")}>
-                    Unlink
-                  </button>
-                )
-              ) : (
-                <button
-                  className="btn btn-ghost"
-                  type="button"
-                  disabled={!providerConfigured("discord")}
-                  onClick={() => startOAuth("discord", "link", "/me")}
-                >
-                  Link
-                </button>
-              )}
-            </div>
-          </div>
-
-          {(signedInWith("discord") || signedInWith("battlenet")) && (
-            <p className="account-fine">
-              You sign in with {signedInWith("discord") ? "Discord" : "Battle.net"}, so that one can't be
-              unlinked — it's how you get back in.
-            </p>
-          )}
-        </section>
+        <SignInMethods
+          user={user}
+          methods={{
+            hasPassword: providerIds.includes("password"),
+            hasGoogle: providerIds.includes("google.com"),
+            hasDiscord: Boolean(discord?.username),
+            hasBattlenet: Boolean(battlenet?.battletag),
+          }}
+          battletag={battlenet?.battletag}
+          discordName={discord?.username}
+        />
 
         <section className="account-card">
           <h2>Characters</h2>
