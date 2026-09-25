@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
+import { deleteObject, getDownloadURL, getStorage, ref, uploadBytes } from "firebase/storage";
 import { doc, setDoc } from "firebase/firestore";
-import { getDownloadURL, getStorage, ref, uploadBytes } from "firebase/storage";
 import { firestore } from "../../lib/firebase";
 import { useContent } from "../../lib/content";
 
@@ -9,9 +9,13 @@ const MAX_BYTES = 2 * 1024 * 1024;
 /**
  * Profile picture: a preset, or one of your own.
  *
- * Presets are drawn from the class icons the guild already licensed plus the
- * Horde mark — Blizzard's own launcher portraits are their art and are not ours
- * to redistribute, so this is the closest equivalent we can actually ship.
+ * Presets are the class icons the guild already licensed plus the Horde mark.
+ * Blizzard's launcher portraits are their art and not ours to redistribute, so
+ * this is the closest equivalent we can actually ship.
+ *
+ * The picker is open by default rather than hidden behind a hover state — the
+ * first version put "Change" on hover over the avatar, which read as a static
+ * image and nobody found it.
  */
 export default function AvatarPicker({
   uid,
@@ -26,41 +30,54 @@ export default function AvatarPicker({
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
-  const [open, setOpen] = useState(false);
+  const [drag, setDrag] = useState(false);
 
   const presets = [
     { key: "horde", src: "/assets/brand/horde-symbol.png", label: "Horde" },
     ...classes.map((c) => ({ key: c.name, src: c.icon, label: c.name })),
   ];
 
+  const isUploaded = Boolean(current && current.includes("firebasestorage"));
+
   const save = async (photoURL: string | null) => {
-    setBusy(true);
-    setMsg("");
-    try {
-      await setDoc(doc(firestore(), "members", uid), { photoURL }, { merge: true });
-      setOpen(false);
-    } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Could not save that.");
-    } finally {
-      setBusy(false);
-    }
+    await setDoc(doc(firestore(), "members", uid), { photoURL }, { merge: true });
   };
 
   async function upload(file: File) {
-    if (!file.type.startsWith("image/")) return setMsg("Pick an image file.");
-    if (file.size > MAX_BYTES) return setMsg("That image is over 2MB — pick a smaller one.");
+    setMsg("");
+    if (!file.type.startsWith("image/")) return setMsg("That's not an image.");
+    if (file.size > MAX_BYTES) return setMsg(`That's ${(file.size / 1048576).toFixed(1)}MB — the limit is 2MB.`);
 
     setBusy(true);
-    setMsg("");
     try {
-      // Fixed filename per member: replacing an avatar overwrites rather than
-      // piling up orphaned uploads nobody ever deletes.
+      // Fixed filename per member, so replacing an avatar overwrites instead of
+      // piling up uploads nobody ever cleans out.
       const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
       const storageRef = ref(getStorage(), `members/${uid}/avatar.${ext}`);
       await uploadBytes(storageRef, file, { contentType: file.type });
       await save(await getDownloadURL(storageRef));
+      setMsg("Uploaded.");
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Upload failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function clear() {
+    setBusy(true);
+    setMsg("");
+    try {
+      // Drop the file too, not just the reference to it — otherwise "remove"
+      // leaves the image sitting in Storage, still reachable by URL.
+      if (isUploaded && current) {
+        await deleteObject(ref(getStorage(), current)).catch(() => {});
+      }
+      await save(null);
+      setMsg("Removed.");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Could not remove that.");
+    } finally {
       setBusy(false);
     }
   }
@@ -68,62 +85,71 @@ export default function AvatarPicker({
   const initial = (displayName || "?").trim().charAt(0).toUpperCase();
 
   return (
-    <div className="avatar-block">
-      <button
-        type="button"
-        className="avatar"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-label="Change your picture"
-      >
-        {current ? <img src={current} alt="" /> : <span className="avatar-initial">{initial}</span>}
-        <span className="avatar-edit">Change</span>
-      </button>
-
-      {open && (
-        <div className="avatar-panel">
-          <p className="account-fine">Pick one, or upload your own.</p>
-          <div className="avatar-presets">
-            {presets.map((p) => (
-              <button
-                key={p.key}
-                type="button"
-                className={current === p.src ? "avatar-preset on" : "avatar-preset"}
-                title={p.label}
-                aria-label={p.label}
-                disabled={busy}
-                onClick={() => void save(p.src)}
-              >
-                <img src={p.src} alt="" />
-              </button>
-            ))}
-          </div>
-
-          <div className="avatar-actions">
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void upload(f);
-                e.target.value = "";
-              }}
-            />
-            <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => fileRef.current?.click()}>
-              {busy ? "Working…" : "Upload an image"}
+    <div className="avatar-editor">
+      <div className="avatar-current">
+        <span className="avatar avatar-static">
+          {current ? <img src={current} alt="" /> : <span className="avatar-initial">{initial}</span>}
+        </span>
+        <div className="avatar-current-text">
+          <strong>Your picture</strong>
+          <span className="account-fine">Pick one below, or use your own image.</span>
+          {current && (
+            <button className="avatar-clear" type="button" disabled={busy} onClick={() => void clear()}>
+              Remove picture
             </button>
-            {current && (
-              <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => void save(null)}>
-                Remove
-              </button>
-            )}
-          </div>
-          <p className="account-fine">PNG or JPG, up to 2MB.</p>
-          {msg && <p className="account-note account-warn">{msg}</p>}
+          )}
         </div>
-      )}
+      </div>
+
+      <div className="avatar-presets">
+        {presets.map((p) => (
+          <button
+            key={p.key}
+            type="button"
+            className={current === p.src ? "avatar-preset on" : "avatar-preset"}
+            title={p.label}
+            aria-label={p.label}
+            aria-pressed={current === p.src}
+            disabled={busy}
+            onClick={() => void save(p.src)}
+          >
+            <img src={p.src} alt="" />
+          </button>
+        ))}
+      </div>
+
+      <div
+        className={drag ? "avatar-drop over" : "avatar-drop"}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDrag(true);
+        }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDrag(false);
+          const f = e.dataTransfer.files?.[0];
+          if (f) void upload(f);
+        }}
+      >
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void upload(f);
+            e.target.value = "";
+          }}
+        />
+        <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => fileRef.current?.click()}>
+          {busy ? "Working…" : "Upload your own"}
+        </button>
+        <span className="account-fine">or drop an image here — PNG or JPG, up to 2MB</span>
+      </div>
+
+      {msg && <p className="account-fine">{msg}</p>}
     </div>
   );
 }

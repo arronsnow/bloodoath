@@ -59,17 +59,27 @@
   font-size:11px;padding:4px 0;opacity:0;transition:opacity .2s}
 .avatar:hover .avatar-edit,.avatar:focus-visible .avatar-edit{opacity:1}
 
-.avatar-panel{position:absolute;z-index:20;top:calc(100% + 10px);left:0;width:min(330px,80vw);
-  background:color-mix(in oklab,var(--bg) 96%,transparent);border:1px solid var(--line-2);
-  border-radius:var(--r-m);padding:16px;display:grid;gap:12px;
-  box-shadow:0 30px 70px -25px rgba(0,0,0,.75)}
-.avatar-presets{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.avatar-preset{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;padding:0;cursor:pointer;
-  border:2px solid transparent;background:var(--panel-2)}
+/* --- avatar editor ---------------------------------------------------- */
+.avatar-static{cursor:default}
+.avatar-editor{display:grid;gap:14px;width:100%;margin-top:6px;padding-top:18px;border-top:1px solid var(--line)}
+.avatar-current{display:flex;align-items:center;gap:16px}
+.avatar-current-text{display:grid;gap:3px}
+.avatar-current-text strong{font-weight:600;font-size:15.5px}
+.avatar-clear{justify-self:start;background:none;border:0;padding:0;cursor:pointer;
+  color:var(--crimson-2);font-size:13.5px;text-decoration:underline}
+.avatar-clear:disabled{opacity:.5;cursor:not-allowed}
+
+.avatar-presets{display:flex;flex-wrap:wrap;gap:10px}
+.avatar-preset{width:52px;height:52px;border-radius:50%;overflow:hidden;padding:0;cursor:pointer;
+  border:2px solid transparent;background:var(--panel-2);transition:border-color .2s,transform .2s}
 .avatar-preset img{width:100%;height:100%;object-fit:cover}
-.avatar-preset:hover{border-color:var(--line-2)}
-.avatar-preset.on{border-color:var(--crimson)}
-.avatar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.avatar-preset:hover:not(:disabled){border-color:var(--line-2);transform:translateY(-2px)}
+.avatar-preset.on{border-color:var(--crimson);box-shadow:0 0 0 3px rgba(227,38,58,.18)}
+.avatar-preset:disabled{opacity:.5;cursor:not-allowed}
+
+.avatar-drop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px;border-radius:var(--r-m);
+  border:1px dashed var(--line-2);transition:border-color .2s,background .2s}
+.avatar-drop.over{border-color:var(--crimson);background:rgba(227,38,58,.06)}
 
 /* --- linked accounts -------------------------------------------------- */
 .account-card.linked{gap:0}

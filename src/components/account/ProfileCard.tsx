@@ -1,0 +1,66 @@
+import { useEffect, useState } from "react";
+import { doc, setDoc } from "firebase/firestore";
+import { firestore } from "../../lib/firebase";
+import AvatarPicker from "./AvatarPicker";
+
+/**
+ * The bits of a profile a member owns: their picture and the name the guild
+ * sees. Both are plain fields on their own member doc, which the security rules
+ * already let them write — nothing privileged is reachable from here.
+ */
+export default function ProfileCard({
+  uid,
+  displayName,
+  photoURL,
+}: {
+  uid: string;
+  displayName?: string;
+  photoURL?: string | null;
+}) {
+  const [name, setName] = useState(displayName ?? "");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  // Keep in step when the member doc arrives or changes elsewhere, but never
+  // stomp on what is being typed.
+  useEffect(() => {
+    setName((n) => (n ? n : (displayName ?? "")));
+  }, [displayName]);
+
+  const dirty = name.trim() !== (displayName ?? "").trim();
+
+  async function save() {
+    const trimmed = name.trim();
+    if (trimmed.length < 2) return setMsg("Display names need at least 2 characters.");
+    setBusy(true);
+    setMsg("");
+    try {
+      await setDoc(doc(firestore(), "members", uid), { displayName: trimmed }, { merge: true });
+      setMsg("Saved.");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Could not save that.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="account-card">
+      <h2>Profile</h2>
+
+      <label className="field full">
+        Display name
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
+        <span className="account-fine">What the guild sees. Character names are separate.</span>
+      </label>
+      <div className="admin-row-footer">
+        <button className="btn btn-primary" type="button" disabled={!dirty || busy} onClick={() => void save()}>
+          {busy ? "Saving…" : "Save name"}
+        </button>
+        {msg && <span className="account-fine">{msg}</span>}
+      </div>
+
+      <AvatarPicker uid={uid} current={photoURL} displayName={displayName} />
+    </section>
+  );
+}

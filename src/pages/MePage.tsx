@@ -7,7 +7,7 @@ import { firestore, functions } from "../lib/firebase";
 import { startOAuth, providerConfigured } from "../lib/oauth";
 import { useContent } from "../lib/content";
 import ProviderIcon from "../components/ui/ProviderIcon";
-import AvatarPicker from "../components/account/AvatarPicker";
+import ProfileCard from "../components/account/ProfileCard";
 
 interface ProbeResult {
   region: string;
@@ -44,6 +44,9 @@ export default function MePage() {
 
   if (!user) return null;
 
+  const name = (member?.displayName as string | undefined) ?? user.displayName ?? undefined;
+  const photoURL = (member?.photoURL as string | undefined) ?? user.photoURL;
+  const initial = (name || user.email || "?").trim().charAt(0).toUpperCase();
   const battlenet = member?.battlenet as { battletag?: string } | undefined;
   const discord = member?.discord as { username?: string } | undefined;
   /** You cannot unlink the identity you sign in with — it is how you get back in. */
@@ -78,13 +81,11 @@ export default function MePage() {
       <div className="wrap account-page">
         <header className="account-head">
           <div className="account-identity">
-            <AvatarPicker
-              uid={user.uid}
-              current={(member?.photoURL as string | undefined) ?? user.photoURL}
-              displayName={(member?.displayName as string | undefined) ?? user.displayName ?? undefined}
-            />
+            <span className="avatar avatar-static">
+              {photoURL ? <img src={photoURL} alt="" /> : <span className="avatar-initial">{initial}</span>}
+            </span>
             <div>
-              <h1>{member?.displayName || user.displayName || "Your profile"}</h1>
+              <h1>{name || "Your profile"}</h1>
               <p className="account-note">
                 {role ? <span className={`badge ${role === "member" ? "" : "open"}`}>{role}</span> : null}{" "}
                 {user.email ?? ""}
@@ -102,6 +103,8 @@ export default function MePage() {
             {sync.status === "ok" ? `Imported ${sync.imported} characters.` : sync.message}
           </p>
         )}
+
+        <ProfileCard uid={user.uid} displayName={name} photoURL={photoURL} />
 
         <section className="account-card linked">
           <h2>Linked accounts</h2>
