@@ -73,6 +73,7 @@
    wrapping to nine-and-an-orphan in the narrower column. */
 .avatar-presets{display:grid;grid-template-columns:repeat(5,52px);gap:10px;justify-content:start}
 .avatar-preset{width:52px;height:52px;border-radius:50%;overflow:hidden;padding:0;cursor:pointer;
+  display:grid;place-items:center;
   border:2px solid transparent;background:var(--panel-2);transition:border-color .2s,transform .2s}
 .avatar-preset img{width:100%;height:100%;object-fit:cover}
 .avatar-preset:hover:not(:disabled){border-color:var(--line-2);transform:translateY(-2px)}
@@ -125,6 +126,13 @@
 }
 
 /* Letterbox rather than crop, for art that is not square. The Horde mark is
-   247x420 — cover would show a vertical slice through the middle of it. */
+   247x420 — cover would show a vertical slice through the middle of it.
+   
+   Sized as a share of the circle and centred by the grid, rather than padding
+   an image that fills it. Percentage padding resolves against *width* on all
+   four sides, which on a tall asset does not mean what it looks like it means,
+   and it left the mark sitting low at 84px while looking fine at 52px. */
 .avatar img.avatar-contain,
-.avatar-preset img.avatar-contain{object-fit:contain;padding:19%;background:var(--panel-2)}
+.avatar-preset img.avatar-contain{
+  object-fit:contain;object-position:center;
+  width:62%;height:62%;padding:0;background:transparent}
