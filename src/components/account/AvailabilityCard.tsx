@@ -2,21 +2,29 @@ import { useEffect, useState } from "react";
 import { doc, setDoc } from "firebase/firestore";
 import { firestore } from "../../lib/firebase";
 
-export const NIGHTS = [
-  { key: "mon", label: "Mon" },
-  { key: "tue", label: "Tue" },
-  { key: "wed", label: "Wed" },
-  { key: "thu", label: "Thu" },
-  { key: "fri", label: "Fri" },
-  { key: "sat", label: "Sat" },
-  { key: "sun", label: "Sun" },
+export const DAYS = [
+  { key: "mon", label: "Mon", weekday: true },
+  { key: "tue", label: "Tue", weekday: true },
+  { key: "wed", label: "Wed", weekday: true },
+  { key: "thu", label: "Thu", weekday: true },
+  { key: "fri", label: "Fri", weekday: true },
+  { key: "sat", label: "Sat", weekday: false },
+  { key: "sun", label: "Sun", weekday: false },
 ] as const;
 
+export type DayKey = (typeof DAYS)[number]["key"];
+export interface Slot {
+  from: string;
+  to: string;
+}
+
 export interface Availability {
+  days?: Partial<Record<DayKey, Slot[]>>;
+  note?: string;
+  /** Superseded by `days`; see toDays. */
   nights?: string[];
   from?: string;
   to?: string;
-  note?: string;
 }
 
 /**
@@ -123,6 +131,50 @@ const zoneForOffset = (minutes: number) =>
     ? guessZone() || OFFSETS.find((o) => o.minutes === minutes)?.zone || ""
     : (OFFSETS.find((o) => o.minutes === minutes)?.zone ?? "");
 
+type DayMap = Record<DayKey, Slot[]>;
+
+const emptyDays = (): DayMap =>
+  Object.fromEntries(DAYS.map((d) => [d.key, [] as Slot[]])) as DayMap;
+
+/**
+ * Read stored availability, in either shape.
+ *
+ * The first version was one window applied to every night you ticked, which
+ * could not say "weekday afternoons and again after nine" — a single evening
+ * block is not how most people's week actually looks. Anything saved under the
+ * old shape is read as one window on each night it covered, so nobody loses
+ * what they already entered.
+ */
+const toDays = (a?: Availability): DayMap => {
+  const days = emptyDays();
+  if (!a) return days;
+
+  if (a.days) {
+    for (const d of DAYS) {
+      const slots = a.days[d.key];
+      if (Array.isArray(slots)) {
+        days[d.key] = slots
+          .filter((s) => s && typeof s.from === "string" && typeof s.to === "string")
+          .map((s) => ({ from: s.from, to: s.to }));
+      }
+    }
+    return days;
+  }
+
+  if (Array.isArray(a.nights) && a.from && a.to) {
+    for (const night of a.nights) {
+      if (night in days) days[night as DayKey] = [{ from: a.from, to: a.to }];
+    }
+  }
+  return days;
+};
+
+/** 21:00–00:00 is a real answer, and it is not a mistake. */
+const crossesMidnight = (s: Slot) => s.to <= s.from;
+
+const defaultSlot = (existing: number): Slot =>
+  existing === 0 ? { from: "20:00", to: "23:00" } : { from: "21:00", to: "00:00" };
+
 /**
  * When a member can actually raid.
  *
@@ -143,10 +195,9 @@ export default function AvailabilityCard({
   availability?: Availability;
 }) {
   const [offset, setOffset] = useState<number>(utcOffset ?? guessOffset());
-  const [nights, setNights] = useState<string[]>(availability?.nights ?? []);
-  const [from, setFrom] = useState(availability?.from ?? "20:00");
-  const [to, setTo] = useState(availability?.to ?? "23:00");
+  const [days, setDays] = useState<DayMap>(() => toDays(availability));
   const [note, setNote] = useState(availability?.note ?? "");
+  const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
@@ -156,37 +207,67 @@ export default function AvailabilityCard({
     if (typeof utcOffset === "number") setOffset((o) => (o === guessOffset() ? utcOffset : o));
   }, [utcOffset]);
 
+  useEffect(() => {
+    if (!touched && availability) {
+      setDays(toDays(availability));
+      setNote(availability.note ?? "");
+    }
+  }, [availability, touched]);
+
   // Follows the dropdown rather than being stored separately, so the two can
   // never disagree.
   const zone = zoneForOffset(offset);
-  useEffect(() => {
-    if (availability?.nights) setNights((n) => (n.length ? n : availability.nights!));
-  }, [availability]);
 
-  const toggle = (key: string) =>
-    setNights((n) => (n.includes(key) ? n.filter((k) => k !== key) : [...n, key]));
+  const edit = (fn: (draft: DayMap) => void) => {
+    setTouched(true);
+    setDays((d) => {
+      const next: DayMap = { ...d };
+      for (const day of DAYS) next[day.key] = d[day.key].map((s) => ({ ...s }));
+      fn(next);
+      return next;
+    });
+  };
+
+  const addSlot = (key: DayKey) => edit((d) => d[key].push(defaultSlot(d[key].length)));
+  const removeSlot = (key: DayKey, i: number) => edit((d) => d[key].splice(i, 1));
+  const setSlot = (key: DayKey, i: number, patch: Partial<Slot>) =>
+    edit((d) => {
+      d[key][i] = { ...d[key][i], ...patch };
+    });
+
+  /*
+   * Most people's week is the same shape five days running, and typing the
+   * same two windows out five times is how a form stops getting filled in.
+   */
+  const copyTo = (key: DayKey, targets: readonly DayKey[]) =>
+    edit((d) => {
+      for (const t of targets) if (t !== key) d[t] = d[key].map((s) => ({ ...s }));
+    });
+
+  const weekdayKeys = DAYS.filter((d) => d.weekday).map((d) => d.key);
+  const allKeys = DAYS.map((d) => d.key);
+  const anySlots = DAYS.some((d) => days[d.key].length);
 
   async function save() {
     setBusy(true);
     setMsg("");
     try {
+      // Only days with windows are stored, so a day nobody set reads as absent
+      // rather than as an empty promise.
+      const stored: Partial<Record<DayKey, Slot[]>> = {};
+      for (const d of DAYS) if (days[d.key].length) stored[d.key] = days[d.key];
+
       await setDoc(
         doc(firestore(), "members", uid),
         {
           timezone: zone,
           utcOffset: offset,
-          availability: {
-            // Kept in week order regardless of click order, so officers reading
-            // a roster see Mon–Sun rather than whatever sequence was tapped.
-            nights: NIGHTS.filter((d) => nights.includes(d.key)).map((d) => d.key),
-            from,
-            to,
-            note: note.trim(),
-          },
+          availability: { days: stored, note: note.trim() },
         },
         { merge: true },
       );
       setMsg("Saved.");
+      setTouched(false);
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Could not save that.");
     } finally {
@@ -206,7 +287,14 @@ export default function AvailabilityCard({
         Timezone
         <div className="tz-row">
           <input value={zone} readOnly tabIndex={-1} aria-label="Timezone region" className="tz-zone" />
-          <select value={offset} onChange={(e) => setOffset(Number(e.target.value))} aria-label="UTC offset">
+          <select
+            value={offset}
+            onChange={(e) => {
+              setTouched(true);
+              setOffset(Number(e.target.value));
+            }}
+            aria-label="UTC offset"
+          >
             {OFFSETS.map((o) => (
               <option key={o.minutes} value={o.minutes}>
                 {offsetLabel(o)}
@@ -221,35 +309,94 @@ export default function AvailabilityCard({
       </div>
 
       <div className="field full">
-        Nights you could raid
-        <div className="seg night-seg">
-          {NIGHTS.map((d) => (
-            <label key={d.key}>
-              <input type="checkbox" checked={nights.includes(d.key)} onChange={() => toggle(d.key)} />
-              <span>{d.label}</span>
-            </label>
-          ))}
-        </div>
-      </div>
+        When you are around
+        <div className="day-rows">
+          {DAYS.map((d) => {
+            const slots = days[d.key];
+            return (
+              <div className={slots.length ? "day-row on" : "day-row"} key={d.key}>
+                <div className="day-name">{d.label}</div>
 
-      <div className="time-range">
-        <label className="field">
-          Usually from
-          <input type="time" value={from} onChange={(e) => setFrom(e.target.value)} />
-        </label>
-        <label className="field">
-          Until
-          <input type="time" value={to} onChange={(e) => setTo(e.target.value)} />
-        </label>
+                <div className="day-slots">
+                  {slots.length === 0 && <span className="account-fine day-empty">Not around</span>}
+
+                  {slots.map((s, i) => (
+                    <div className="slot" key={i}>
+                      <input
+                        type="time"
+                        value={s.from}
+                        aria-label={`${d.label} start`}
+                        onChange={(e) => setSlot(d.key, i, { from: e.target.value })}
+                      />
+                      <span className="slot-dash">–</span>
+                      <input
+                        type="time"
+                        value={s.to}
+                        aria-label={`${d.label} end`}
+                        onChange={(e) => setSlot(d.key, i, { to: e.target.value })}
+                      />
+                      {crossesMidnight(s) && (
+                        <span className="account-fine slot-next" title="Runs past midnight into the next day">
+                          +1d
+                        </span>
+                      )}
+                      <button
+                        className="slot-remove"
+                        type="button"
+                        aria-label={`Remove this ${d.label} time`}
+                        onClick={() => removeSlot(d.key, i)}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+
+                  <div className="day-actions">
+                    <button className="linkish" type="button" onClick={() => addSlot(d.key)}>
+                      + Add a time
+                    </button>
+                    {slots.length > 0 && (
+                      <>
+                        <button
+                          className="linkish"
+                          type="button"
+                          title={`Copy ${d.label} to Monday through Friday`}
+                          onClick={() => copyTo(d.key, weekdayKeys)}
+                        >
+                          Copy to weekdays
+                        </button>
+                        <button
+                          className="linkish"
+                          type="button"
+                          title={`Copy ${d.label} to every day`}
+                          onClick={() => copyTo(d.key, allKeys)}
+                        >
+                          Copy to all
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <span className="account-fine">
+          Add as many windows a day as you need — an afternoon and an evening are two separate answers, not an
+          average of the two. A window ending earlier than it starts runs past midnight.
+        </span>
       </div>
 
       <label className="field full">
         Anything else
         <input
           value={note}
-          onChange={(e) => setNote(e.target.value)}
+          onChange={(e) => {
+            setTouched(true);
+            setNote(e.target.value);
+          }}
           maxLength={140}
-          placeholder="Every other week, or free after 9 on weekends…"
+          placeholder="Every other week, or flexible if I get notice…"
         />
       </label>
 
@@ -257,6 +404,7 @@ export default function AvailabilityCard({
         <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void save()}>
           {busy ? "Saving…" : "Save availability"}
         </button>
+        {!anySlots && <span className="account-fine">Nothing set yet — add a time to any day.</span>}
         {msg && <span className="account-fine">{msg}</span>}
       </div>
     </section>

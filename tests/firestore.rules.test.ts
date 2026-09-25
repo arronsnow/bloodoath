@@ -153,7 +153,13 @@ describe("members", () => {
       updateDoc(doc(as("u1", "member"), "members/u1"), {
         timezone: "America/New_York",
         utcOffset: -240,
-        availability: { nights: ["tue", "thu"], from: "20:00", to: "23:00" },
+        availability: {
+          days: {
+            tue: [{ from: "13:00", to: "16:00" }, { from: "21:00", to: "00:00" }],
+            thu: [{ from: "20:00", to: "23:00" }],
+          },
+          note: "Flexible with notice",
+        },
       }),
     );
   });

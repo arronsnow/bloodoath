@@ -53,7 +53,9 @@ First draft — `src/data/guild.json` mirrors the content half of it today.
   utcOffset (minutes east of UTC, chosen by the member because a VPN makes
   detection unreliable), timezone (IANA region, derived from utcOffset and
   never typed — the browser's own zone while the member has not overridden the
-  offset, a representative zone for that offset once they have), availability {nights[], from, to, note}, notes. Private to its owner
+  offset, a representative zone for that offset once they have), availability {days: {mon..sun: [{from, to}]}, note}, notes. A day holds
+  as many windows as the member needs, and a window whose end is not after
+  its start runs past midnight. Private to its owner
   and the officers.
 - `publicProfiles/{uid}` — the shareable slice of a member, written only by the server, from
   `syncPublicProfile`: username, usernameKey, displayName, photoURL,
