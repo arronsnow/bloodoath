@@ -99,10 +99,9 @@ export default function MePage() {
           </p>
         )}
 
-        {/* Left is you: who you are, the account itself, and when you play.
-            Right is what you brought with you: characters first, then the
-            identities they arrived through. Availability collapses to a summary
-            so the left column cannot push the right one down the page. */}
+        {/* Left is you: who you are and the account itself. Right is what you
+            brought with you: characters first, then the identities they arrived
+            through. */}
         <div className="account-grid">
           <div className="account-col">
             <ProfileCard
@@ -118,11 +117,6 @@ export default function MePage() {
                 // the local session so the app does not sit on a dead token.
                 void signOut().finally(() => navigate("/", { replace: true }));
               }}
-            />
-            <AvailabilityCard
-              uid={user.uid}
-              utcOffset={member?.utcOffset as number | undefined}
-              availability={member?.availability as Availability | undefined}
             />
           </div>
 
@@ -168,6 +162,16 @@ export default function MePage() {
             />
           </div>
         </div>
+
+        {/* Outside the columns on purpose. The editor lays the week out across
+            seven columns, which needs the full width — and when it lived in a
+            column, opening it dragged every other card into a new shape. Down
+            here it can grow without moving anything above it. */}
+        <AvailabilityCard
+          uid={user.uid}
+          utcOffset={member?.utcOffset as number | undefined}
+          availability={member?.availability as Availability | undefined}
+        />
 
         {/* Only on a fresh project, and only until somebody takes it. Every
             member used to see this, which was confusing and pointless. */}

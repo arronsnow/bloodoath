@@ -124,10 +124,7 @@
 @media (max-width:900px){
   .account-grid{grid-template-columns:1fr}
 }
-/* Editing availability takes the whole width. A week reads as a week when the
-   days sit side by side, and seven days will not do that in half a page —
-   so for as long as the editor is open, the page drops to one column. */
-.account-grid:has(.avail-edit){grid-template-columns:1fr}
+
 
 /* Letterbox rather than crop, for art that is not square. The Horde mark is
    247x420 — cover would show a vertical slice through the middle of it.
@@ -151,6 +148,12 @@
 .avail-summary > div{display:flex;gap:12px;align-items:baseline}
 .avail-summary dt{flex:none;width:68px;font-weight:600;font-size:14px;color:var(--muted)}
 .avail-summary dd{margin:0;font-size:15px}
+/* Full width now that the card sits under both columns, so the week runs
+   across rather than leaving most of the row empty. */
+@media (min-width:1000px){
+  .avail-summary{display:flex;flex-wrap:wrap;gap:8px 36px}
+  .avail-summary dt{width:auto}
+}
 
 /* A row per day, each holding as many windows as somebody needs. The day label
    is a fixed column so the times line up down the week and an eye can scan for
@@ -205,6 +208,12 @@
   .avail-edit .slot-foot{justify-content:flex-end}
   .avail-edit .day-actions{flex-direction:column;align-items:flex-start;gap:6px;padding-top:2px}
   .avail-edit .linkish{font-size:12.5px}
+  /* The card is the width of the page now, but a timezone pair and a one-line
+     note do not get better by being stretched across all of it. Only the week
+     actually wants the room. */
+  .avail-edit .tz-row{max-width:560px}
+  .avail-edit .field.full{width:100%}
+  .avail-edit .field.full > input{max-width:560px}
 }
 /* Region and offset read as one control. The offset takes a fixed share rather
    than sizing to its longest option, so the pair does not jump about as the
