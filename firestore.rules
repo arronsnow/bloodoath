@@ -23,7 +23,8 @@ service cloud.firestore {
     // Fields only a Cloud Function (admin SDK, which bypasses rules) may write.
     function noPrivilegedFields() {
       return !request.resource.data.diff(resource.data).affectedKeys()
-        .hasAny(['role', 'battlenet', 'discord', 'providers', 'joinedAt']);
+        .hasAny(['role', 'battlenet', 'discord', 'twitch', 'providers', 'joinedAt',
+                 'username', 'usernameKey']);
     }
 
     // ---- public site content -------------------------------------------
@@ -85,6 +86,15 @@ service cloud.firestore {
         // Forever profile namespace is confirmed. Officers can correct them.
         allow write: if isOfficer();
       }
+    }
+
+    // Uniqueness index for usernames. Public read so the sign-up form can say
+    // "taken" before submitting; written only by setUsername, which claims and
+    // releases names in a transaction. A client write here would let somebody
+    // squat a name, or worse, point an existing name at their own uid.
+    match /usernames/{name} {
+      allow read: if true;
+      allow write: if false;
     }
 
     // ---- events ----------------------------------------------------------

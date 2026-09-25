@@ -55,11 +55,11 @@ export default function AuthCallbackPage() {
         }
 
         if (state.mode === "link") {
-          const isDiscord = state.provider === "discord";
-          setNote(`Linking your ${isDiscord ? "Discord" : "Battle.net"} account…`);
+          const label = { discord: "Discord", battlenet: "Battle.net", twitch: "Twitch" }[state.provider];
+          setNote(`Linking your ${label} account…`);
           const fn = httpsCallable<{ code: string; redirectUri: string }, unknown>(
             functions(),
-            isDiscord ? "linkDiscord" : "linkBattlenet",
+            { discord: "linkDiscord", battlenet: "linkBattlenet", twitch: "linkTwitch" }[state.provider],
           );
           await fn({ code, redirectUri: redirectUri() });
           navigate(state.returnTo || "/me", { replace: true });

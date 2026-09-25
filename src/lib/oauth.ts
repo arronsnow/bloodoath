@@ -7,7 +7,7 @@
  * block a forged callback.
  */
 
-export type Provider = "discord" | "battlenet";
+export type Provider = "discord" | "battlenet" | "twitch";
 export type OAuthMode = "signin" | "link" | "sync" | "probe";
 
 export interface OAuthState {
@@ -35,17 +35,21 @@ const newNonce = () => {
 const AUTHORIZE: Record<Provider, string> = {
   discord: "https://discord.com/oauth2/authorize",
   battlenet: "https://oauth.battle.net/authorize",
+  twitch: "https://id.twitch.tv/oauth2/authorize",
 };
 
 const SCOPES: Record<Provider, string> = {
   discord: "identify",
   // openid gets us the BattleTag; wow.profile is what character import needs.
   battlenet: "openid wow.profile",
+  // Helix returns the authenticated user without scopes; this adds the email.
+  twitch: "user:read:email",
 };
 
 const CLIENT_ID: Record<Provider, string | undefined> = {
   discord: import.meta.env.VITE_DISCORD_CLIENT_ID,
   battlenet: import.meta.env.VITE_BATTLENET_CLIENT_ID,
+  twitch: import.meta.env.VITE_TWITCH_CLIENT_ID,
 };
 
 export const providerConfigured = (p: Provider) => Boolean(CLIENT_ID[p]);

@@ -6,7 +6,7 @@
  * be recognised at 18px, which is all a button needs.
  */
 
-export type Provider = "battlenet" | "discord" | "google";
+export type Provider = "battlenet" | "discord" | "google" | "twitch";
 
 export default function ProviderIcon({ provider, size = 18 }: { provider: Provider; size?: number }) {
   const common = { width: size, height: size, viewBox: "0 0 24 24", "aria-hidden": true as const };
@@ -15,6 +15,15 @@ export default function ProviderIcon({ provider, size = 18 }: { provider: Provid
     return (
       <svg {...common} fill="currentColor" className="provider-icon">
         <path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.3.5c1.6.4 2.9 1 4.1 1.8a13.9 13.9 0 0 0-14.4 0c1.2-.8 2.6-1.5 4.1-1.8L8.6 3a19.8 19.8 0 0 0-4.9 1.4C1.2 8.1.5 11.7.8 15.3a19.9 19.9 0 0 0 6 3l1.2-1.7c-1-.4-1.9-.8-2.7-1.4l.6-.4a14.2 14.2 0 0 0 12.2 0l.6.4c-.8.6-1.7 1-2.7 1.4l1.2 1.7a19.9 19.9 0 0 0 6-3c.4-4.2-.6-7.8-2.9-10.9ZM8.7 13.2c-1.2 0-2.1-1.1-2.1-2.4 0-1.3.9-2.4 2.1-2.4s2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4Zm6.6 0c-1.2 0-2.1-1.1-2.1-2.4 0-1.3.9-2.4 2.1-2.4s2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4Z" />
+      </svg>
+    );
+  }
+
+  if (provider === "twitch") {
+    return (
+      <svg {...common} fill="currentColor" className="provider-icon">
+        <path d="M4.3 3 3 6.4v12.4h4.3V21h2.4l2.1-2.2h3.5l4.6-4.6V3H4.3Zm14.4 10.5-2.6 2.6h-4.3l-2.1 2.1v-2.1H6.1V4.7h12.6v8.8Z" />
+        <path d="M13.5 7.5h1.7v5h-1.7zM9 7.5h1.7v5H9z" />
       </svg>
     );
   }

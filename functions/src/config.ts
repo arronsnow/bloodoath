@@ -3,10 +3,12 @@ import { defineSecret, defineString } from "firebase-functions/params";
 /** Set with: firebase functions:secrets:set DISCORD_CLIENT_SECRET */
 export const DISCORD_CLIENT_SECRET = defineSecret("DISCORD_CLIENT_SECRET");
 export const BATTLENET_CLIENT_SECRET = defineSecret("BATTLENET_CLIENT_SECRET");
+export const TWITCH_CLIENT_SECRET = defineSecret("TWITCH_CLIENT_SECRET");
 
 /** Non-secret, set in functions/.env or .env.<project> */
 export const DISCORD_CLIENT_ID = defineString("DISCORD_CLIENT_ID");
 export const BATTLENET_CLIENT_ID = defineString("BATTLENET_CLIENT_ID");
+export const TWITCH_CLIENT_ID = defineString("TWITCH_CLIENT_ID");
 
 /**
  * The one account allowed to claim admin on a fresh project, by verified
@@ -28,6 +30,12 @@ export const allowedRedirects = () =>
 export const DISCORD = {
   tokenUrl: "https://discord.com/api/oauth2/token",
   userUrl: "https://discord.com/api/users/@me",
+};
+
+/** Helix needs the Client-Id header alongside the bearer token, unlike the others. */
+export const TWITCH = {
+  tokenUrl: "https://id.twitch.tv/oauth2/token",
+  userUrl: "https://api.twitch.tv/helix/users",
 };
 
 /**

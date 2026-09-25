@@ -106,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       completeOAuthSignIn: async (provider, code) => {
         const fn = httpsCallable<{ code: string; redirectUri: string }, { token: string }>(
           functions(),
-          provider === "discord" ? "discordSignIn" : "battlenetSignIn",
+          { discord: "discordSignIn", battlenet: "battlenetSignIn", twitch: "twitchSignIn" }[provider],
         );
         const { data } = await fn({ code, redirectUri: redirectUri() });
         await signInWithCustomToken(firebaseAuth(), data.token);

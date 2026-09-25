@@ -13,6 +13,9 @@ import {
   BATTLENET,
   BATTLENET_CLIENT_ID,
   BATTLENET_CLIENT_SECRET,
+  TWITCH,
+  TWITCH_CLIENT_ID,
+  TWITCH_CLIENT_SECRET,
   allowedRedirects,
   BOOTSTRAP_ADMIN_EMAIL,
   CANDIDATE_NAMESPACES,
@@ -23,6 +26,7 @@ import {
 import { userInfo, accountCharacters, toStored, localised } from "./battlenet.js";
 import { clientToken, realmIndex, DYNAMIC_CANDIDATES, FOREVER_CANDIDATES, type RealmProbe } from "./gamedata.js";
 import { fetchBluePosts } from "./blueposts.js";
+import { validateUsername } from "./username.js";
 
 initializeApp();
 
@@ -255,13 +259,18 @@ export const unlinkProvider = onCall(async (req) => {
   const uid = requireAuth(req);
   const { provider } = (req.data ?? {}) as { provider?: string };
 
-  if (provider !== "discord" && provider !== "battlenet") {
+  const LINKABLE = ["discord", "battlenet", "twitch"] as const;
+  type Linkable = (typeof LINKABLE)[number];
+  if (typeof provider !== "string" || !LINKABLE.includes(provider as Linkable)) {
     throw new HttpsError("invalid-argument", "Unknown provider.");
   }
-  if (uid.startsWith(`${provider}:`)) {
+  const which: Linkable = provider as Linkable;
+  const LABEL: Record<Linkable, string> = { discord: "Discord", battlenet: "Battle.net", twitch: "Twitch" };
+
+  if (uid.startsWith(`${which}:`)) {
     throw new HttpsError(
       "failed-precondition",
-      `You signed in with ${provider === "discord" ? "Discord" : "Battle.net"}, so it cannot be unlinked — it is how you get in.`,
+      `You signed in with ${LABEL[which]}, so it cannot be unlinked — it is how you get in.`,
     );
   }
 
@@ -278,9 +287,9 @@ export const unlinkProvider = onCall(async (req) => {
    * battlenet).
    */
   const user = await auth.getUser(uid);
-  const other = provider === "discord" ? "battlenet" : "discord";
   const member = await db.doc(`members/${uid}`).get();
-  const remaining = user.providerData.length + (member.get(other) ? 1 : 0);
+  const others = LINKABLE.filter((p) => p !== which).filter((p) => member.get(p));
+  const remaining = user.providerData.length + others.length;
 
   if (remaining < 1) {
     throw new HttpsError(
@@ -290,19 +299,135 @@ export const unlinkProvider = onCall(async (req) => {
   }
 
   await db.doc(`members/${uid}`).set(
-    { [provider]: FieldValue.delete(), providers: FieldValue.arrayRemove(provider) },
+    { [which]: FieldValue.delete(), providers: FieldValue.arrayRemove(which) },
     { merge: true },
   );
 
   // Imported characters belong to the Battle.net account, not the member.
-  if (provider === "battlenet") {
+  if (which === "battlenet") {
     const chars = await db.collection(`members/${uid}/characters`).get();
     const batch = db.batch();
     chars.docs.forEach((d) => batch.delete(d.ref));
     await batch.commit();
   }
 
-  return { provider, unlinked: true };
+  return { provider: which, unlinked: true };
+});
+
+
+// ----------------------------------------------------------- usernames ---
+
+/**
+ * Claim or change a username.
+ *
+ * Has to be a transaction on `usernames/{lowercase}`: two people submitting the
+ * same name at once would otherwise both read "free" and both write. The old
+ * entry is released in the same transaction, so a rename can never leave a name
+ * orphaned and permanently unclaimable.
+ */
+export const setUsername = onCall(async (req) => {
+  const uid = requireAuth(req);
+  const { username } = (req.data ?? {}) as { username?: unknown };
+
+  const check = validateUsername(username);
+  if (!check.ok) throw new HttpsError("invalid-argument", check.reason!);
+
+  const wanted = String(username).trim();
+  const key = check.normalised!;
+  const memberRef = db.doc(`members/${uid}`);
+  const nameRef = db.doc(`usernames/${key}`);
+
+  await db.runTransaction(async (tx) => {
+    const [held, member] = await Promise.all([tx.get(nameRef), tx.get(memberRef)]);
+
+    if (held.exists && held.get("uid") !== uid) {
+      throw new HttpsError("already-exists", "That username is taken.");
+    }
+
+    const previous = member.get("usernameKey") as string | undefined;
+    if (previous && previous !== key) tx.delete(db.doc(`usernames/${previous}`));
+
+    tx.set(nameRef, { uid, username: wanted, claimedAt: FieldValue.serverTimestamp() });
+    tx.set(memberRef, { username: wanted, usernameKey: key }, { merge: true });
+  });
+
+  return { username: wanted };
+});
+
+// -------------------------------------------------------------- Twitch ---
+
+interface TwitchUser {
+  id: string;
+  login: string;
+  display_name: string;
+  email?: string;
+  profile_image_url?: string;
+}
+
+/** Helix wants the Client-Id header as well as the bearer token. */
+async function twitchMe(accessToken: string): Promise<TwitchUser> {
+  const res = await fetch(TWITCH.userUrl, {
+    headers: { Authorization: `Bearer ${accessToken}`, "Client-Id": TWITCH_CLIENT_ID.value() },
+  });
+  if (!res.ok) {
+    console.error("twitch users failed", res.status);
+    throw new HttpsError("unavailable", `Twitch request failed (${res.status}).`);
+  }
+  const body = (await res.json()) as { data?: TwitchUser[] };
+  const me = body.data?.[0];
+  if (!me) throw new HttpsError("unavailable", "Twitch returned no user.");
+  return me;
+}
+
+const twitchToken = (code: string, redirectUri: string) =>
+  exchangeCode({
+    tokenUrl: TWITCH.tokenUrl,
+    clientId: TWITCH_CLIENT_ID.value(),
+    clientSecret: TWITCH_CLIENT_SECRET.value(),
+    code,
+    redirectUri,
+  });
+
+/** Twitch sign-in, same custom-token shape as Discord and Battle.net. */
+export const twitchSignIn = onCall({ secrets: [TWITCH_CLIENT_SECRET] }, async (req) => {
+  const { code, redirectUri } = readCode(req.data);
+  const token = await twitchToken(code, redirectUri);
+  const me = await twitchMe(token.access_token);
+
+  const uid = `twitch:${me.id}`;
+  const displayName = me.display_name || me.login;
+
+  await auth.updateUser(uid, { displayName }).catch(() => auth.createUser({ uid, displayName }));
+  const role = await ensureRole(uid);
+
+  await upsertMember(uid, {
+    displayName,
+    twitch: { id: me.id, login: me.login, avatar: me.profile_image_url ?? null },
+    providers: FieldValue.arrayUnion("twitch"),
+    role,
+  });
+
+  return { token: await auth.createCustomToken(uid, { role }) };
+});
+
+/** Link Twitch to an account that already exists. */
+export const linkTwitch = onCall({ secrets: [TWITCH_CLIENT_SECRET] }, async (req) => {
+  const uid = requireAuth(req);
+  const { code, redirectUri } = readCode(req.data);
+  const token = await twitchToken(code, redirectUri);
+  const me = await twitchMe(token.access_token);
+
+  const clash = await db.collection("members").where("twitch.id", "==", me.id).get();
+  for (const d of clash.docs) {
+    if (d.id !== uid) throw new HttpsError("already-exists", "That Twitch account is already linked to another member.");
+  }
+
+  await upsertMember(uid, {
+    twitch: { id: me.id, login: me.login, avatar: me.profile_image_url ?? null },
+    providers: FieldValue.arrayUnion("twitch"),
+  });
+
+  return { login: me.login };
 });
 
 // -------------------------------------------------------------- Battle.net ---

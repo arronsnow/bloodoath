@@ -34,10 +34,10 @@ export interface MethodState {
   hasGoogle: boolean;
   hasDiscord: boolean;
   hasBattlenet: boolean;
+  hasTwitch: boolean;
 }
 
-export const countMethods = (m: MethodState) =>
-  Number(m.hasPassword) + Number(m.hasGoogle) + Number(m.hasDiscord) + Number(m.hasBattlenet);
+export const countMethods = (m: MethodState) => Object.values(m).filter(Boolean).length;
 
 /** Firebase demands a fresh session before changing credentials. */
 const isStale = (e: unknown) => (e as { code?: string })?.code === "auth/requires-recent-login";
@@ -70,11 +70,13 @@ export default function SignInMethods({
   methods,
   battletag,
   discordName,
+  twitchName,
 }: {
   user: User;
   methods: MethodState;
   battletag?: string;
   discordName?: string;
+  twitchName?: string;
 }) {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState(false);
@@ -137,10 +139,10 @@ export default function SignInMethods({
     }, methods.hasPassword ? "Password changed." : "Password set — you can now sign in with email.");
   }
 
-  const unlinkRemote = (provider: "discord" | "battlenet") =>
+  const unlinkRemote = (provider: "discord" | "battlenet" | "twitch") =>
     run(async () => {
       await httpsCallable(functions(), "unlinkProvider")({ provider });
-    }, `${provider === "discord" ? "Discord" : "Battle.net"} unlinked.`);
+    }, `${{ discord: "Discord", battlenet: "Battle.net", twitch: "Twitch" }[provider]} unlinked.`);
 
   return (
     <section className="account-card linked">
@@ -366,6 +368,38 @@ export default function SignInMethods({
             type="button"
             disabled={!providerConfigured("discord")}
             onClick={() => startOAuth("discord", "link", "/me")}
+          >
+            Link
+          </button>
+        )}
+      </Row>
+
+
+      <Row
+        icon={<span className="link-brand-inner twitch"><ProviderIcon provider="twitch" size={20} /></span>}
+        name="Twitch"
+        detail={twitchName ?? "Not linked"}
+      >
+        {twitchName ? (
+          !signedInWith("twitch") && (
+            <button
+              className="btn btn-ghost"
+              type="button"
+              disabled={busy || last}
+              title={last ? "This is your only way to sign in." : undefined}
+              onClick={() => {
+                if (confirm("Unlink Twitch?")) void unlinkRemote("twitch");
+              }}
+            >
+              Unlink
+            </button>
+          )
+        ) : (
+          <button
+            className="btn btn-ghost"
+            type="button"
+            disabled={!providerConfigured("twitch")}
+            onClick={() => startOAuth("twitch", "link", "/me")}
           >
             Link
           </button>

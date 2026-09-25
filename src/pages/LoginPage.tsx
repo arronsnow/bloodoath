@@ -1,16 +1,41 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
-import { firebaseEnabled } from "../lib/firebase";
 import { startOAuth, providerConfigured } from "../lib/oauth";
 import ProviderIcon from "../components/ui/ProviderIcon";
+import { firebaseAuth, firebaseEnabled } from "../lib/firebase";
+import { completeLink, isLink, pendingAddress, sendLink } from "../lib/emailLink";
 
 export default function LoginPage() {
   const { user, loading, signInWithGoogle, signInWithEmail, registerWithEmail } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"signin" | "register">("signin");
   const [err, setErr] = useState("");
+  const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
+  const handled = useRef(false);
+
+  /*
+   * Arriving back on a sign-in link. Firebase wants the address again so a
+   * forwarded link cannot sign in whoever opens it; we remembered it locally
+   * when the link was sent, and ask only when it was opened elsewhere.
+   */
+  useEffect(() => {
+    if (!firebaseEnabled || handled.current) return;
+    const auth = firebaseAuth();
+    if (!isLink(auth, location.href)) return;
+    handled.current = true;
+
+    const address = pendingAddress() ?? window.prompt("Confirm the email this link was sent to");
+    if (!address) return setErr("That link needs the email address it was sent to.");
+
+    setBusy(true);
+    completeLink(auth, address, location.href)
+      .then(() => navigate("/me"))
+      .catch((e) => setErr(friendly(e)))
+      .finally(() => setBusy(false));
+  }, [navigate]);
 
   if (!firebaseEnabled) {
     return (
@@ -100,6 +125,15 @@ export default function LoginPage() {
           <button
             className="btn btn-ghost btn-lg provider-btn"
             type="button"
+            disabled={!providerConfigured("twitch")}
+            onClick={() => startOAuth("twitch", "signin")}
+          >
+            <ProviderIcon provider="twitch" />
+            Continue with Twitch
+          </button>
+          <button
+            className="btn btn-ghost btn-lg provider-btn"
+            type="button"
             onClick={() => void signInWithGoogle().then(() => navigate("/me"))}
           >
             <ProviderIcon provider="google" />
@@ -107,9 +141,13 @@ export default function LoginPage() {
           </button>
         </div>
 
-        {(!providerConfigured("battlenet") || !providerConfigured("discord")) && (
+        {(["battlenet", "discord", "twitch"] as const).some((p) => !providerConfigured(p)) && (
           <p className="account-note account-warn">
-            Battle.net and Discord need their client IDs in <code>.env.local</code> before those buttons work.
+            {(["battlenet", "discord", "twitch"] as const)
+              .filter((p) => !providerConfigured(p))
+              .map((p) => ({ battlenet: "Battle.net", discord: "Discord", twitch: "Twitch" })[p])
+              .join(", ")}{" "}
+            need their client IDs in <code>.env.local</code> before those buttons work.
           </p>
         )}
 
@@ -152,6 +190,41 @@ export default function LoginPage() {
             {busy ? "Working…" : mode === "register" ? "Create account" : "Sign in"}
           </button>
         </form>
+
+        {mode === "signin" && (
+          <>
+            <div className="account-sep">
+              <span>or</span>
+            </div>
+            <button
+              className="btn btn-ghost btn-lg provider-btn"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                const input = document.querySelector<HTMLInputElement>('input[name="email"]');
+                const address = input?.value.trim();
+                if (!address) {
+                  setErr("Enter your email above first.");
+                  input?.focus();
+                  return;
+                }
+                setErr("");
+                setBusy(true);
+                sendLink(firebaseAuth(), address)
+                  .then(() => {
+                    setLinkSent(true);
+                    setNote(`Sign-in link sent to ${address}. It's good for one use.`);
+                  })
+                  .catch((e) => setErr(friendly(e)))
+                  .finally(() => setBusy(false));
+              }}
+            >
+              {linkSent ? "Send another link" : "Email me a sign-in link"}
+            </button>
+            {note && <p className="account-note">{note}</p>}
+            <p className="account-fine">No password needed — we send a one-time link to your address.</p>
+          </>
+        )}
 
         <button
           className="account-toggle"

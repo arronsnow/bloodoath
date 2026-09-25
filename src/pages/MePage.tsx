@@ -50,6 +50,7 @@ export default function MePage() {
   const initial = (name || user.email || "?").trim().charAt(0).toUpperCase();
   const battlenet = member?.battlenet as { battletag?: string } | undefined;
   const discord = member?.discord as { username?: string } | undefined;
+  const twitch = member?.twitch as { login?: string } | undefined;
   const providerIds = user.providerData.map((p) => p.providerId);
 
   async function claimAdmin() {
@@ -100,7 +101,12 @@ export default function MePage() {
             instead of pushed below a full-width stack. */}
         <div className="account-grid">
           <div className="account-col">
-            <ProfileCard uid={user.uid} displayName={name} photoURL={photoURL} />
+            <ProfileCard
+              uid={user.uid}
+              displayName={name}
+              photoURL={photoURL}
+              username={member?.username as string | undefined}
+            />
           </div>
 
           <div className="account-col">
@@ -111,9 +117,11 @@ export default function MePage() {
                 hasGoogle: providerIds.includes("google.com"),
                 hasDiscord: Boolean(discord?.username),
                 hasBattlenet: Boolean(battlenet?.battletag),
+                hasTwitch: Boolean(twitch?.login),
               }}
               battletag={battlenet?.battletag}
               discordName={discord?.username}
+              twitchName={twitch?.login}
             />
           </div>
         </div>

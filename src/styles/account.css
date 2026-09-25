@@ -136,3 +136,4 @@
 .avatar-preset img.avatar-contain{
   object-fit:contain;object-position:center;
   width:62%;height:62%;padding:0;background:transparent}
+.link-row:has(.twitch) .link-brand{background:rgba(145,70,255,.16);color:#b98bff}

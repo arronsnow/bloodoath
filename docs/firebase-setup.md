@@ -14,6 +14,8 @@
 | Admin | admin@arronsnow.com holds the admin claim; site/bootstrap latched |
 | Battle.net | client id and secret set; sign-in, linking and the namespace probe all verified |
 | Discord | client id `1552858751789432912`, secret set, sign-in and linking live |
+| Twitch | **client id and secret still needed** — see below |
+| Email link | live, nothing to configure |
 
 ### Getting Functions to build on a fresh project
 
@@ -227,6 +229,21 @@ https://discord.com/developers/applications → New Application → OAuth2.
 - Copy the **Client ID** → `VITE_DISCORD_CLIENT_ID` in `.env.local` and
   `DISCORD_CLIENT_ID` in `functions/.env`
 - Copy the **Client Secret** → step 6
+
+## 4b. Twitch OAuth app
+
+https://dev.twitch.tv/console/apps → Register Your Application.
+
+- **Name**: `Blood Oath`
+- **OAuth Redirect URLs**: `http://localhost:5173/auth/callback` **and**
+  `https://bloodoathguild.com/auth/callback`
+- **Category**: Website Integration
+- Copy the **Client ID** → `VITE_TWITCH_CLIENT_ID` in `.env.local` and
+  `TWITCH_CLIENT_ID` in `functions/.env`
+- **New Secret** → `firebase functions:secrets:set TWITCH_CLIENT_SECRET`
+
+The secret currently holds `PLACEHOLDER_REPLACE_BEFORE_USE`, which exists only
+so the functions could deploy.
 
 ## 5. Battle.net OAuth client
 

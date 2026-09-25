@@ -62,6 +62,26 @@ describe("the first-admin latch", () => {
   });
 });
 
+describe("usernames", () => {
+  it("are readable so availability can be checked, and writable by nobody", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "usernames/grimfang"), { uid: "u1" });
+    });
+    await assertSucceeds(getDoc(doc(anon(), "usernames/grimfang")));
+    // Squatting a free name, or repointing somebody else's, both have to fail.
+    await assertFails(setDoc(doc(as("u2", "member"), "usernames/taken-by-nobody"), { uid: "u2" }));
+    await assertFails(setDoc(doc(as("u2", "member"), "usernames/grimfang"), { uid: "u2" }));
+  });
+
+  it("cannot be forged on the member doc", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "members/u1"), { displayName: "Grimfang", role: "member" });
+    });
+    await assertFails(updateDoc(doc(as("u1", "member"), "members/u1"), { username: "admin" }));
+    await assertFails(updateDoc(doc(as("u1", "member"), "members/u1"), { usernameKey: "admin" }));
+  });
+});
+
 describe("blue posts", () => {
   it("are public to read and written only by the sync", async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
