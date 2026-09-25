@@ -105,7 +105,6 @@ export default function MePage() {
               uid={user.uid}
               displayName={name}
               photoURL={photoURL}
-              username={member?.username as string | undefined}
             />
           </div>
 
@@ -122,6 +121,7 @@ export default function MePage() {
               battletag={battlenet?.battletag}
               discordName={discord?.username}
               twitchName={twitch?.login}
+              username={member?.username as string | undefined}
             />
           </div>
         </div>

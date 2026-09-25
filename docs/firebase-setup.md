@@ -14,7 +14,7 @@
 | Admin | admin@arronsnow.com holds the admin claim; site/bootstrap latched |
 | Battle.net | client id and secret set; sign-in, linking and the namespace probe all verified |
 | Discord | client id `1552858751789432912`, secret set, sign-in and linking live |
-| Twitch | **client id and secret still needed** — see below |
+| Twitch | client id `9z34gwlt5aaeg19ofkrpa7vrpmplku`, secret set, sign-in and linking live |
 | Email link | live, nothing to configure |
 
 ### Getting Functions to build on a fresh project
@@ -242,8 +242,12 @@ https://dev.twitch.tv/console/apps → Register Your Application.
   `TWITCH_CLIENT_ID` in `functions/.env`
 - **New Secret** → `firebase functions:secrets:set TWITCH_CLIENT_SECRET`
 
-The secret currently holds `PLACEHOLDER_REPLACE_BEFORE_USE`, which exists only
-so the functions could deploy.
+**Done.** One thing worth knowing about verifying it: Twitch defers redirect-URI
+validation until *after* the user authenticates, so hitting the authorize
+endpoint from outside only proves the client id is real — a wrong redirect still
+sails through to the login page. A bad client id does fail immediately with
+`{"status":400,"message":"invalid client"}`. The redirect can only be confirmed
+by completing a real sign-in.
 
 ## 5. Battle.net OAuth client
 

@@ -15,6 +15,7 @@ import { httpsCallable } from "firebase/functions";
 import { firebaseAuth, functions } from "../../lib/firebase";
 import { startOAuth, providerConfigured } from "../../lib/oauth";
 import ProviderIcon from "../ui/ProviderIcon";
+import UsernameRow from "./UsernameRow";
 
 /**
  * Every way into this account, in one place.
@@ -71,12 +72,14 @@ export default function SignInMethods({
   battletag,
   discordName,
   twitchName,
+  username,
 }: {
   user: User;
   methods: MethodState;
   battletag?: string;
   discordName?: string;
   twitchName?: string;
+  username?: string;
 }) {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState(false);
@@ -153,8 +156,10 @@ export default function SignInMethods({
           : `You have ${total} ways into this account.`}
       </p>
 
+      <UsernameRow uid={user.uid} username={username} />
+
       <Row
-        icon={<span className="pw-glyph">@</span>}
+        icon={<span className="pw-glyph">✉</span>}
         name="Email"
         detail={
           user.email
