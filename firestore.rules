@@ -24,7 +24,11 @@ service cloud.firestore {
     function noPrivilegedFields() {
       return !request.resource.data.diff(resource.data).affectedKeys()
         .hasAny(['role', 'battlenet', 'discord', 'twitch', 'providers', 'joinedAt',
-                 'username', 'usernameKey', 'email']);
+                 'username', 'usernameKey', 'email',
+                 // Mirrored to publicProfiles by updateProfile. A direct write
+                 // here would change the private doc and leave the public one
+                 // stale, since no trigger watches this collection.
+                 'displayName', 'photoURL']);
     }
 
     // ---- public site content -------------------------------------------

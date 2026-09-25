@@ -4,7 +4,6 @@ import { getStorage } from "firebase-admin/storage";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
-import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import { setGlobalOptions } from "firebase-functions/v2";
 
 import { exchangeCode, getJson, assertAllowedRedirect } from "./oauth.js";
@@ -120,6 +119,12 @@ async function upsertMember(uid: string, data: Record<string, unknown>) {
   const ref = db.doc(`members/${uid}`);
   const snap = await ref.get();
   await ref.set(snap.exists ? data : { ...data, joinedAt: FieldValue.serverTimestamp() }, { merge: true });
+  // Nothing triggers on this write any more; see syncPublicProfile. The recount
+  // is unconditional rather than create-only: one aggregate read per sign-in is
+  // nothing at guild scale, and it means the count repairs itself rather than
+  // depending on every path that could ever add or remove a member.
+  await recountMembers();
+  await syncPublicProfile(uid);
 }
 
 // ----------------------------------------------------------- native auth ---
@@ -353,6 +358,9 @@ export const setUsername = onCall(async (req) => {
     tx.set(memberRef, { username: wanted, usernameKey: key }, { merge: true });
   });
 
+  // A first claim is what makes a member publishable at all, so this is where a
+  // public profile comes into existence as well as where it changes.
+  await syncPublicProfile(uid);
   return { username: wanted };
 });
 
@@ -750,60 +758,75 @@ export const syncBluePosts = onCall(async (req) => {
 // ------------------------------------------------------ public profiles ---
 
 /**
- * Mirror the shareable parts of a member into `publicProfiles/{uid}`.
+ * Copy the shareable parts of a member into `publicProfiles/{uid}`.
  *
  * `members/{uid}` is private to the owner and officers, and Firestore rules
  * cannot hide individual fields — a read is all-or-nothing. So a public profile
  * needs a separate document holding only what is safe to show, written by the
- * server so a member cannot put something private in it or claim someone else's
- * username.
+ * server so a member cannot put something private in it or claim somebody
+ * else's username.
  *
  * Deliberately excluded: email, availability, timezone, the identity links, and
  * anything else a member might not expect strangers to see. Availability is
  * guild business and stays behind the sign-in.
+ *
+ * This was originally an onDocumentWritten trigger, which is the tidier design:
+ * it cannot be bypassed, and it self-heals if a member doc is edited straight
+ * from the console. It is a plain function instead because a Firestore trigger
+ * runs through Eventarc, and Eventarc would not accept a trigger owned by this
+ * project's runtime service account — `eventarc.events.receiveEvent` denied,
+ * across three deploys and a role grant. Calling this from the few places that
+ * write a mirrored field costs nothing and keeps Eventarc, Pub/Sub and their
+ * IAM surface out of the project altogether. The price is that every writer of
+ * a mirrored field has to remember the call, so keep this list honest:
+ *
+ *   upsertMember   displayName, photoURL, joinedAt
+ *   updateProfile  displayName, photoURL
+ *   setUsername    username
+ *   setRole        role
+ *   deleteAccount  removes the document outright
  */
-export const mirrorPublicProfile = onDocumentWritten("members/{uid}", async (event) => {
-  const uid = event.params.uid;
-  const before = event.data?.before;
-  const after = event.data?.after;
+async function syncPublicProfile(uid: string) {
   const ref = db.doc(`publicProfiles/${uid}`);
+  try {
+    const snap = await db.doc(`members/${uid}`).get();
+    if (!snap.exists) {
+      await ref.delete();
+      return;
+    }
 
-  // Only when the roster actually gained or lost somebody, not on every edit.
-  if (before?.exists !== after?.exists) await recountMembers();
+    const m = snap.data()!;
+    if (!m.username) {
+      // Nothing to be found by, so nothing to publish.
+      await ref.delete();
+      return;
+    }
 
-  if (!after?.exists) {
-    await ref.delete().catch(() => {});
-    return;
+    await ref.set(
+      {
+        uid,
+        username: m.username,
+        usernameKey: m.usernameKey ?? String(m.username).toLowerCase(),
+        displayName: m.displayName ?? m.username,
+        photoURL: m.photoURL ?? null,
+        role: m.role ?? "member",
+        joinedAt: m.joinedAt ?? null,
+      },
+      { merge: true },
+    );
+  } catch (e) {
+    // A stale public page is not worth failing the action that caused it.
+    console.warn("syncPublicProfile:", uid, (e as Error)?.message);
   }
-
-  const m = after.data()!;
-  if (!m.username) {
-    // Nothing to be found by, so nothing to publish.
-    await ref.delete().catch(() => {});
-    return;
-  }
-
-  await ref.set(
-    {
-      uid,
-      username: m.username,
-      usernameKey: m.usernameKey ?? String(m.username).toLowerCase(),
-      displayName: m.displayName ?? m.username,
-      photoURL: m.photoURL ?? null,
-      role: m.role ?? "member",
-      joinedAt: m.joinedAt ?? null,
-    },
-    { merge: true },
-  );
-});
+}
 
 /**
  * Recount the roster into `site/stats`.
  *
  * An aggregate count rather than an incrementing counter: a missed or retried
- * trigger would leave an increment permanently wrong, and at guild scale the
- * exact count costs a single billed read. The status strip reads this instead
- * of a number an officer has to remember to bump.
+ * write would leave an increment permanently wrong, and at guild scale the exact
+ * count costs a single billed read. The status strip reads this instead of a
+ * number an officer has to remember to bump.
  */
 async function recountMembers() {
   try {
@@ -813,10 +836,57 @@ async function recountMembers() {
       { merge: true },
     );
   } catch (e) {
-    // A stale count is not worth failing the mirror over.
     console.warn("recountMembers:", (e as Error)?.message);
   }
 }
+
+/**
+ * Change the two profile fields a member owns outright.
+ *
+ * A callable rather than a direct Firestore write because both are mirrored to
+ * the public profile, and with no trigger to catch it the mirror has to happen
+ * where the write happens. The security rules deny members these two fields for
+ * the same reason; the Admin SDK here bypasses them.
+ */
+export const updateProfile = onCall(async (req) => {
+  const uid = requireAuth(req);
+  const { displayName, photoURL } = (req.data ?? {}) as { displayName?: unknown; photoURL?: unknown };
+  const patch: Record<string, unknown> = {};
+
+  if (displayName !== undefined) {
+    const name = String(displayName).trim();
+    if (name.length < 2 || name.length > 40) {
+      throw new HttpsError("invalid-argument", "Display names run from 2 to 40 characters.");
+    }
+    patch.displayName = name;
+  }
+
+  if (photoURL !== undefined) {
+    if (photoURL === null) {
+      patch.photoURL = null;
+    } else {
+      const url = String(photoURL);
+      /*
+       * Either a bundled preset or this member's own upload. Checked because the
+       * value now renders on a public page, and an unchecked field would let
+       * somebody point it at any URL anywhere — hotlinking at best, and at worst
+       * serving something else entirely as a guild member's face.
+       */
+      const preset = url.startsWith("/assets/");
+      const own =
+        url.startsWith("https://firebasestorage.googleapis.com/") &&
+        url.includes(encodeURIComponent(`members/${uid}/`));
+      if (!preset && !own) throw new HttpsError("invalid-argument", "That is not a picture you uploaded.");
+      patch.photoURL = url;
+    }
+  }
+
+  if (!Object.keys(patch).length) throw new HttpsError("invalid-argument", "Nothing to change.");
+
+  await db.doc(`members/${uid}`).set(patch, { merge: true });
+  await syncPublicProfile(uid);
+  return patch;
+});
 
 // --------------------------------------------------------------- account ---
 
@@ -852,6 +922,7 @@ export const deleteAccount = onCall(async (req) => {
     .catch((e) => console.warn("deleteAccount: storage cleanup", e?.message));
 
   await auth.deleteUser(uid);
+  await recountMembers();
   return { deleted: true };
 });
 
@@ -939,6 +1010,7 @@ export const setRole = onCall(async (req) => {
   await auth.setCustomUserClaims(uid, { ...user.customClaims, role });
   // Mirrored for display only; security rules read the claim, never this.
   await db.doc(`members/${uid}`).set({ role }, { merge: true });
+  await syncPublicProfile(uid);
   // Revoked on purpose: a role change must take effect at once, particularly a
   // demotion, and claims otherwise linger in an issued token for up to an hour.
   // The cost is that the affected member is signed out and has to sign back in.

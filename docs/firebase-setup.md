@@ -330,3 +330,28 @@ npx firebase emulators:start      # auth, firestore, functions, storage, UI on :
 
 Set `VITE_USE_EMULATORS=true` in `.env.local` to point the app at the emulators
 instead of the live project.
+
+## Why there are no Firestore triggers
+
+Everything server-side here is a callable or a scheduled job. There is no
+`onDocumentWritten` anywhere, and that is deliberate rather than accidental.
+
+`publicProfiles` started life as a Firestore trigger mirroring `members`, which
+is the better design — a trigger cannot be bypassed and it self-heals if a doc
+is edited straight from the console. It could not be deployed. Firestore
+triggers run through Eventarc, and Eventarc rejected every attempt with
+`Permission 'eventarc.events.receiveEvent' denied`, including after granting
+`roles/eventarc.eventReceiver` and `roles/run.invoker` to the runtime service
+account and waiting out propagation. The runtime account here is
+`firebase-adminsdk-fbsvc@`, not the compute default that firebase-tools
+auto-configures, which is the likely root of it — the same class of problem as
+the callable invoker bindings documented above.
+
+The mirror is a plain `syncPublicProfile(uid)` function instead, called from
+every callable that writes a mirrored field, and the security rules deny members
+direct writes to `displayName` and `photoURL` so the callable is the only route.
+The project therefore needs no Eventarc, no Pub/Sub and none of their IAM, and
+the public profile updates synchronously with the action that changed it.
+
+If you ever do want a trigger, expect to fix the Eventarc grants first, and
+expect the runtime service account to be the thing that needs them.

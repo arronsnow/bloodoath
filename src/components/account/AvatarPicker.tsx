@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { deleteObject, getDownloadURL, getStorage, ref, uploadBytes } from "firebase/storage";
-import { doc, setDoc } from "firebase/firestore";
-import { firestore } from "../../lib/firebase";
+import { httpsCallable } from "firebase/functions";
+import { functions } from "../../lib/firebase";
 import { useContent } from "../../lib/content";
 import { avatarPresets, avatarClass } from "../../lib/avatars";
 
@@ -37,8 +37,13 @@ export default function AvatarPicker({
 
   const isUploaded = Boolean(current && current.includes("firebasestorage"));
 
+  /*
+   * Through the callable, not straight to Firestore: the picture is mirrored to
+   * the public profile, and the server also checks the URL is a bundled preset
+   * or this member's own upload rather than any address on the internet.
+   */
   const save = async (photoURL: string | null) => {
-    await setDoc(doc(firestore(), "members", uid), { photoURL }, { merge: true });
+    await httpsCallable(functions(), "updateProfile")({ photoURL });
   };
 
   async function upload(file: File) {

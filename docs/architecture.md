@@ -44,8 +44,7 @@ First draft — `src/data/guild.json` mirrors the content half of it today.
 - `blueposts/{postId}` — Blizzard's official WoW: Forever forum posts, mirrored
   every 30 min by `syncBluePostsScheduled`. Title, author, excerpt, url,
   createdAt. Public read, no client writes. See [blueposts.md](blueposts.md).
-- `site/stats` — `members`, recounted by the `mirrorPublicProfile` trigger
-  whenever the roster gains or loses somebody. Public read, no client writes;
+- `site/stats` — `members`, recounted on every sign-in and on account deletion. Public read, no client writes;
   the status strip reads it so "Members signed" is never a number an officer
   has to remember to update. There is deliberately no editable copy in the
   admin panel.
@@ -53,8 +52,8 @@ First draft — `src/data/guild.json` mirrors the content half of it today.
   avatar}, providers[], role (mirror of the claim, for display only), joinedAt,
   timezone, availability {nights[], from, to, note}, notes. Private to its owner
   and the officers.
-- `publicProfiles/{uid}` — the shareable slice of a member, written only by the
-  `mirrorPublicProfile` trigger: username, usernameKey, displayName, photoURL,
+- `publicProfiles/{uid}` — the shareable slice of a member, written only by the server, from
+  `syncPublicProfile`: username, usernameKey, displayName, photoURL,
   role, joinedAt. A separate document because Firestore reads are
   all-or-nothing, so the only way to publish *some* of a member is to copy that
   some of it elsewhere. Email, availability, timezone and the identity links are

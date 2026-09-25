@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
-import { doc, setDoc } from "firebase/firestore";
-import { firestore } from "../../lib/firebase";
+import { httpsCallable } from "firebase/functions";
+import { functions } from "../../lib/firebase";
 import AvatarPicker from "./AvatarPicker";
 
 /**
  * The bits of a profile a member owns: their picture and the name the guild
- * sees. Both are plain fields on their own member doc, which the security rules
- * already let them write — nothing privileged is reachable from here.
+ * sees.
+ *
+ * Both go through the `updateProfile` callable rather than a direct Firestore
+ * write, because both are mirrored to the public profile and there is no
+ * trigger to catch the change. The security rules deny members these two
+ * fields for exactly that reason.
  */
 export default function ProfileCard({
   uid,
@@ -35,7 +39,7 @@ export default function ProfileCard({
     setBusy(true);
     setMsg("");
     try {
-      await setDoc(doc(firestore(), "members", uid), { displayName: trimmed }, { merge: true });
+      await httpsCallable(functions(), "updateProfile")({ displayName: trimmed });
       setMsg("Saved.");
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Could not save that.");

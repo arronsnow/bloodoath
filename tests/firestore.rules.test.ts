@@ -161,10 +161,17 @@ describe("members", () => {
     await assertFails(updateDoc(doc(as("u1", "member"), "members/u1"), { email: "admin@arronsnow.com" }));
   });
 
-  it("lets a member set their own avatar", async () => {
-    await assertSucceeds(
+  /*
+   * Both of these are mirrored into publicProfiles by the updateProfile
+   * callable, which runs on the Admin SDK and so is not bound by these rules.
+   * A direct write would change the private doc and leave the public one
+   * stale, because nothing triggers on this collection.
+   */
+  it("stops a member writing the fields that are mirrored publicly", async () => {
+    await assertFails(
       updateDoc(doc(as("u1", "member"), "members/u1"), { photoURL: "/assets/icons/warrior.webp" }),
     );
+    await assertFails(updateDoc(doc(as("u1", "member"), "members/u1"), { displayName: "Someone Else" }));
   });
 
   it("stops a member granting themselves a role", async () => {
