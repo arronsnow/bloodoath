@@ -4,9 +4,11 @@ import {
   GoogleAuthProvider,
   linkWithCredential,
   linkWithPopup,
+  sendEmailVerification,
   sendPasswordResetEmail,
   unlink,
   updatePassword,
+  verifyBeforeUpdateEmail,
   type User,
 } from "firebase/auth";
 import { httpsCallable } from "firebase/functions";
@@ -81,6 +83,8 @@ export default function SignInMethods({
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
   const [email, setEmail] = useState(user.email ?? "");
+  const [mailOpen, setMailOpen] = useState(false);
+  const [newMail, setNewMail] = useState(user.email ?? "");
 
   const total = countMethods(methods);
   const last = total <= 1;
@@ -146,6 +150,79 @@ export default function SignInMethods({
           ? "You have one way into this account. Adding a second means losing one doesn't lock you out."
           : `You have ${total} ways into this account.`}
       </p>
+
+      <Row
+        icon={<span className="pw-glyph">@</span>}
+        name="Email"
+        detail={
+          user.email
+            ? user.emailVerified
+              ? `${user.email} — verified`
+              : `${user.email} — not verified yet`
+            : "Not set. Needed for password sign-in and account recovery."
+        }
+      >
+        {user.email ? (
+          <>
+            <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => setMailOpen((o) => !o)}>
+              Change
+            </button>
+            {!user.emailVerified && (
+              <button
+                className="btn btn-ghost"
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  void run(
+                    () => sendEmailVerification(firebaseAuth().currentUser!),
+                    `Verification sent to ${user.email}.`,
+                  )
+                }
+              >
+                Verify
+              </button>
+            )}
+          </>
+        ) : (
+          <button
+            className="btn btn-ghost"
+            type="button"
+            disabled={busy}
+            onClick={() => setPwOpen(true)}
+          >
+            Set an email
+          </button>
+        )}
+      </Row>
+
+      {mailOpen && (
+        <div className="pw-form">
+          <label className="field full">
+            New email
+            <input type="email" value={newMail} onChange={(e) => setNewMail(e.target.value)} autoComplete="email" />
+            <span className="account-fine">
+              We send a link to the new address first — the change only applies once you click it, so a typo can't
+              lock you out.
+            </span>
+          </label>
+          <button
+            className="btn btn-primary"
+            type="button"
+            disabled={busy || !newMail.trim() || newMail.trim() === user.email}
+            onClick={() =>
+              void run(async () => {
+                // verifyBeforeUpdateEmail rather than updateEmail: the latter is
+                // rejected outright on projects with email enumeration
+                // protection on, which is the default for new ones.
+                await verifyBeforeUpdateEmail(firebaseAuth().currentUser!, newMail.trim());
+                setMailOpen(false);
+              }, `Confirmation sent to ${newMail.trim()}. Click the link to finish the change.`)
+            }
+          >
+            {busy ? "Sending…" : "Send confirmation"}
+          </button>
+        </div>
+      )}
 
       <Row
         icon={<span className="pw-glyph">••</span>}
