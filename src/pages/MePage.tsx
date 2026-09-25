@@ -90,40 +90,50 @@ export default function MePage() {
           </p>
         )}
 
-        <ProfileCard uid={user.uid} displayName={name} photoURL={photoURL} />
+        {/* Two columns: the profile editor is tall, so pairing it with the
+            shorter sign-in and character cards keeps Characters near the top
+            instead of pushed below a full-width stack. */}
+        <div className="account-grid">
+          <div className="account-col">
+            <ProfileCard uid={user.uid} displayName={name} photoURL={photoURL} />
+          </div>
 
-        <SignInMethods
-          user={user}
-          methods={{
-            hasPassword: providerIds.includes("password"),
-            hasGoogle: providerIds.includes("google.com"),
-            hasDiscord: Boolean(discord?.username),
-            hasBattlenet: Boolean(battlenet?.battletag),
-          }}
-          battletag={battlenet?.battletag}
-          discordName={discord?.username}
-        />
+          <div className="account-col">
+            <SignInMethods
+              user={user}
+              methods={{
+                hasPassword: providerIds.includes("password"),
+                hasGoogle: providerIds.includes("google.com"),
+                hasDiscord: Boolean(discord?.username),
+                hasBattlenet: Boolean(battlenet?.battletag),
+              }}
+              battletag={battlenet?.battletag}
+              discordName={discord?.username}
+            />
 
-        <section className="account-card">
-          <h2>Characters</h2>
-          {characters.length ? (
-            <ul className="char-list">
-              {characters.map((c) => (
-                <li key={c.id}>
-                  <strong>{c.name}</strong> <span className="account-fine">{c.realm}</span>
-                  <span className="account-fine">
-                    {" "}
-                    · {c.level} {c.race} {c.class}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="account-note">
-              No characters yet. Forever's profile API hasn't been confirmed, so imports are switched off until it is.
-            </p>
-          )}
-        </section>
+            <section className="account-card">
+              <h2>Characters</h2>
+              {characters.length ? (
+                <ul className="char-list">
+                  {characters.map((c) => (
+                    <li key={c.id}>
+                      <strong>{c.name}</strong> <span className="account-fine">{c.realm}</span>
+                      <span className="account-fine">
+                        {" "}
+                        · {c.level} {c.race} {c.class}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="account-note">
+                  No characters yet. Forever's profile API hasn't been confirmed, so imports are switched off until
+                  it is.
+                </p>
+              )}
+            </section>
+          </div>
+        </div>
 
         {/* Only on a fresh project, and only until somebody takes it. Every
             member used to see this, which was confusing and pointless. */}

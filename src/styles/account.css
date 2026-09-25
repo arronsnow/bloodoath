@@ -69,7 +69,9 @@
   color:var(--crimson-2);font-size:13.5px;text-decoration:underline}
 .avatar-clear:disabled{opacity:.5;cursor:not-allowed}
 
-.avatar-presets{display:flex;flex-wrap:wrap;gap:10px}
+/* Fixed five across, so the ten presets land as two even rows instead of
+   wrapping to nine-and-an-orphan in the narrower column. */
+.avatar-presets{display:grid;grid-template-columns:repeat(5,52px);gap:10px;justify-content:start}
 .avatar-preset{width:52px;height:52px;border-radius:50%;overflow:hidden;padding:0;cursor:pointer;
   border:2px solid transparent;background:var(--panel-2);transition:border-color .2s,transform .2s}
 .avatar-preset img{width:100%;height:100%;object-fit:cover}
@@ -111,3 +113,13 @@
 .pw-glyph{font:800 15px/1 var(--body);letter-spacing:1px;color:var(--muted)}
 .pw-form{display:grid;gap:14px;width:100%;padding:4px 0 18px;justify-items:start}
 .pw-form .field{width:min(360px,100%)}
+
+/* --- /me two-column layout -------------------------------------------- */
+/* The profile editor is tall (presets plus a drop zone) while the sign-in and
+   character cards are short, so pairing them keeps Characters near the top
+   rather than below a full-width stack. */
+.account-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.account-col{display:grid;gap:22px;align-content:start;min-width:0}
+@media (max-width:900px){
+  .account-grid{grid-template-columns:1fr}
+}
