@@ -1,5 +1,7 @@
 @media (max-width:980px){
-  .nav-links,.kbd-btn{display:none}
+  .nav-links{display:none}
+  /* One control plus the menu button is all that fits. */
+  .nav-signin{display:none}
   .menu-btn{display:grid;place-items:center}
   .sec-head,.join{grid-template-columns:1fr}
   .hero{justify-content:flex-end}

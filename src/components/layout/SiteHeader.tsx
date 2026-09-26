@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { useCommandPalette } from "../ui/CommandPalette";
+import { Link } from "react-router-dom";
 import { hasPersistedSession } from "../../lib/authPresence";
 import ApplyButton from "./ApplyButton";
 import { useContent } from "../../lib/content";
@@ -8,11 +8,8 @@ import { useContent } from "../../lib/content";
 // bundle stays free of the Firebase SDK.
 const AccountChip = lazy(() => import("./AccountChip"));
 
-const isApplePlatform = () => /Mac|iPhone|iPad/.test(navigator.platform);
-
 export default function SiteHeader() {
   const { nav } = useContent();
-  const palette = useCommandPalette();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [maybeSignedIn, setMaybeSignedIn] = useState(false);
@@ -60,15 +57,29 @@ export default function SiteHeader() {
             ))}
           </nav>
           <div className="nav-right">
-            <button className="kbd-btn" type="button" onClick={palette.open} aria-label="Open quick navigation">
-              Jump to <kbd>{isApplePlatform() ? "⌘K" : "Ctrl K"}</kbd>
-            </button>
+            {/* Signed out, there was no way into an account from the front
+                page at all — the only door was typing /login. Signed in, the
+                chip replaces both of these. */}
             {maybeSignedIn ? (
-              <Suspense fallback={<ApplyButton />}>
+              <Suspense
+                fallback={
+                  <>
+                    <Link className="btn btn-ghost nav-signin" to="/login">
+                      Sign in
+                    </Link>
+                    <ApplyButton />
+                  </>
+                }
+              >
                 <AccountChip />
               </Suspense>
             ) : (
-              <ApplyButton />
+              <>
+                <Link className="btn btn-ghost nav-signin" to="/login">
+                  Sign in
+                </Link>
+                <ApplyButton />
+              </>
             )}
             <button
               className="menu-btn"
@@ -91,6 +102,9 @@ export default function SiteHeader() {
             {l.label}
           </a>
         ))}
+        <Link to="/login" onClick={() => setMenuOpen(false)}>
+          Sign in
+        </Link>
         <a href="#join" style={{ color: "var(--crimson-2)" }} onClick={() => setMenuOpen(false)}>
           Apply
         </a>

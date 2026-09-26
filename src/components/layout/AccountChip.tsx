@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { firebaseAuth, firebaseEnabled } from "../../lib/firebase";
 import ApplyButton from "./ApplyButton";
@@ -26,14 +27,24 @@ export default function AccountChip() {
     });
   }, []);
 
-  if (!ready || !user) return <ApplyButton />;
+  // A stale session record resolves to no user, which puts the header back
+  // exactly as a signed-out visitor sees it — including the way in.
+  if (!ready || !user)
+    return (
+      <>
+        <Link className="btn btn-ghost nav-signin" to="/login">
+          Sign in
+        </Link>
+        <ApplyButton />
+      </>
+    );
 
   const name = user.displayName?.trim().split(/\s+/)[0] || user.email || "Account";
 
   return (
-    <a className="account-chip" href="/me" aria-label={`Your profile (${user.email ?? name})`}>
+    <Link className="account-chip" to="/me" aria-label={`Your profile (${user.email ?? name})`}>
       <span className="account-chip-dot" aria-hidden="true" />
       <span className="account-chip-name">{name}</span>
-    </a>
+    </Link>
   );
 }
