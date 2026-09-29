@@ -65,6 +65,18 @@
 .c-dng:has(.card-bg)::after{
   background:linear-gradient(180deg,rgba(14,6,7,.06) 0%,rgba(14,6,7,.34) 34%,rgba(14,6,7,.9) 100%)}
 
+/*
+ * The two short cards take smaller type than the big one.
+ *
+ * At 26px a heading like "Need a Dungeon group?" wraps to two lines, and
+ * between that and three lines of body the copy filled 141px of a 223px card
+ * -- sitting high enough to cover the tauren the picture is there for. Scaled
+ * down it is one line, and the block drops far enough to leave the art alone.
+ * Both cards take it so the stacked pair still reads as a pair.
+ */
+.c-dng h3,.c-pvp h3{font-size:21px;line-height:1.12}
+.c-dng p,.c-pvp p{font-size:15px;line-height:1.5;margin-top:8px}
+
 /* No tags above it any more, so the head of the card is pure art and the
    scrim can start later. */
 .c-pvp .card-bg{opacity:.82}
