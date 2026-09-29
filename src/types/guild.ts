@@ -41,6 +41,7 @@ export interface ProgramCard {
   title: string;
   text: string;
   visual?: string;
+  image?: string;
   tags?: string[];
   bigStat?: string;
   miniStat?: string;

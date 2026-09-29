@@ -20,9 +20,16 @@ export default function Programs() {
         <div className="bento">
           {programs.cards.map((c) => (
             <article className={`card ${c.className}`} key={c.id} onPointerMove={spotlight}>
-              {/* The game's own mark, watermarked behind the card. It replaced
-                  a ring of dots that stood for a 40-player formation, which
-                  the card no longer claims a number for. */}
+              {/* Key art behind the copy, dimmed by its own overlay. Set as an
+                  inline style rather than a class per card so the content
+                  decides which card gets which picture. */}
+              {c.image && (
+                <span
+                  className="card-bg"
+                  aria-hidden="true"
+                  style={{ backgroundImage: `url("${c.image}")` }}
+                />
+              )}
               {c.visual === "forever" && <span className="card-mark" aria-hidden="true" />}
               {c.miniStat && <div className="mini-stat">{c.miniStat}</div>}
               {c.tags && (

@@ -68,19 +68,20 @@
       {
         "id": "raid",
         "className": "c-raid",
-        "visual": "forever",
         "tags": [
           "10 · 20 · 40-player",
           "Schedule TBD"
         ],
         "title": "Raiding",
-        "text": "We raid the new 10 and 20-player content from the start and step up to 40-player raids as they open. Nights, times and loot rules get settled with the roster before the first pull."
+        "text": "We raid the new 10 and 20-player content from the start and step up to 40-player raids as they open. Nights, times and loot rules get settled with the roster before the first pull.",
+        "image": "/assets/cards/raiding.webp"
       },
       {
         "id": "dungeons",
         "className": "c-dng",
         "title": "Need a Dungeon group?",
-        "text": "No fixed schedule. Call it out in Discord and whoever's on jumps in, from the first leveling instance to endgame."
+        "text": "No fixed schedule. Call it out in Discord and whoever's on jumps in, from the first leveling instance to endgame.",
+        "image": "/assets/cards/dungeons.webp"
       },
       {
         "id": "pvp",
@@ -90,7 +91,8 @@
           "Weekend nights"
         ],
         "title": "Battlegrounds",
-        "text": "Premade battleground nights, and enough of a core that we can field a group without pugging half of it."
+        "text": "Premade battleground nights, and enough of a core that we can field a group without pugging half of it.",
+        "image": "/assets/cards/battlegrounds.webp"
       },
       {
         "id": "leveling",

@@ -13,6 +13,36 @@
 .c-pvp{grid-column:span 2}
 .c-lvl{grid-column:span 3}
 .c-soc{grid-column:span 3}
+/*
+ * Key art behind a card.
+ *
+ * Two layers in one background: a gradient over the picture, not beside it.
+ * These are bright, busy illustrations and the copy has to stay legible on
+ * them, so the art is dimmed hard and darkened further towards the bottom
+ * where the heading and paragraph sit. It brightens slightly on hover, which
+ * is the only reason to keep it this dark the rest of the time.
+ */
+.card-bg{position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background-size:cover;background-position:center;
+  opacity:.68;transition:opacity .35s,transform .35s;transform:scale(1.02)}
+.card:hover .card-bg{opacity:.82;transform:scale(1.05)}
+/* The scrim is its own layer so the image can move under it without dragging
+   the gradient along. Light at the top where the art is, heavy at the foot
+   where the heading and paragraph sit. */
+.card:has(.card-bg)::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(14,6,7,.28) 0%,rgba(14,6,7,.5) 42%,rgba(14,6,7,.93) 100%)}
+/* The copy goes to the foot of every card that has art, so the scrim always
+   covers it. Without this the Dungeons card -- the one with no tags above it
+   -- put its heading at the top, straight over the brightest part. */
+.card:has(.card-bg) > div:last-of-type{margin-top:auto}
+.card:has(.card-bg) p{color:#dccdc8}
+.card:has(.card-bg) h3{text-shadow:0 2px 14px rgba(14,6,7,.75)}
+/* Tags sit at the top of the card, which is the one part the scrim leaves
+   bright. A border alone disappears over a lit sky or a gold breastplate, so
+   they carry their own backdrop here. */
+.card:has(.card-bg) .tag span{background:rgba(14,6,7,.55);border-color:rgba(255,230,222,.2);
+  color:#e7dad5;backdrop-filter:blur(3px)}
+
 .big-stat{font:900 clamp(90px,12vw,170px)/.8 var(--display);font-stretch:130%;letter-spacing:-.03em;color:var(--crimson)}
 /* Sits where the dot formation used to, as a watermark rather than a
    subject: it is the game's mark, not the guild's, so it stays behind the

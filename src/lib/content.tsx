@@ -68,6 +68,7 @@ function merge(settings: Record<string, unknown> | null, stats: Stats, cols: Col
         title: String(d.title ?? ""),
         text: String(d.text ?? ""),
         ...(d.visual ? { visual: String(d.visual) } : {}),
+        ...(d.image ? { image: String(d.image) } : {}),
         ...(Array.isArray(d.tags) && d.tags.length ? { tags: d.tags as string[] } : {}),
         ...(d.bigStat ? { bigStat: String(d.bigStat) } : {}),
         ...(d.miniStat ? { miniStat: String(d.miniStat) } : {}),
