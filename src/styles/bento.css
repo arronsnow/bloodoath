@@ -14,5 +14,10 @@
 .c-lvl{grid-column:span 3}
 .c-soc{grid-column:span 3}
 .big-stat{font:900 clamp(90px,12vw,170px)/.8 var(--display);font-stretch:130%;letter-spacing:-.03em;color:var(--crimson)}
-.raid-visual{position:absolute;right:-40px;top:-40px;width:62%;opacity:.9;z-index:-1;pointer-events:none}
+/* Sits where the dot formation used to, as a watermark rather than a
+   subject: it is the game's mark, not the guild's, so it stays behind the
+   copy and well under full strength. */
+.card-mark{position:absolute;right:-36px;top:-30px;width:52%;aspect-ratio:1;opacity:.16;
+  z-index:-1;pointer-events:none;
+  background:url("/assets/brand/forever.webp") center/contain no-repeat}
 .mini-stat{font:850 64px/.9 var(--display);font-stretch:125%}

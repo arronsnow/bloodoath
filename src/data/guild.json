@@ -68,31 +68,29 @@
       {
         "id": "raid",
         "className": "c-raid",
-        "visual": "raid",
+        "visual": "forever",
         "tags": [
           "10 · 20 · 40-player",
           "Schedule TBD"
         ],
-        "bigStat": "40",
         "title": "Raiding",
         "text": "We raid the new 10 and 20-player content from the start and step up to 40-player raids as they open. Nights, times and loot rules get settled with the roster before the first pull."
       },
       {
         "id": "dungeons",
         "className": "c-dng",
-        "miniStat": "9",
-        "title": "Dungeons on demand",
-        "text": "No fixed schedule. Need a group? Call it out in Discord and whoever's on jumps in, from the first leveling instance to endgame."
+        "title": "Need a Dungeon group?",
+        "text": "No fixed schedule. Call it out in Discord and whoever's on jumps in, from the first leveling instance to endgame."
       },
       {
         "id": "pvp",
         "className": "c-pvp",
         "tags": [
-          "World PvP",
-          "Battlegrounds"
+          "Premades",
+          "Weekend nights"
         ],
-        "title": "PvP",
-        "text": "Premade battleground nights and a standing response when the Alliance camps our quest hubs."
+        "title": "Battlegrounds",
+        "text": "Premade battleground nights, and enough of a core that we can field a group without pugging half of it."
       },
       {
         "id": "leveling",
@@ -102,7 +100,7 @@
           "1–60"
         ],
         "title": "Leveling crew",
-        "text": "Nobody levels alone. We group up for elites, share quest routes and keep a running board of who's where so you always have a party."
+        "text": "Level alone or as a group! We group up for elites, share quest routes and keep a running board of who's where, so there is always a party if you want one."
       },
       {
         "id": "social",

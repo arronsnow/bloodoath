@@ -1,5 +1,4 @@
 import type { PointerEvent } from "react";
-import RaidFormation from "./RaidFormation";
 import { useContent } from "../../lib/content";
 
 /** Cursor spotlight: the card's ::before reads --mx / --my. */
@@ -21,7 +20,10 @@ export default function Programs() {
         <div className="bento">
           {programs.cards.map((c) => (
             <article className={`card ${c.className}`} key={c.id} onPointerMove={spotlight}>
-              {c.visual === "raid" && <RaidFormation />}
+              {/* The game's own mark, watermarked behind the card. It replaced
+                  a ring of dots that stood for a 40-player formation, which
+                  the card no longer claims a number for. */}
+              {c.visual === "forever" && <span className="card-mark" aria-hidden="true" />}
               {c.miniStat && <div className="mini-stat">{c.miniStat}</div>}
               {c.tags && (
                 <div className="tag">

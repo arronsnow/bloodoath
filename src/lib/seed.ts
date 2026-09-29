@@ -32,13 +32,29 @@ export async function seedFromDefaults(): Promise<SeedResult> {
   const counts: Record<string, number> = {};
   let written = 0;
 
+    /*
+   * Content documents are replaced, not merged.
+   *
+   * The button says re-seeding overwrites what is in those fields, and a merge
+   * cannot honour that: a field the defaults no longer carry would survive
+   * forever. Dropping "bigStat" from a card is a content change like any other,
+   * and it has to actually reach Firestore.
+   */
   const put = (name: string, ref: ReturnType<typeof doc>, data: Record<string, unknown>) => {
-    batch.set(ref, data, { merge: true });
+    batch.set(ref, data);
     counts[name] = (counts[name] ?? 0) + 1;
     written++;
   };
 
-  put("settings", doc(db, "site/settings"), { ...guild.site });
+  /*
+   * Settings is the exception and stays merged. It holds fields the defaults
+   * know nothing about -- the admin-claimed latch mirror, and the WoW namespace
+   * an admin fills in by hand after probing -- and replacing the document would
+   * quietly throw them away.
+   */
+  batch.set(doc(db, "site/settings"), { ...guild.site }, { merge: true });
+  counts.settings = 1;
+  written++;
 
   guild.roadmap.forEach((s, i) =>
     put("roadmap", doc(db, "site", "content", "roadmap", slug(s.title, i)), { ...s, order: i }),
