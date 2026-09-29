@@ -86,10 +86,6 @@
       {
         "id": "pvp",
         "className": "c-pvp",
-        "tags": [
-          "Premades",
-          "Weekend nights"
-        ],
         "title": "Battlegrounds",
         "text": "Premade battleground nights, and enough of a core that we can field a group without pugging half of it.",
         "image": "/assets/cards/battlegrounds.webp"

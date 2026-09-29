@@ -36,12 +36,41 @@
    -- put its heading at the top, straight over the brightest part. */
 .card:has(.card-bg) > div:last-of-type{margin-top:auto}
 .card:has(.card-bg) p{color:#dccdc8}
-.card:has(.card-bg) h3{text-shadow:0 2px 14px rgba(14,6,7,.75)}
+/* A tight shadow for the edges and a wide one for the field behind. Sharpening
+   the type is how these stay readable over a pale sky without darkening the
+   picture back down, which is the thing the art is here for. */
+.card:has(.card-bg) h3{text-shadow:0 1px 2px rgba(14,6,7,.92),0 2px 18px rgba(14,6,7,.8)}
+.card:has(.card-bg) p{text-shadow:0 1px 3px rgba(14,6,7,.85)}
 /* Tags sit at the top of the card, which is the one part the scrim leaves
    bright. A border alone disappears over a lit sky or a gold breastplate, so
    they carry their own backdrop here. */
 .card:has(.card-bg) .tag span{background:rgba(14,6,7,.55);border-color:rgba(255,230,222,.2);
   color:#e7dad5;backdrop-filter:blur(3px)}
+
+/*
+ * Per-card tuning. One scrim cannot serve three pictures: a dark dragon, a
+ * pale sunset painting and a lit breastplate all need different handling to
+ * end up equally readable with the art equally visible.
+ */
+
+/* Onyxia is dark to begin with, so she takes a lift rather than more exposure. */
+.c-raid .card-bg{opacity:.78;filter:brightness(1.14) saturate(1.06)}
+.c-raid:hover .card-bg{opacity:.9}
+
+/* The painted key art is the brightest of the three and was losing most of
+   itself to the scrim. It gets the lightest one and the most exposure; the
+   foot stays dark because the copy fills most of this short card. */
+.c-dng .card-bg{opacity:.9}
+.c-dng:hover .card-bg{opacity:1}
+.c-dng:has(.card-bg)::after{
+  background:linear-gradient(180deg,rgba(14,6,7,.06) 0%,rgba(14,6,7,.34) 34%,rgba(14,6,7,.9) 100%)}
+
+/* No tags above it any more, so the head of the card is pure art and the
+   scrim can start later. */
+.c-pvp .card-bg{opacity:.82}
+.c-pvp:hover .card-bg{opacity:.95}
+.c-pvp:has(.card-bg)::after{
+  background:linear-gradient(180deg,rgba(14,6,7,.08) 0%,rgba(14,6,7,.36) 38%,rgba(14,6,7,.92) 100%)}
 
 .big-stat{font:900 clamp(90px,12vw,170px)/.8 var(--display);font-stretch:130%;letter-spacing:-.03em;color:var(--crimson)}
 /* Sits where the dot formation used to, as a watermark rather than a
