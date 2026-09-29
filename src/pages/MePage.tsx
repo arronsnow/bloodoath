@@ -9,7 +9,8 @@ import { startOAuth } from "../lib/oauth";
 import { avatarClass } from "../lib/avatars";
 import ProfileCard from "../components/account/ProfileCard";
 import SignInMethods from "../components/account/SignInMethods";
-import AvailabilityCard, { type Availability } from "../components/account/AvailabilityCard";
+import AvailabilityCard from "../components/account/AvailabilityCard";
+import type { Availability } from "../lib/availability";
 import AccountCard from "../components/account/AccountCard";
 
 interface ProbeResult {

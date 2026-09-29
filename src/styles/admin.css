@@ -41,3 +41,38 @@
   .admin-nav{position:static}
   .admin-nav nav{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;gap:4px;padding-bottom:6px}
 }
+
+/* --- roster ------------------------------------------------------------ */
+.roster{display:grid;gap:22px}
+.admin-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.admin-head h2{margin:0 0 4px}
+.admin-head .field{min-width:210px}
+
+.best-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:100%}
+.best-list li{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.best-list strong{font:650 16.5px/1.3 var(--display);font-stretch:106%}
+
+/* Twenty-four legible hour columns do not fit an admin pane, and a heat grid
+   whose hours cannot be read answers nothing. Scroll rather than squeeze. */
+.heat-scroll{width:100%;overflow-x:auto}
+.heat{border-collapse:collapse;font-size:11.5px;min-width:620px}
+.heat th{color:var(--faint);font-weight:600;padding:0 0 6px;text-align:left;white-space:nowrap}
+.heat th[scope=row]{padding-right:10px;color:var(--muted);font-size:13px}
+.heat td{width:22px;height:26px;text-align:center;border:1px solid var(--line);
+  color:var(--faint);background:var(--panel-2)}
+/* One colour, varied by opacity: a second hue would read as a second meaning,
+   and the only thing being said here is "more people". */
+.heat td.on{background:var(--crimson);color:#fff;border-color:transparent}
+
+.roster-table{width:100%;border-collapse:collapse;font-size:14.5px}
+.roster-table th{text-align:left;color:var(--muted);font-weight:600;padding:8px 14px 8px 0;
+  border-bottom:1px solid var(--line-2);white-space:nowrap}
+.roster-table td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.roster-table td .badge{margin-left:8px}
+.roster-when{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.roster-when .account-fine{display:inline-block;min-width:62px}
+
+@media (max-width:600px){
+  .admin-head{align-items:flex-start}
+  .roster-table{font-size:13.5px}
+}

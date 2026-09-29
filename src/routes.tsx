@@ -34,6 +34,9 @@ export const router = createBrowserRouter([
                 children: [
                   { index: true, lazy: load(() => import("./pages/admin/AdminHome")) },
                   { path: "settings", lazy: load(() => import("./pages/admin/AdminSettings")) },
+                  // Before ":key" in intent, though the router ranks the static
+                  // segment higher regardless of order.
+                  { path: "roster", lazy: load(() => import("./pages/admin/AdminRoster")) },
                   { path: ":key", lazy: load(() => import("./pages/admin/AdminCollection")) },
                 ],
               },
