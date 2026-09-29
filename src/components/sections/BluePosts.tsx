@@ -114,7 +114,10 @@ export default function BluePosts() {
       <div className="wrap">
         <div className="blue-head">
           <h2>
-            <span className="blue-dot" aria-hidden="true" />
+            {/* The Forever mark, not the generic blue dot that used to sit
+                here: every post in this row comes from the Forever forum, and
+                the chip on each card already says "blue post". */}
+            <span className="forever-mark" aria-hidden="true" />
             Straight from Blizzard
           </h2>
           <a

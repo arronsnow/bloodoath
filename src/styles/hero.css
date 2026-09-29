@@ -6,6 +6,11 @@
 .hero-inner{position:relative;z-index:2;min-height:clamp(640px,86svh,880px);display:flex;flex-direction:column;padding:110px 0 40px}
 .hero-text{max-width:min(620px,48%);margin-block:auto}
 .pill{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;padding:7px 14px 7px 8px;border-radius:999px;background:rgba(255,240,235,.07);border:1px solid rgba(255,230,222,.14);backdrop-filter:blur(8px);color:#e9dcd6}
+/* World of Warcraft: Forever's own mark. Sized in em so it tracks whatever
+   text it sits beside, from the hero pill to a section heading. Blizzard's
+   artwork, used the same way the footer uses their trademark. */
+.forever-mark{flex:none;display:inline-block;width:1.45em;height:1.45em;vertical-align:-.32em;
+  background:url("/assets/brand/forever.webp") center/contain no-repeat}
 .pill .dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(227,38,58,.2)}
 .pill .dot::after{content:"";width:7px;height:7px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 12px #ff4d5e;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35}}
@@ -25,7 +30,9 @@
 .hero-launch{padding-top:32px;align-self:center;width:min(560px,100%);display:grid;justify-items:center;gap:22px;text-align:center}
 .hero-launch .cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .countdown{display:grid;gap:12px;width:100%}
-.countdown .label{font:650 clamp(17px,1.5vw,21px)/1.2 var(--display);font-stretch:108%;color:#f4ede8;letter-spacing:.005em;margin-top:4px}
+.countdown .label{font:650 clamp(17px,1.5vw,21px)/1.2 var(--display);font-stretch:108%;color:#f4ede8;letter-spacing:.005em;margin-top:4px;
+  display:inline-flex;align-items:center;gap:9px}
+.countdown .label .forever-mark{vertical-align:0}
 .cd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .cd-cell{background:rgba(20,8,9,.38);border:1px solid rgba(255,230,222,.14);border-radius:var(--r-m);padding:14px 12px 10px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .cd-num{font:800 clamp(26px,2.8vw,40px)/1 var(--display);font-stretch:110%;font-variant-numeric:tabular-nums;display:block}

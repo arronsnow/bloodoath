@@ -8,10 +8,9 @@
   font:750 26px/1.1 var(--display);font-stretch:112%}
 .blue-all{font-size:14px;color:var(--muted);text-decoration:none;white-space:nowrap}
 .blue-all:hover{color:var(--text)}
-/* Blizzard blue, the one place on the site that isn't crimson — it is the
-   whole point of the label. */
-.blue-dot{width:9px;height:9px;border-radius:50%;background:#00a2ff;
-  box-shadow:0 0 10px rgba(0,162,255,.65);flex:none}
+/* The Forever mark sits in the heading now; the chip on each card carries the
+   Blizzard blue that used to be this dot's whole job. */
+.blue-head h2 .forever-mark{vertical-align:0}
 
 .blue-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 

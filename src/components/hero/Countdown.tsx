@@ -20,7 +20,10 @@ export default function Countdown({ value }: { value: CountdownValue }) {
           </div>
         ))}
       </div>
-      <span className="label">{value.live ? hero.countdownLabelLive : hero.countdownLabel}</span>
+      <span className="label">
+        <span className="forever-mark" aria-hidden="true" />
+        {value.live ? hero.countdownLabelLive : hero.countdownLabel}
+      </span>
     </div>
   );
 }

@@ -34,7 +34,9 @@ export default function Hero() {
       <div className="wrap hero-inner">
         <div className="hero-text">
           <span className="pill">
-            <span className="dot" />
+            {/* The game's own mark rather than a generic pulse: the pill names
+                Forever, so it may as well wear it. */}
+            <span className="forever-mark" aria-hidden="true" />
             <span>{countdown.live ? hero.pillLive : hero.pill}</span>
           </span>
           <div className="lockup">
