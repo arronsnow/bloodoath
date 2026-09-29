@@ -120,9 +120,13 @@ async function upsertMember(uid: string, data: Record<string, unknown>) {
   const snap = await ref.get();
   await ref.set(snap.exists ? data : { ...data, joinedAt: FieldValue.serverTimestamp() }, { merge: true });
   // Nothing triggers on this write any more; see syncPublicProfile. The recount
-  // is unconditional rather than create-only: one aggregate read per sign-in is
-  // nothing at guild scale, and it means the count repairs itself rather than
-  // depending on every path that could ever add or remove a member.
+  // is unconditional rather than create-only: one aggregate read is nothing at
+  // guild scale, and it saves reasoning about which paths can add a member.
+  //
+  // Not sufficient on its own, though. ensureMember only runs for a user with
+  // no role claim, so an established member never comes back through here, and
+  // a roster that predates the counter would never be counted at all. The
+  // scheduled sweep below is what actually seeds it.
   await recountMembers();
   await syncPublicProfile(uid);
 }
@@ -742,6 +746,16 @@ async function syncBlue(): Promise<{ count: number; pruned: number; newest: stri
 export const syncBluePostsScheduled = onSchedule({ schedule: "*/30 * * * *", timeZone: "Etc/UTC" }, async () => {
   const r = await syncBlue();
   console.log(`blueposts: synced ${r.count}, pruned ${r.pruned}, newest ${r.newest}`);
+
+  /*
+   * Derived state, swept by a job that is already running every half hour.
+   *
+   * site/stats is written whenever a member is created or deleted, which covers
+   * the future but not the past: the roster that existed before the counter was
+   * written has no create event coming, so without this the strip would read
+   * zero forever. It also repairs the count if any write path is ever missed.
+   */
+  await recountMembers();
 });
 
 /** Same sync on demand, for officers who don't want to wait half an hour. */
