@@ -120,6 +120,13 @@ describe("reading what members already saved", () => {
     expect(days.mon).toEqual([]);
   });
 
+  it("puts a day's windows in chronological order, not entry order", () => {
+    const days = toDays({
+      days: { mon: [{ from: "20:00", to: "23:00" }, { from: "09:00", to: "18:00" }] } as never,
+    });
+    expect(days.mon.map((s) => s.from)).toEqual(["09:00", "20:00"]);
+  });
+
   it("reads an empty or missing availability as nobody being around", () => {
     expect(DAYS.every((d) => toDays(undefined)[d.key].length === 0)).toBe(true);
     expect(DAYS.every((d) => toDays({})[d.key].length === 0)).toBe(true);

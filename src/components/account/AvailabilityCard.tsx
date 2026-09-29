@@ -99,7 +99,11 @@ export default function AvailabilityCard({
       // Only days with windows are stored, so a day nobody set reads as absent
       // rather than as an empty promise.
       const stored: Partial<Record<DayKey, Slot[]>> = {};
-      for (const d of DAYS) if (days[d.key].length) stored[d.key] = days[d.key];
+      for (const d of DAYS) {
+        // Sorted on the way out as well as the way in, so what is stored is
+        // already in the order anybody reading it expects.
+        if (days[d.key].length) stored[d.key] = [...days[d.key]].sort((a, b) => a.from.localeCompare(b.from));
+      }
 
       await setDoc(
         doc(firestore(), "members", uid),

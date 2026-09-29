@@ -160,7 +160,11 @@ const toDays = (a?: Availability): DayMap => {
       if (Array.isArray(slots)) {
         days[d.key] = slots
           .filter((s) => s && typeof s.from === "string" && typeof s.to === "string")
-          .map((s) => ({ from: s.from, to: s.to }));
+          .map((s) => ({ from: s.from, to: s.to }))
+          // Chronological, not the order they happened to be typed in. An
+          // afternoon listed after an evening reads as a mistake on a roster
+          // somebody is scanning for overlap.
+          .sort((a, b) => a.from.localeCompare(b.from));
       }
     }
     return days;
