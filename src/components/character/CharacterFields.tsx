@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useContent } from "../../lib/content";
 
 export interface Declared {
@@ -60,6 +61,12 @@ export const characterProblem = (c: Declared, specsRequired: boolean) => {
  * Classes a race cannot roll are shown greyed rather than hidden: a picker that
  * changes length as you choose is disorienting, and seeing that Tauren have no
  * Warlock is information worth keeping on screen.
+ *
+ * Revealed a step at a time. All four grids at once is thirty icons with no
+ * hierarchy -- races, classes, specs and twelve professions competing for the
+ * same attention. Class appears once a race is chosen, spec once a class is,
+ * and professions stay behind a toggle because they are the one optional
+ * field. It is also the order a character is actually made in.
  */
 export default function CharacterFields({
   value,
@@ -69,6 +76,7 @@ export default function CharacterFields({
   onChange: (next: Declared) => void;
 }) {
   const { join, classes } = useContent();
+  const [showProfessions, setShowProfessions] = useState(value.professions.length > 0);
   const picked = classes.find((c) => c.name === value.className);
   const race = join.races.find((r) => r.name === value.race);
   const allows = (className: string) => !race || race.classes.includes(className);
@@ -126,9 +134,10 @@ export default function CharacterFields({
         </div>
       </div>
 
+      {race && (
       <div className="field full">
         Class
-        {race && <span className="account-fine"> {race.classes.length} available to {race.name}</span>}
+        <span className="account-fine"> {race.classes.length} available to {race.name}</span>
         <div className="pick-grid">
           {classes.map((c) => {
             const allowed = allows(c.name);
@@ -149,6 +158,7 @@ export default function CharacterFields({
           })}
         </div>
       </div>
+      )}
 
       {picked && picked.specs.length > 0 && (
         <div className="field full">
@@ -172,8 +182,13 @@ export default function CharacterFields({
       )}
 
       <div className="field full">
-        Professions <span className="account-fine">optional</span>
-        <div className="pick-grid">
+        <button type="button" className="linkish disclose" onClick={() => setShowProfessions((v) => !v)}>
+          {showProfessions ? "Hide professions" : "Add professions"}
+          <span className="account-fine">
+            {value.professions.length ? ` ${value.professions.length} chosen` : " optional"}
+          </span>
+        </button>
+        <div className="pick-grid" hidden={!showProfessions}>
           {join.professions.map((p) => (
             <button
               key={p.name}

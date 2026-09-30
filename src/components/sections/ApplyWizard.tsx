@@ -42,6 +42,8 @@ export default function ApplyWizard() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  // Set by Skip: the account still gets made, the character does not.
+  const [skipped, setSkipped] = useState(false);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
 
   /*
@@ -90,10 +92,12 @@ export default function ApplyWizard() {
 
   async function submit() {
     setErr("");
-    const problem = characterProblem();
-    if (problem) {
-      setStep(0);
-      return setErr(problem);
+    if (!skipped) {
+      const problem = characterProblem();
+      if (problem) {
+        setStep(0);
+        return setErr(problem);
+      }
     }
 
     setBusy(true);
@@ -123,9 +127,9 @@ export default function ApplyWizard() {
       const { httpsCallable } = await import("firebase/functions");
       await httpsCallable(functions(), "ensureMember")({});
 
-      await saveCharacter(auth.currentUser!.uid);
+      if (!skipped) await saveCharacter(auth.currentUser!.uid);
       setDone(true);
-      toast("You're on the roster.");
+      toast(skipped ? "Account created." : "You're on the roster.");
     } catch (e) {
       setErr(friendly(e));
     } finally {
@@ -137,11 +141,17 @@ export default function ApplyWizard() {
     return (
       <div className="wizard">
         <div className="wstep active result">
-          <h3>You're on the roster.</h3>
+          <h3>{skipped ? "Account created." : "You're on the roster."}</h3>
           <p className="sub">
-            {fullName(character)} the {character.race} {character.className}
-            {character.spec ? ` (${character.spec})` : ""} is written down. You can change any of it from your
-            profile.
+            {skipped ? (
+              <>Your character is still blank. Add it from your profile whenever you have decided.</>
+            ) : (
+              <>
+                {fullName(character)} the {character.race} {character.className}
+                {character.spec ? ` (${character.spec})` : ""} is written down. You can change any of it from
+                your profile.
+              </>
+            )}
           </p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <Link className="btn btn-primary" to="/me">
@@ -247,6 +257,7 @@ export default function ApplyWizard() {
           style={{ visibility: step > 0 ? "visible" : "hidden" }}
           onClick={() => {
             setStep(0);
+            setSkipped(false);
             setErr("");
           }}
         >
@@ -255,6 +266,19 @@ export default function ApplyWizard() {
         <span className="err" role="alert">
           {err}
         </span>
+        {step === 0 && (
+          <button
+            className="btn btn-ghost"
+            type="button"
+            onClick={() => {
+              setSkipped(true);
+              setErr("");
+              setStep(1);
+            }}
+          >
+            Skip for now
+          </button>
+        )}
         <button
           className="btn btn-primary"
           type="button"
@@ -264,12 +288,21 @@ export default function ApplyWizard() {
               const problem = characterProblem();
               if (problem) return setErr(problem);
               setErr("");
+              setSkipped(false);
               return setStep(1);
             }
             void submit();
           }}
         >
-          {busy ? "Saving…" : step === 0 ? "Continue" : signedIn ? "Save character" : "Create account"}
+          {busy
+            ? "Saving…"
+            : step === 0
+              ? "Continue"
+              : skipped
+                ? "Create account"
+                : signedIn
+                  ? "Save character"
+                  : "Create account"}
         </button>
       </div>
     </div>
