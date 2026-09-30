@@ -1,5 +1,5 @@
 /* Final CTA */
-.final{padding:104px 0 120px}
+.final{padding:clamp(52px,5.4vw,76px) 0 clamp(72px,7vw,104px)}
 /* Bottom-weighted, not centred. Centring left only 21px of slack because the
    copy nearly fills the card, so it read as sitting high; anchoring it to the
    foot and giving the card more height lets the scene breathe above it. */

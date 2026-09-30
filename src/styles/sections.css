@@ -16,7 +16,7 @@ section{padding:120px 0}
  * paddingTop:0 and lean on the previous one's bottom padding, which is fine in
  * a single column and looks broken the moment each has its own edge.
  */
-.strip ~ section{padding:104px 0;background:var(--bg-lift)}
+.strip ~ section{padding:clamp(52px,5.4vw,76px) 0;background:var(--bg-lift)}
 .strip ~ section:nth-of-type(even){background:var(--bg)}
 /* A hairline at each seam. Two tones this close can read as a rendering
    artifact; a line says it was meant. */
