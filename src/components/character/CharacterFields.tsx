@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useContent } from "../../lib/content";
+import type { Gender } from "../../types/guild";
 
 export interface Declared {
   firstName: string;
   lastName: string;
   race: string;
+  gender: Gender;
   className: string;
   spec: string;
   professions: string[];
@@ -14,6 +16,7 @@ export const blankCharacter: Declared = {
   firstName: "",
   lastName: "",
   race: "",
+  gender: "male",
   className: "",
   spec: "",
   professions: [],
@@ -33,6 +36,8 @@ export const toDeclared = (raw: unknown): Declared => {
     firstName: str(c.firstName) || str(c.name),
     lastName: str(c.lastName),
     race: str(c.race),
+    // Records written before the portraits came in pairs have no gender.
+    gender: c.gender === "female" ? "female" : "male",
     className: str(c.className),
     spec: str(c.spec),
     professions: Array.isArray(c.professions) ? c.professions.filter((p) => typeof p === "string") : [],
@@ -153,21 +158,38 @@ export default function CharacterFields({
         {tab === "race" && (
           <div className="pick-grid">
             {join.races.map((r) => (
-              <button
-                key={r.name}
-                type="button"
-                className={value.race === r.name ? "pick on" : "pick"}
-                aria-pressed={value.race === r.name}
-                onClick={() => {
-                  // A class the new race cannot roll goes with the old race.
-                  const keeps = !value.className || r.classes.includes(value.className);
-                  onChange({ ...value, race: r.name, ...(keeps ? {} : { className: "", spec: "" }) });
-                  setTab("class");
-                }}
-              >
-                <img src={r.icon} alt="" loading="lazy" />
+              /*
+               * One name under two portraits. The race is the choice; which of
+               * the pair you click sets the gender with it, so it is one
+               * decision rather than a race picker followed by a radio.
+               */
+              <div className={`pick pair${value.race === r.name ? " on" : ""}`} key={r.name}>
+                <span className="pair-arts">
+                  {(["male", "female"] as Gender[]).map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      className={value.race === r.name && value.gender === g ? "pair-half on" : "pair-half"}
+                      aria-pressed={value.race === r.name && value.gender === g}
+                      title={`${g === "male" ? "Male" : "Female"} ${r.name}`}
+                      onClick={() => {
+                        // A class the new race cannot roll goes with the old race.
+                        const keeps = !value.className || r.classes.includes(value.className);
+                        onChange({
+                          ...value,
+                          race: r.name,
+                          gender: g,
+                          ...(keeps ? {} : { className: "", spec: "" }),
+                        });
+                        setTab("class");
+                      }}
+                    >
+                      <img src={r.icons[g]} alt="" loading="lazy" />
+                    </button>
+                  ))}
+                </span>
                 <span>{r.name}</span>
-              </button>
+              </div>
             ))}
           </div>
         )}

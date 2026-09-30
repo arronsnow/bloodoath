@@ -45,8 +45,9 @@ export default function CharacterCard({ uid, character }: { uid: string; charact
   const storedClass = classes.find((c) => c.name === stored.className);
   // Race, class and spec only. Professions are still chosen in the editor, but
   // up to twelve of them would swamp the three that say who this character is.
+  const storedRace = join.races.find((r) => r.name === stored.race);
   const chosen = [
-    join.races.find((r) => r.name === stored.race),
+    storedRace && { name: stored.race, icon: storedRace.icons[stored.gender] },
     storedClass,
     storedClass?.specs.find((sp) => sp.name === stored.spec),
   ].filter(Boolean) as { name: string; icon: string }[];

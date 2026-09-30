@@ -54,9 +54,12 @@ export interface RoadmapStep {
   state: RoadmapState;
 }
 
+export type Gender = "male" | "female";
+
 export interface GameRace {
   name: string;
-  icon: string;
+  /** One portrait per gender; the picker shows them as a pair. */
+  icons: Record<Gender, string>;
   /** Class names this race can roll. Drives the greying-out in the picker. */
   classes: string[];
 }

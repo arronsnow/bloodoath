@@ -147,3 +147,21 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson)
    right with Back alone on the left. */
 .wnav{justify-content:flex-start;gap:10px}
 .wnav .err{flex:1;text-align:right}
+
+/* --- race pairs --------------------------------------------------------- */
+/*
+ * Two portraits, one name. The well belongs to the race, and the halves sit
+ * inside it, so the pair reads as a single choice with two faces rather than
+ * as two races that happen to share a caption.
+ */
+.pick.pair{cursor:default;padding:8px 8px 7px}
+.pair-arts{display:flex;gap:5px}
+.pair-half{padding:0;border:0;background:none;cursor:pointer;line-height:0;border-radius:var(--r-s)}
+.pair-half img{width:58px;height:58px;border-radius:var(--r-s);object-fit:cover;display:block;
+  border:2px solid var(--line-2);transition:transform .18s,border-color .18s,box-shadow .18s}
+.pair-half:hover img{transform:scale(1.06);border-color:var(--muted)}
+/* Only the half that was clicked is ringed -- the pair highlights, but the
+   gender still has to be legible at a glance. */
+.pair-half.on img{border-color:var(--crimson);box-shadow:0 0 0 3px rgba(228,11,11,.28)}
+.pair-half:focus-visible{outline:none}
+.pair-half:focus-visible img{outline:2px solid var(--crimson-2);outline-offset:3px}

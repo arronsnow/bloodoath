@@ -42,7 +42,13 @@ export const GUILD_AVATAR: AvatarPreset = {
 export const avatarPresets = (classes: ClassEntry[], races: GameRace[] = []): AvatarPreset[] => [
   GUILD_AVATAR,
   HORDE_AVATAR,
-  ...races.map((r) => ({ key: `race-${r.name}`, src: r.icon, label: r.name })),
+  ...races.flatMap((r) =>
+    (["male", "female"] as const).map((g) => ({
+      key: `race-${r.name}-${g}`,
+      src: r.icons[g],
+      label: r.name,
+    })),
+  ),
   ...classes.map((c) => ({ key: `class-${c.name}`, src: c.icon, label: c.name })),
   // Specs last: there are 28 of them, and somebody scanning for their class
   // should not have to wade through every spec of every other one first. The
