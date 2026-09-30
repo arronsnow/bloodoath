@@ -61,9 +61,15 @@ export interface GameRace {
   classes: string[];
 }
 
+export interface Profession {
+  name: string;
+  icon: string;
+}
+
 export interface ClassSpec {
   name: string;
   role: Role;
+  icon: string;
   status: ClassStatus;
 }
 
@@ -121,7 +127,7 @@ export interface Guild {
     races: GameRace[];
     roles: string[];
     focus: string[];
-    professions: string[];
+    professions: Profession[];
   };
   faqSection: { heading: string; intro: string };
   faq: FaqItem[];

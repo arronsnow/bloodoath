@@ -184,22 +184,25 @@
         "Melee"
       ],
       "status": "open",
-      "icon": "/assets/icons/warrior.webp",
+      "icon": "/assets/icons/classes/warrior.webp",
       "specs": [
         {
           "name": "Arms",
           "role": "Melee",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/warrior-arms.webp"
         },
         {
           "name": "Fury",
           "role": "Melee",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/warrior-fury.webp"
         },
         {
           "name": "Protection",
           "role": "Tank",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/warrior-prot.webp"
         }
       ]
     },
@@ -212,22 +215,25 @@
         "Ranged"
       ],
       "status": "open",
-      "icon": "/assets/icons/shaman.webp",
+      "icon": "/assets/icons/classes/shaman.webp",
       "specs": [
         {
           "name": "Elemental",
           "role": "Ranged",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/shaman-elemental.webp"
         },
         {
           "name": "Enhancement",
           "role": "Melee",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/shaman-enhancement.webp"
         },
         {
           "name": "Restoration",
           "role": "Healer",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/shaman-resto.webp"
         }
       ]
     },
@@ -239,22 +245,25 @@
         "Ranged"
       ],
       "status": "open",
-      "icon": "/assets/icons/priest.webp",
+      "icon": "/assets/icons/classes/priest.webp",
       "specs": [
         {
           "name": "Shadow",
           "role": "Ranged",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/priest-shadow.webp"
         },
         {
           "name": "Discipline",
           "role": "Healer",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/priest-disc.webp"
         },
         {
           "name": "Holy",
           "role": "Healer",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/priest-holy.webp"
         }
       ]
     },
@@ -267,22 +276,25 @@
         "Melee"
       ],
       "status": "open",
-      "icon": "/assets/icons/paladin.webp",
+      "icon": "/assets/icons/classes/paladin.webp",
       "specs": [
         {
           "name": "Retribution",
           "role": "Melee",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/paladin-ret.webp"
         },
         {
           "name": "Protection",
           "role": "Tank",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/paladin-prot.webp"
         },
         {
           "name": "Holy",
           "role": "Healer",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/paladin-holy.webp"
         }
       ]
     },
@@ -296,27 +308,31 @@
         "Ranged"
       ],
       "status": "open",
-      "icon": "/assets/icons/druid.webp",
+      "icon": "/assets/icons/classes/druid.webp",
       "specs": [
         {
           "name": "Balance",
           "role": "Ranged",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/druid-balance.webp"
         },
         {
           "name": "Feral DPS",
           "role": "Melee",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/druid-feral-kitty.webp"
         },
         {
           "name": "Feral Tank",
           "role": "Tank",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/druid-feral-tank.webp"
         },
         {
           "name": "Restoration",
           "role": "Healer",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/druid-reto.webp"
         }
       ]
     },
@@ -327,22 +343,25 @@
         "Ranged"
       ],
       "status": "open",
-      "icon": "/assets/icons/mage.webp",
+      "icon": "/assets/icons/classes/mage.webp",
       "specs": [
         {
           "name": "Arcane",
           "role": "Ranged",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/mage-arcane.webp"
         },
         {
           "name": "Fire",
           "role": "Ranged",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/mage-fire.webp"
         },
         {
           "name": "Frost",
           "role": "Ranged",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/mage-frost.webp"
         }
       ]
     },
@@ -353,22 +372,25 @@
         "Ranged"
       ],
       "status": "open",
-      "icon": "/assets/icons/warlock.webp",
+      "icon": "/assets/icons/classes/warlock.webp",
       "specs": [
         {
           "name": "Affliction",
           "role": "Ranged",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/warlock-affliction.webp"
         },
         {
           "name": "Demonology",
           "role": "Ranged",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/warlock-demonology.webp"
         },
         {
           "name": "Destruction",
           "role": "Ranged",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/warlock-destruction.webp"
         }
       ]
     },
@@ -379,17 +401,25 @@
         "Ranged"
       ],
       "status": "open",
-      "icon": "/assets/icons/hunter.webp",
+      "icon": "/assets/icons/classes/hunter.webp",
       "specs": [
         {
           "name": "Beast Mastery",
           "role": "Ranged",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/hunter-bm.webp"
         },
         {
           "name": "Marksmanship",
           "role": "Ranged",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/hunter-marks.webp"
+        },
+        {
+          "name": "Survival",
+          "role": "Ranged",
+          "status": "open",
+          "icon": "/assets/icons/specs/hunter-survival.webp"
         }
       ]
     },
@@ -400,22 +430,25 @@
         "Melee"
       ],
       "status": "open",
-      "icon": "/assets/icons/rogue.webp",
+      "icon": "/assets/icons/classes/rogue.webp",
       "specs": [
         {
           "name": "Assassination",
           "role": "Melee",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/rogue-assissination.webp"
         },
         {
           "name": "Combat",
           "role": "Melee",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/rogue-combat.webp"
         },
         {
           "name": "Subtlety",
           "role": "Melee",
-          "status": "open"
+          "status": "open",
+          "icon": "/assets/icons/specs/rogue-subtlety.webp"
         }
       ]
     }
@@ -465,7 +498,7 @@
     "races": [
       {
         "name": "Orc",
-        "icon": "/assets/icons/orc.webp",
+        "icon": "/assets/icons/races/orc.webp",
         "classes": [
           "Warrior",
           "Shaman",
@@ -477,7 +510,7 @@
       },
       {
         "name": "Troll",
-        "icon": "/assets/icons/troll.webp",
+        "icon": "/assets/icons/races/troll.webp",
         "classes": [
           "Warrior",
           "Shaman",
@@ -490,7 +523,7 @@
       },
       {
         "name": "Tauren",
-        "icon": "/assets/icons/tauren.webp",
+        "icon": "/assets/icons/races/tauren.webp",
         "classes": [
           "Warrior",
           "Shaman",
@@ -500,7 +533,7 @@
       },
       {
         "name": "Undead",
-        "icon": "/assets/icons/undead.webp",
+        "icon": "/assets/icons/races/undead.webp",
         "classes": [
           "Warrior",
           "Priest",
@@ -512,7 +545,7 @@
       },
       {
         "name": "Skyborne",
-        "icon": "/assets/icons/skyborne.webp",
+        "icon": "/assets/icons/races/skyborne.webp",
         "classes": [
           "Warrior",
           "Shaman",
@@ -537,18 +570,54 @@
       "Social"
     ],
     "professions": [
-      "Alchemy",
-      "Blacksmithing",
-      "Enchanting",
-      "Engineering",
-      "Herbalism",
-      "Leatherworking",
-      "Mining",
-      "Skinning",
-      "Tailoring",
-      "Cooking",
-      "First Aid",
-      "Fishing"
+      {
+        "name": "Alchemy",
+        "icon": "/assets/icons/professions/alchemy.webp"
+      },
+      {
+        "name": "Blacksmithing",
+        "icon": "/assets/icons/professions/blacksmithing.webp"
+      },
+      {
+        "name": "Enchanting",
+        "icon": "/assets/icons/professions/enchanting.webp"
+      },
+      {
+        "name": "Engineering",
+        "icon": "/assets/icons/professions/engineering.webp"
+      },
+      {
+        "name": "Herbalism",
+        "icon": "/assets/icons/professions/herbalism.webp"
+      },
+      {
+        "name": "Leatherworking",
+        "icon": "/assets/icons/professions/leatherworking.webp"
+      },
+      {
+        "name": "Mining",
+        "icon": "/assets/icons/professions/mining.webp"
+      },
+      {
+        "name": "Skinning",
+        "icon": "/assets/icons/professions/skinning.webp"
+      },
+      {
+        "name": "Tailoring",
+        "icon": "/assets/icons/professions/tailoring.webp"
+      },
+      {
+        "name": "Cooking",
+        "icon": "/assets/icons/professions/cooking.webp"
+      },
+      {
+        "name": "First Aid",
+        "icon": "/assets/icons/professions/first-aid.webp"
+      },
+      {
+        "name": "Fishing",
+        "icon": "/assets/icons/professions/fishing.webp"
+      }
     ]
   },
   "faqSection": {

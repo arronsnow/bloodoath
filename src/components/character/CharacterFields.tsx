@@ -153,17 +153,19 @@ export default function CharacterFields({
       {picked && picked.specs.length > 0 && (
         <div className="field full">
           Spec
-          <div className="seg">
+          <div className="pick-grid">
             {picked.specs.map((s) => (
-              <label key={s.name}>
-                <input
-                  type="radio"
-                  name="declared-spec"
-                  checked={value.spec === s.name}
-                  onChange={() => set("spec", s.name)}
-                />
+              <button
+                key={s.name}
+                type="button"
+                className={value.spec === s.name ? "pick on" : "pick"}
+                aria-pressed={value.spec === s.name}
+                title={`${s.name} · ${s.role}`}
+                onClick={() => set("spec", s.name)}
+              >
+                <img src={s.icon} alt="" loading="lazy" />
                 <span>{s.name}</span>
-              </label>
+              </button>
             ))}
           </div>
         </div>
@@ -171,23 +173,25 @@ export default function CharacterFields({
 
       <div className="field full">
         Professions <span className="account-fine">optional</span>
-        <div className="seg seg-tight">
+        <div className="pick-grid">
           {join.professions.map((p) => (
-            <label key={p}>
-              <input
-                type="checkbox"
-                checked={value.professions.includes(p)}
-                onChange={() =>
-                  set(
-                    "professions",
-                    value.professions.includes(p)
-                      ? value.professions.filter((x) => x !== p)
-                      : [...value.professions, p],
-                  )
-                }
-              />
-              <span>{p}</span>
-            </label>
+            <button
+              key={p.name}
+              type="button"
+              className={value.professions.includes(p.name) ? "pick on" : "pick"}
+              aria-pressed={value.professions.includes(p.name)}
+              onClick={() =>
+                set(
+                  "professions",
+                  value.professions.includes(p.name)
+                    ? value.professions.filter((x) => x !== p.name)
+                    : [...value.professions, p.name],
+                )
+              }
+            >
+              <img src={p.icon} alt="" loading="lazy" />
+              <span>{p.name}</span>
+            </button>
           ))}
         </div>
       </div>

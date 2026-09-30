@@ -50,6 +50,7 @@ export default function Recruiting() {
                       key={s.name}
                       title={`${s.name} — ${s.role} — ${STATUS_LABEL[s.status]}`}
                     >
+                      <img src={s.icon} alt="" loading="lazy" />
                       {s.name}
                     </span>
                   ))}
