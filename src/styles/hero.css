@@ -1,11 +1,23 @@
 /* ---------- Hero (always dark) ---------- */
 .hero{position:relative;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#0e0607;color:#f4ede8;isolation:isolate}
-#shader{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+/*
+ * The blood mist drifts over the slab, not under it.
+ *
+ * At z-index -2 it sat beneath the scenes and beneath the canted slab, which
+ * meant adding that slab quietly wiped it out down the whole left side --
+ * exactly where the mist was densest. It sits above the slab now, below the
+ * copy, so it reads as atmosphere in front of the artwork.
+ *
+ * Half strength because that position also puts it in front of the scenes,
+ * where at full opacity it buried Orgrimmar entirely. At .5 the mist drifts
+ * over the slab and the scene still reads through it.
+ */
+#shader{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:.5}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:
   linear-gradient(180deg,rgba(14,6,7,.55) 0%,rgba(14,6,7,0) 30%,rgba(14,6,7,0) 55%,var(--bg) 100%);}
 /*
- * Sits above the scenes (z-index 1) and below the copy (2), and later in the
- * DOM than .hero-media so it wins the tie.
+ * Sits above the scenes (z-index 1), below the mist (2) and the copy (3), and
+ * later in the DOM than .hero-media so it wins the tie.
  *
  * The edge is cut rather than faded. A soft gradient here read as a smudge
  * over the artwork; a straight canted edge reads as a deliberate device, and
@@ -21,7 +33,7 @@
 .hero-slab::after{content:"";position:absolute;inset:0;
   background:linear-gradient(104deg,transparent calc(100% - 2px),rgba(228,11,11,.5) 100%)}
 
-.hero-inner{position:relative;z-index:2;min-height:clamp(640px,86svh,880px);display:flex;flex-direction:column;padding:110px 0 40px}
+.hero-inner{position:relative;z-index:3;min-height:clamp(640px,86svh,880px);display:flex;flex-direction:column;padding:110px 0 40px}
 .hero-text{max-width:min(620px,48%);margin-block:auto}
 .pill{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;padding:7px 14px 7px 8px;border-radius:999px;background:rgba(255,240,235,.07);border:1px solid rgba(255,230,222,.14);backdrop-filter:blur(8px);color:#e9dcd6}
 /* World of Warcraft: Forever's own mark. Sized in em so it tracks whatever
