@@ -12,4 +12,5 @@
   linear-gradient(180deg,rgba(228,11,11,.12),transparent 50%)}
 .final-card h2{font-size:clamp(44px,8vw,120px);max-width:10ch}
 .final-card p{color:#cdbdb7;max-width:30em;font-size:18px;margin:22px 0 30px}
-.final-card .btn-ghost{background:rgba(255,240,235,.06);border-color:rgba(255,230,222,.18);color:#f4ede8}
+.final-card .btn-ghost{background:rgba(255,240,235,.06);
+  box-shadow:0 0 0 1px rgba(255,230,222,.22) inset;color:#f4ede8}

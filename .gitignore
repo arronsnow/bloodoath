@@ -12,3 +12,6 @@ public/assets/
 
 .env.local
 functions/.env
+
+# Arron's drop-off point for reference art. Not part of the build.
+ideas/

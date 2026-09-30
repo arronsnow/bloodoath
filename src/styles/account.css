@@ -245,8 +245,10 @@
    of it rather than floating beside the middle of two lines. */
 .danger-row{align-items:flex-start}
 .danger-row .account-fine{white-space:normal;overflow:visible;max-width:46ch}
-.btn-danger{border-color:rgba(200,44,60,.45);color:var(--crimson-2)}
-.btn-danger:hover:not(:disabled){background:rgba(200,44,60,.12);border-color:var(--crimson-2)}
+/* Inset shadow, not a border: clip-path cuts a border off at the cant. */
+.btn-danger{box-shadow:0 0 0 1px rgba(200,44,60,.5) inset;color:var(--crimson-2)}
+.btn-danger:hover:not(:disabled){background:rgba(200,44,60,.12);
+  box-shadow:0 0 0 1px var(--crimson-2) inset}
 
 /* --- public profile ----------------------------------------------------- */
 .profile-public{justify-items:center;text-align:center;gap:12px}

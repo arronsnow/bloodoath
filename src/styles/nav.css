@@ -14,11 +14,33 @@
    the palette, which the provider listens for on its own. */
 .nav-signin{white-space:nowrap}
 kbd{font:500 11.5px/1 var(--body);border:1px solid var(--line-2);border-radius:6px;padding:4px 6px;color:var(--muted);background:var(--panel)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font:600 14.5px/1 var(--body);padding:12px 18px;border-radius:999px;border:0;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s}
-.btn:active{transform:scale(.97)}
-.btn-primary{background:var(--crimson);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 8px 30px -8px rgba(228,11,11,.6)}
-.btn-primary:hover{background:var(--crimson-2)}
-.btn-ghost{background:var(--panel);border:1px solid var(--line-2)}
-.btn-ghost:hover{background:var(--panel-2)}
-.btn-lg{padding:16px 24px;font-size:16px}
+/*
+ * Canted, not rounded.
+ *
+ * Every surface being the same pill is what made the chrome look like a
+ * component library rather than this guild. The wordmark is all diagonal cuts,
+ * the guild mark is a blade and the hero slab already leans -- the buttons
+ * lean with them now. The angle is the same 12deg the hero uses.
+ *
+ * clip-path rather than skew: the label stays upright, so no counter-skewed
+ * wrapper is needed inside every button in the codebase. It does clip
+ * box-shadow, so the glow is a drop-shadow filter, which follows the clipped
+ * shape instead of being cut off at it.
+ */
+.btn{--cant:10px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+  font:650 14.5px/1 var(--body);letter-spacing:.01em;padding:13px 22px;border:0;cursor:pointer;
+  clip-path:polygon(var(--cant) 0,100% 0,calc(100% - var(--cant)) 100%,0 100%);
+  transition:transform .15s,background .2s,filter .2s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--crimson);color:#fff;
+  filter:drop-shadow(0 6px 18px rgba(228,11,11,.45))}
+.btn-primary:hover{background:var(--crimson-2);filter:drop-shadow(0 8px 24px rgba(228,11,11,.6))}
+/* A drawn edge rather than a border, which clip-path would cut through. */
+.btn-ghost{background:var(--panel-2);
+  box-shadow:0 0 0 1px var(--line-2) inset}
+.btn-ghost:hover{background:var(--panel);box-shadow:0 0 0 1px var(--muted) inset}
+/* Focus has to sit outside the clip to be visible at all. */
+.btn:focus-visible{outline:2px solid var(--crimson-2);outline-offset:3px}
+.btn-lg{--cant:13px;padding:17px 30px;font-size:16px}
 .menu-btn{display:none;background:none;border:1px solid var(--line-2);border-radius:999px;width:40px;height:40px;cursor:pointer}
