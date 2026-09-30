@@ -34,7 +34,11 @@
 @keyframes pulse{50%{opacity:.35}}
 /* Sized by width now that it is artwork rather than type. The cap keeps it
    from outgrowing the hero column on a wide screen. */
-.lockup{margin:22px 0 0;display:block;max-width:min(560px,86%)}
+.hero-brand{margin:22px 0 0;width:min(560px,86%)}
+/* Centred on the wordmark, not on the text column, which is wider. Block-level
+   flex rather than inline-flex: auto margins do not centre an inline box. */
+.hero-brand .pill{display:flex;width:max-content;margin:18px auto 0}
+.lockup{margin:0;display:block}
 /* A soft shadow, not an outline. The outlined artwork carried its own
    separation; this one does not, and the red half sits over a pink sky where
    it needs some. Diffuse enough to read as depth rather than a stroke. */

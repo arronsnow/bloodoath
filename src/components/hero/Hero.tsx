@@ -38,18 +38,22 @@ export default function Hero() {
 
       <div className="wrap hero-inner">
         <div className="hero-text">
-          <span className="pill">
-            {/* The game's own mark rather than a generic pulse: the pill names
-                Forever, so it may as well wear it. */}
-            <span className="forever-mark" aria-hidden="true" />
-            <span>{countdown.live ? hero.pillLive : hero.pill}</span>
-          </span>
-          {/* The guild's own wordmark. This replaced a variable-font lockup
-              whose letters expanded on load and widened toward the cursor --
-              a nice effect, but not the mark the guild actually uses. */}
-          <h1 className="lockup">
-            <img src="/assets/brand/blood-oath-word.webp" alt="Blood Oath" />
-          </h1>
+          {/* Wordmark and pill are one block so the pill can centre on the
+              artwork rather than on the wider text column it sits in. */}
+          <div className="hero-brand">
+            {/* The guild's own wordmark. This replaced a variable-font lockup
+                whose letters expanded on load and widened toward the cursor --
+                a nice effect, but not the mark the guild actually uses. */}
+            <h1 className="lockup">
+              <img src="/assets/brand/blood-oath-word.webp" alt="Blood Oath" />
+            </h1>
+            <span className="pill">
+              {/* The game's own mark rather than a generic pulse: the pill
+                  names Forever, so it may as well wear it. */}
+              <span className="forever-mark" aria-hidden="true" />
+              <span>{countdown.live ? hero.pillLive : hero.pill}</span>
+            </span>
+          </div>
           <p className="hero-lede">{hero.lede}</p>
         </div>
 

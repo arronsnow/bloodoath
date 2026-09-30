@@ -1,5 +1,14 @@
 /* ---------- Sections ---------- */
 section{padding:120px 0}
+/*
+ * Everything below the status strip sits on a lifted background.
+ *
+ * The hero, the strip and the body were all within a few points of each other,
+ * so the page read as one unbroken dark field from the header down. Lifting
+ * the content band gives the hero an edge to end on and the footer one to
+ * start from, without leaving the dark theme.
+ */
+.strip ~ section{background:var(--bg-lift)}
 /* One column. The standfirst that used to sit opposite the heading is gone, so
    the heading runs the full width instead of being boxed into half of it. */
 .sec-head{margin-bottom:56px}
