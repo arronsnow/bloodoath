@@ -3,7 +3,7 @@ import { useContent } from "../../lib/content";
 export default function Faq() {
   const { faqSection, faq } = useContent();
   return (
-    <section id="faq" style={{ paddingTop: 0 }}>
+    <section id="faq">
       <div className="wrap">
         <div className="sec-head">
           <h2>{faqSection.heading}</h2>

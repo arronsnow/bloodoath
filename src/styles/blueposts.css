@@ -2,7 +2,7 @@
    top of the page. Their words, their pictures where they have them, always
    linking back; the chip and the blue dot keep it plainly sourced rather than
    passing for the guild's own news. */
-.blue{padding:64px 0 8px}
+/* Padding comes from the banded rule in sections.css now. */
 .blue-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
 .blue-head h2{margin:0;display:flex;align-items:center;gap:11px;
   font:750 26px/1.1 var(--display);font-stretch:112%}
@@ -47,7 +47,6 @@
   .blue-card:last-child:nth-child(odd) .blue-shot{aspect-ratio:21/9}
 }
 @media (max-width:600px){
-  .blue{padding-top:44px}
   .blue-head h2{font-size:22px}
   .blue-grid{grid-template-columns:1fr}
   .blue-card:last-child:nth-child(odd) .blue-shot{aspect-ratio:16/9}

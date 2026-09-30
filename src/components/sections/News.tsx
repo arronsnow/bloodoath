@@ -6,7 +6,7 @@ export default function News() {
   const toast = useToast();
 
   return (
-    <section id="news" style={{ paddingTop: 0 }}>
+    <section id="news">
       <div className="wrap">
         <div className="sec-head">
           <h2>{newsSection.heading}</h2>

@@ -12,7 +12,7 @@ function Check() {
 export default function Join() {
   const { join } = useContent();
   return (
-    <section id="join" style={{ paddingTop: 0 }}>
+    <section id="join">
       <div className="wrap join">
         <div className="join-copy">
           <h2>{join.heading}</h2>

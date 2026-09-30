@@ -1,14 +1,27 @@
 /* ---------- Sections ---------- */
 section{padding:120px 0}
 /*
- * Everything below the status strip sits on a lifted background.
+ * Alternating bands below the status strip.
  *
- * The hero, the strip and the body were all within a few points of each other,
- * so the page read as one unbroken dark field from the header down. Lifting
- * the content band gives the hero an edge to end on and the footer one to
- * start from, without leaving the dark theme.
+ * The hero, the strip and the body were within a few points of each other, so
+ * the page read as one unbroken dark field. Alternating gives it a pulse and
+ * makes each section read as its own chapter.
+ *
+ * The hero, the strip and the closing CTA are all divs, so the seven sections
+ * here alternate cleanly on nth-of-type: Blizzard lifted, Programs dark,
+ * Roadmap lifted, Recruiting dark, News lifted, Join dark, FAQ lifted -- and
+ * the closing CTA lands dark against the FAQ on body background.
+ *
+ * Symmetric padding is not optional here. These sections used to carry
+ * paddingTop:0 and lean on the previous one's bottom padding, which is fine in
+ * a single column and looks broken the moment each has its own edge.
  */
-.strip ~ section{background:var(--bg-lift)}
+.strip ~ section{padding:104px 0;background:var(--bg-lift)}
+.strip ~ section:nth-of-type(even){background:var(--bg)}
+/* A hairline at each seam. Two tones this close can read as a rendering
+   artifact; a line says it was meant. */
+.strip ~ section + section{border-top:1px solid var(--line)}
+.final{border-top:1px solid var(--line)}
 /* One column. The standfirst that used to sit opposite the heading is gone, so
    the heading runs the full width instead of being boxed into half of it. */
 .sec-head{margin-bottom:56px}

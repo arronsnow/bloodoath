@@ -7,7 +7,7 @@ export default function Recruiting() {
   const [role, setRole] = useState<Role | "All">("All");
 
   return (
-    <section id="recruiting" style={{ paddingTop: 0 }}>
+    <section id="recruiting">
       <div className="wrap">
         <div className="sec-head">
           <h2>{recruiting.heading}</h2>

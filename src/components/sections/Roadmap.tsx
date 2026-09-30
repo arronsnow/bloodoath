@@ -26,7 +26,7 @@ export default function Roadmap() {
   }, []);
 
   return (
-    <section id="roadmap" style={{ paddingTop: 0 }}>
+    <section id="roadmap">
       <div className="wrap">
         <div className="sec-head">
           <h2>{roadmapSection.heading}</h2>
