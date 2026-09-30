@@ -15,7 +15,6 @@ export default function Programs() {
       <div className="wrap">
         <div className="sec-head">
           <h2>{programs.heading}</h2>
-          <p>{programs.intro}</p>
         </div>
         <div className="bento">
           {programs.cards.map((c) => (

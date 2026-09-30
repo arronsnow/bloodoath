@@ -11,7 +11,6 @@ export default function Recruiting() {
       <div className="wrap">
         <div className="sec-head">
           <h2>{recruiting.heading}</h2>
-          <p>{recruiting.intro}</p>
         </div>
         <div className="filters" role="group" aria-label="Filter by role">
           {recruiting.filters.map((f) => (

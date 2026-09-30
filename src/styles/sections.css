@@ -1,5 +1,6 @@
 /* ---------- Sections ---------- */
 section{padding:120px 0}
-.sec-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:56px}
+/* One column. The standfirst that used to sit opposite the heading is gone, so
+   the heading runs the full width instead of being boxed into half of it. */
+.sec-head{margin-bottom:56px}
 h2{margin:0;font:800 clamp(38px,5.4vw,76px)/.95 var(--display);font-stretch:118%;letter-spacing:-.02em}
-.sec-head p{margin:0;color:var(--muted);font-size:18px;max-width:32em;justify-self:end}

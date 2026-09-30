@@ -30,7 +30,6 @@ export default function Roadmap() {
       <div className="wrap">
         <div className="sec-head">
           <h2>{roadmapSection.heading}</h2>
-          <p>{roadmapSection.intro}</p>
         </div>
         <div className="timeline" ref={timelineRef}>
           <div className="fill" style={{ "--p": filled ? `${pct}%` : "0%" } as React.CSSProperties} />

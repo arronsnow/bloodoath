@@ -10,7 +10,6 @@ export default function News() {
       <div className="wrap">
         <div className="sec-head">
           <h2>{newsSection.heading}</h2>
-          <p>{newsSection.intro}</p>
         </div>
         <div className="news">
           {news.map((n, i) => (

@@ -7,7 +7,6 @@ export default function Faq() {
       <div className="wrap">
         <div className="sec-head">
           <h2>{faqSection.heading}</h2>
-          <p>{faqSection.intro}</p>
         </div>
         <div className="faq">
           {faq.map(([q, a]) => (
