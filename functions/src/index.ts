@@ -898,6 +898,29 @@ export const updateProfile = onCall(async (req) => {
   if (!Object.keys(patch).length) throw new HttpsError("invalid-argument", "Nothing to change.");
 
   await db.doc(`members/${uid}`).set(patch, { merge: true });
+
+  /*
+   * Keep the auth profile in step with the member document.
+   *
+   * They had drifted: the header reads the member doc and the account chip
+   * reads the auth user, so renaming yourself showed two different names on
+   * the same page. The auth record is also what a provider hands back and what
+   * some emails use, so it is not a copy that can be left stale.
+   */
+  const authPatch: { displayName?: string; photoURL?: string | null } = {};
+  if (typeof patch.displayName === "string") authPatch.displayName = patch.displayName;
+  // A preset path like /assets/... is not a URL the auth record accepts, so
+  // only real uploads and removals go through to it.
+  if ("photoURL" in patch) {
+    const url = patch.photoURL;
+    if (url === null || (typeof url === "string" && /^https?:\/\//.test(url))) {
+      authPatch.photoURL = (url as string | null) ?? null;
+    }
+  }
+  if (Object.keys(authPatch).length) {
+    await auth.updateUser(uid, authPatch).catch((e) => console.warn("updateProfile: auth", e?.message));
+  }
+
   await syncPublicProfile(uid);
   return patch;
 });

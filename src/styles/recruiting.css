@@ -9,7 +9,11 @@
 .class-card.dim{opacity:.22;filter:grayscale(1);transform:scale(.98)}
 .class-card::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:var(--c);opacity:.14;filter:blur(24px)}
 .class-card .top{display:flex;align-items:center;gap:16px}
-.class-icon{width:64px;height:64px;flex:none;border-radius:50%;box-shadow:0 0 0 3px color-mix(in oklab,var(--c) 30%,transparent),0 10px 28px -10px var(--c);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+/* Square, like the pickers. The class art is square and full-bleed, so a
+   circle was cropping its corners; the class-coloured ring follows the new
+   shape. The blurred bloom behind the card stays round -- it is a glow, not a
+   frame, and a rounded rectangle of blur reads as a box. */
+.class-icon{width:64px;height:64px;flex:none;border-radius:var(--r-m);box-shadow:0 0 0 3px color-mix(in oklab,var(--c) 30%,transparent),0 10px 28px -10px var(--c);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .class-card:hover .class-icon{transform:rotate(-8deg) scale(1.06)}
 .class-name{display:flex;flex:1;justify-content:space-between;align-items:center;gap:10px;min-width:0}
 .class-card h3{margin:0;font:750 22px/1 var(--display);font-stretch:115%}

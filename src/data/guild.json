@@ -266,23 +266,23 @@
         "Healer",
         "Melee"
       ],
-      "status": "limited",
+      "status": "open",
       "icon": "/assets/icons/paladin.webp",
       "specs": [
         {
           "name": "Retribution",
           "role": "Melee",
-          "status": "limited"
+          "status": "open"
         },
         {
           "name": "Protection",
           "role": "Tank",
-          "status": "limited"
+          "status": "open"
         },
         {
           "name": "Holy",
           "role": "Healer",
-          "status": "limited"
+          "status": "open"
         }
       ]
     },
@@ -295,28 +295,28 @@
         "Melee",
         "Ranged"
       ],
-      "status": "limited",
+      "status": "open",
       "icon": "/assets/icons/druid.webp",
       "specs": [
         {
           "name": "Balance",
           "role": "Ranged",
-          "status": "limited"
+          "status": "open"
         },
         {
           "name": "Feral DPS",
           "role": "Melee",
-          "status": "limited"
+          "status": "open"
         },
         {
           "name": "Feral Tank",
           "role": "Tank",
-          "status": "limited"
+          "status": "open"
         },
         {
           "name": "Restoration",
           "role": "Healer",
-          "status": "limited"
+          "status": "open"
         }
       ]
     },
@@ -326,23 +326,23 @@
       "roles": [
         "Ranged"
       ],
-      "status": "limited",
+      "status": "open",
       "icon": "/assets/icons/mage.webp",
       "specs": [
         {
           "name": "Arcane",
           "role": "Ranged",
-          "status": "limited"
+          "status": "open"
         },
         {
           "name": "Fire",
           "role": "Ranged",
-          "status": "limited"
+          "status": "open"
         },
         {
           "name": "Frost",
           "role": "Ranged",
-          "status": "limited"
+          "status": "open"
         }
       ]
     },
@@ -352,23 +352,23 @@
       "roles": [
         "Ranged"
       ],
-      "status": "limited",
+      "status": "open",
       "icon": "/assets/icons/warlock.webp",
       "specs": [
         {
           "name": "Affliction",
           "role": "Ranged",
-          "status": "limited"
+          "status": "open"
         },
         {
           "name": "Demonology",
           "role": "Ranged",
-          "status": "limited"
+          "status": "open"
         },
         {
           "name": "Destruction",
           "role": "Ranged",
-          "status": "limited"
+          "status": "open"
         }
       ]
     },
@@ -378,18 +378,18 @@
       "roles": [
         "Ranged"
       ],
-      "status": "limited",
+      "status": "open",
       "icon": "/assets/icons/hunter.webp",
       "specs": [
         {
           "name": "Beast Mastery",
           "role": "Ranged",
-          "status": "limited"
+          "status": "open"
         },
         {
           "name": "Marksmanship",
           "role": "Ranged",
-          "status": "limited"
+          "status": "open"
         }
       ]
     },
@@ -399,23 +399,23 @@
       "roles": [
         "Melee"
       ],
-      "status": "closed",
+      "status": "open",
       "icon": "/assets/icons/rogue.webp",
       "specs": [
         {
           "name": "Assassination",
           "role": "Melee",
-          "status": "closed"
+          "status": "open"
         },
         {
           "name": "Combat",
           "role": "Melee",
-          "status": "closed"
+          "status": "open"
         },
         {
           "name": "Subtlety",
           "role": "Melee",
-          "status": "closed"
+          "status": "open"
         }
       ]
     }
