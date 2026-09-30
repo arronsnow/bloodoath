@@ -17,7 +17,11 @@
 /* Sized by width now that it is artwork rather than type. The cap keeps it
    from outgrowing the hero column on a wide screen. */
 .lockup{margin:22px 0 0;display:block;max-width:min(560px,86%)}
-.lockup img{display:block;width:100%;height:auto}
+/* A soft shadow, not an outline. The outlined artwork carried its own
+   separation; this one does not, and the red half sits over a pink sky where
+   it needs some. Diffuse enough to read as depth rather than a stroke. */
+.lockup img{display:block;width:100%;height:auto;
+  filter:drop-shadow(0 2px 16px rgba(14,6,7,.6)) drop-shadow(0 1px 3px rgba(14,6,7,.45))}
 @keyframes markIn{from{opacity:0;transform:translateY(8px) scale(.94)}}
 .hero-lede{margin:28px 0 0;max-width:30em;font-size:clamp(16px,1.35vw,19px);line-height:1.55;color:#d3c4be}
 .hero .btn-ghost{background:rgba(255,240,235,.06);border-color:rgba(255,230,222,.18);color:#f4ede8}
