@@ -82,13 +82,25 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson)
 }
 
 /*
- * The same button as everywhere else, only smaller and with an on state.
- * It was a bespoke pill before, which is why it felt like a different species
- * from the Skip and Continue beneath it.
+ * Canted, where the form's actions are pills.
+ *
+ * These are not actions -- they open and shut a group of choices -- so looking
+ * identical to Skip and Continue was the wrong kind of consistency. The slant
+ * from the wordmark marks them as a different kind of control at a glance,
+ * and it is the one place in a form where a shape can carry that meaning
+ * without being mistaken for a button that submits something.
+ *
+ * The margin is deliberate: Race sat directly under the first name field with
+ * nothing between a text input and a control that does something else
+ * entirely.
  */
-.group-head{justify-self:start;padding:8px 15px;font-size:13px;color:var(--muted)}
-.group-head.on{background:rgba(228,11,11,.12);
-  box-shadow:0 0 0 1px color-mix(in oklab,var(--crimson) 60%,transparent) inset;color:var(--text)}
+.wizard .btn.group-head{--cant:9px;
+  justify-self:start;margin-top:16px;padding:9px 20px;font-size:13px;color:var(--muted);
+  border-radius:0;
+  clip-path:polygon(var(--cant) 0,100% 0,calc(100% - var(--cant)) 100%,0 100%)}
+.wizard .btn.group-head.on{background:rgba(228,11,11,.14);
+  box-shadow:0 0 0 1px color-mix(in oklab,var(--crimson) 65%,transparent) inset;color:var(--text)}
+.wizard .btn.group-head:hover{color:var(--text)}
 .group-head .account-fine{font-weight:400}
 
 /*
