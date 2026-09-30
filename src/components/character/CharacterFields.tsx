@@ -39,6 +39,8 @@ export const toDeclared = (raw: unknown): Declared => {
   };
 };
 
+type Tab = "race" | "class" | "spec" | "professions";
+
 export const fullName = (c: Declared) => [c.firstName, c.lastName].filter(Boolean).join(" ").trim();
 
 /** The first thing that is missing, or empty when it is ready to save. */
@@ -68,10 +70,14 @@ export const characterProblem = (c: Declared, specsRequired: boolean) => {
  * and professions start shut because they are the one optional field. It is
  * also the order a character is actually made in.
  *
- * Every group is a button that opens and shuts, so they read as the same kind
- * of control. The required ones open themselves when they become relevant --
- * a required field behind a click somebody has to discover is a field that
- * goes unfilled.
+ * The four groups sit on one row and behave as tabs, with a single grid under
+ * them. Stacked, each one pushed the next further down and the form read as a
+ * list of separate questions; side by side it reads as one question with four
+ * parts, and only ever shows the grid you are working in.
+ *
+ * Choosing advances to the next tab, so the common path is four clicks with
+ * no navigation at all. Each tab carries its own answer, which is what makes
+ * one grid at a time safe -- you can still see everything you have picked.
  */
 export default function CharacterFields({
   value,
@@ -85,28 +91,21 @@ export default function CharacterFields({
   const race = join.races.find((r) => r.name === value.race);
   const allows = (className: string) => !race || race.classes.includes(className);
 
-  /*
-   * Shut rather than open, so a group only has to be named here when somebody
-   * has closed it by hand. Professions is the exception and starts in the set.
-   */
-  const [shut, setShut] = useState<string[]>(value.professions.length ? [] : ["professions"]);
-  const isOpen = (key: string) => !shut.includes(key);
-  const toggle = (key: string) =>
-    setShut((s) => (s.includes(key) ? s.filter((k) => k !== key) : [...s, key]));
-
+  const [tab, setTab] = useState<Tab>("race");
   const set = <K extends keyof Declared>(key: K, next: Declared[K]) => onChange({ ...value, [key]: next });
 
-  const Header = ({ id, label, note }: { id: string; label: string; note?: string }) => (
-    <button
-      type="button"
-      className={isOpen(id) ? "btn btn-ghost group-head on" : "btn btn-ghost group-head"}
-      aria-expanded={isOpen(id)}
-      onClick={() => toggle(id)}
-    >
-      {label}
-      {note && <span className="account-fine">{note}</span>}
-    </button>
-  );
+  const hasSpecs = Boolean(picked?.specs.length);
+  const tabs: { id: Tab; label: string; answer: string; ready: boolean }[] = [
+    { id: "race", label: "Race", answer: value.race, ready: true },
+    { id: "class", label: "Class", answer: value.className, ready: Boolean(race) },
+    { id: "spec", label: "Spec", answer: value.spec, ready: hasSpecs },
+    {
+      id: "professions",
+      label: "Professions",
+      answer: value.professions.length ? String(value.professions.length) : "",
+      ready: true,
+    },
+  ];
 
   return (
     <>
@@ -133,106 +132,117 @@ export default function CharacterFields({
         </label>
       </div>
 
-      <div className="field full">
-        <Header id="race" label="Race" />
-        <div className="pick-grid" hidden={!isOpen("race")}>
-          {join.races.map((r) => (
-            <button
-              key={r.name}
-              type="button"
-              className={value.race === r.name ? "pick on" : "pick"}
-              aria-pressed={value.race === r.name}
-              onClick={() =>
-                // A class the new race cannot roll goes with the old race, and
-                // its spec goes with it.
-                onChange({
-                  ...value,
-                  race: r.name,
-                  ...(value.className && !r.classes.includes(value.className) ? { className: "", spec: "" } : {}),
-                })
-              }
-            >
-              <img src={r.icon} alt="" loading="lazy" />
-              <span>{r.name}</span>
-            </button>
-          ))}
-        </div>
+      <div className="tabs" role="tablist">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            disabled={!t.ready}
+            className={`btn btn-ghost group-head${tab === t.id ? " on" : ""}`}
+            onClick={() => setTab(t.id)}
+          >
+            {t.label}
+            {t.answer && <span className="account-fine">{t.answer}</span>}
+          </button>
+        ))}
       </div>
 
-      {race && (
-      <div className="field full">
-        <Header id="class" label="Class" note={`${race.classes.length} available to ${race.name}`} />
-        <div className="pick-grid" hidden={!isOpen("class")}>
-          {classes.map((c) => {
-            const allowed = allows(c.name);
-            return (
+      <div className="tab-body">
+        {tab === "race" && (
+          <div className="pick-grid">
+            {join.races.map((r) => (
               <button
-                key={c.name}
+                key={r.name}
                 type="button"
-                className={`pick${value.className === c.name ? " on" : ""}${allowed ? "" : " off"}`}
-                aria-pressed={value.className === c.name}
-                disabled={!allowed}
-                title={allowed ? c.name : `${race?.name} cannot roll ${c.name}`}
-                onClick={() => onChange({ ...value, className: c.name, spec: "" })}
+                className={value.race === r.name ? "pick on" : "pick"}
+                aria-pressed={value.race === r.name}
+                onClick={() => {
+                  // A class the new race cannot roll goes with the old race.
+                  const keeps = !value.className || r.classes.includes(value.className);
+                  onChange({ ...value, race: r.name, ...(keeps ? {} : { className: "", spec: "" }) });
+                  setTab("class");
+                }}
               >
-                <img src={c.icon} alt="" loading="lazy" />
-                <span>{c.name}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      )}
-
-      {picked && picked.specs.length > 0 && (
-        <div className="field full">
-          <Header id="spec" label="Spec" />
-          <div className="pick-grid" hidden={!isOpen("spec")}>
-            {picked.specs.map((s) => (
-              <button
-                key={s.name}
-                type="button"
-                className={value.spec === s.name ? "pick on" : "pick"}
-                aria-pressed={value.spec === s.name}
-                title={`${s.name} · ${s.role}`}
-                onClick={() => set("spec", s.name)}
-              >
-                <img src={s.icon} alt="" loading="lazy" />
-                <span>{s.name}</span>
+                <img src={r.icon} alt="" loading="lazy" />
+                <span>{r.name}</span>
               </button>
             ))}
           </div>
-        </div>
-      )}
+        )}
 
-      <div className="field full">
-        <Header
-          id="professions"
-          label="Professions"
-          note={value.professions.length ? `${value.professions.length} chosen` : "optional"}
-        />
-        <div className="pick-grid" hidden={!isOpen("professions")}>
-          {join.professions.map((p) => (
-            <button
-              key={p.name}
-              type="button"
-              className={value.professions.includes(p.name) ? "pick on" : "pick"}
-              aria-pressed={value.professions.includes(p.name)}
-              onClick={() =>
-                set(
-                  "professions",
-                  value.professions.includes(p.name)
-                    ? value.professions.filter((x) => x !== p.name)
-                    : [...value.professions, p.name],
-                )
-              }
-            >
-              <img src={p.icon} alt="" loading="lazy" />
-              <span>{p.name}</span>
-            </button>
-          ))}
-        </div>
+        {tab === "class" && race && (
+          <div className="pick-grid">
+            {classes.map((c) => {
+              const allowed = allows(c.name);
+              return (
+                <button
+                  key={c.name}
+                  type="button"
+                  className={`pick${value.className === c.name ? " on" : ""}${allowed ? "" : " off"}`}
+                  aria-pressed={value.className === c.name}
+                  disabled={!allowed}
+                  title={allowed ? c.name : `${race.name} cannot roll ${c.name}`}
+                  onClick={() => {
+                    onChange({ ...value, className: c.name, spec: "" });
+                    setTab(c.specs.length ? "spec" : "professions");
+                  }}
+                >
+                  <img src={c.icon} alt="" loading="lazy" />
+                  <span>{c.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {tab === "spec" && picked && (
+          <div className="pick-grid">
+            {picked.specs.map((sp) => (
+              <button
+                key={sp.name}
+                type="button"
+                className={value.spec === sp.name ? "pick on" : "pick"}
+                aria-pressed={value.spec === sp.name}
+                title={`${sp.name} · ${sp.role}`}
+                onClick={() => {
+                  set("spec", sp.name);
+                  setTab("professions");
+                }}
+              >
+                <img src={sp.icon} alt="" loading="lazy" />
+                <span>{sp.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {tab === "professions" && (
+          <div className="pick-grid">
+            {join.professions.map((pr) => (
+              <button
+                key={pr.name}
+                type="button"
+                className={value.professions.includes(pr.name) ? "pick on" : "pick"}
+                aria-pressed={value.professions.includes(pr.name)}
+                onClick={() =>
+                  set(
+                    "professions",
+                    value.professions.includes(pr.name)
+                      ? value.professions.filter((x) => x !== pr.name)
+                      : [...value.professions, pr.name],
+                  )
+                }
+              >
+                <img src={pr.icon} alt="" loading="lazy" />
+                <span>{pr.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
+
     </>
   );
 }
