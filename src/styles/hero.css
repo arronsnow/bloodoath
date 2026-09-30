@@ -3,6 +3,24 @@
 #shader{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:
   linear-gradient(180deg,rgba(14,6,7,.55) 0%,rgba(14,6,7,0) 30%,rgba(14,6,7,0) 55%,var(--bg) 100%);}
+/*
+ * Sits above the scenes (z-index 1) and below the copy (2), and later in the
+ * DOM than .hero-media so it wins the tie.
+ *
+ * The edge is cut rather than faded. A soft gradient here read as a smudge
+ * over the artwork; a straight canted edge reads as a deliberate device, and
+ * it echoes the angles in the blackletter and the blade in the guild mark.
+ * The fill still lets the scene through, heaviest where the mark sits.
+ */
+.hero-slab{position:absolute;inset:0;z-index:1;pointer-events:none;
+  clip-path:polygon(0 0,46% 0,68% 100%,0 100%);
+  background:linear-gradient(104deg,rgba(14,6,7,.88) 0%,rgba(14,6,7,.76) 40%,rgba(14,6,7,.48) 76%,rgba(14,6,7,.3) 100%);
+  backdrop-filter:blur(2px) saturate(.9)}
+/* A hairline of guild red along the cut, so the edge looks drawn rather than
+   like the artwork failed to load. */
+.hero-slab::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(104deg,transparent calc(100% - 2px),rgba(227,38,58,.5) 100%)}
+
 .hero-inner{position:relative;z-index:2;min-height:clamp(640px,86svh,880px);display:flex;flex-direction:column;padding:110px 0 40px}
 .hero-text{max-width:min(620px,48%);margin-block:auto}
 .pill{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;padding:7px 14px 7px 8px;border-radius:999px;background:rgba(255,240,235,.07);border:1px solid rgba(255,230,222,.14);backdrop-filter:blur(8px);color:#e9dcd6}

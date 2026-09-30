@@ -13,6 +13,11 @@
   .final-media video{object-position:65% 50%}
   .final-media::after{background:linear-gradient(0deg,rgba(20,8,9,.9) 0%,rgba(20,8,9,.55) 55%,rgba(20,8,9,.15) 100%)}
   .final-card{justify-content:flex-end}
+  /* No room to cant anything at this width: the copy is full width, so the
+     slab becomes a plain veil from the top. */
+  .hero-slab{clip-path:none;
+    background:linear-gradient(180deg,rgba(14,6,7,.9) 0%,rgba(14,6,7,.72) 48%,rgba(14,6,7,.5) 100%)}
+  .hero-slab::after{display:none}
   .hero-media{top:0;bottom:auto;left:0;width:100%;height:56vw;
     -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 55%,transparent 100%)}
   .bento{grid-template-columns:1fr 1fr}

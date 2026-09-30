@@ -30,6 +30,12 @@ export default function Hero() {
         <div className="media-rim" />
       </div>
 
+      {/* A canted slab behind the wordmark. The scenes rotate and the shader
+          moves, so the mark's contrast changed from one scene to the next;
+          this gives it the same footing every time. Translucent on purpose --
+          the art carries on underneath rather than being walled off. */}
+      <div className="hero-slab" aria-hidden="true" />
+
       <div className="wrap hero-inner">
         <div className="hero-text">
           <span className="pill">
