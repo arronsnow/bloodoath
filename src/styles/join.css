@@ -49,25 +49,36 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson)
 .pick-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;width:100%}
 /* The icon is the tile. It used to sit inside a bordered panel, which put a
    square inside a square and shrank the art to make room for its own frame. */
-/* The label sets the width, the icon stays 58px. Pinned at 66px, anything
-   longer than "Warlock" -- Demonology, Leatherworking, Marksmanship -- spilled
-   over its neighbour. */
-.pick{display:grid;gap:7px;justify-items:center;padding:0 4px;cursor:pointer;
-  width:auto;min-width:66px;
+/*
+ * Each one sits in its own recessed well.
+ *
+ * The label sets the width, the icon stays 58px. Pinned at 66px, anything
+ * longer than "Warlock" -- Demonology, Leatherworking, Marksmanship -- spilled
+ * over its neighbour.
+ *
+ * The well is darker than the card rather than lighter, which is the
+ * difference between a slot and the nested box this had before: it reads as
+ * something the portrait is set into, so the faces separate from each other
+ * and from the surface behind them.
+ */
+.pick{display:grid;gap:7px;justify-items:center;padding:8px 8px 7px;cursor:pointer;
+  width:auto;min-width:66px;border-radius:var(--r-s);
+  background:rgba(0,0,0,.34);box-shadow:0 0 0 1px rgba(0,0,0,.45) inset;
   background:none;border:0;color:var(--muted);font:600 12px/1.25 var(--body);
   text-align:center;transition:color .18s}
 .pick img{width:58px;height:58px;border-radius:var(--r-s);object-fit:cover;display:block;
   border:2px solid var(--line-2);transition:transform .18s,border-color .18s,box-shadow .18s}
-.pick:hover{color:var(--text)}
+.pick:hover{color:var(--text);background:rgba(0,0,0,.2)}
 .pick:hover img{transform:scale(1.06);border-color:var(--muted)}
-.pick.on{color:var(--text)}
+.pick.on{color:var(--text);background:rgba(228,11,11,.14);
+  box-shadow:0 0 0 1px color-mix(in oklab,var(--crimson) 45%,transparent) inset}
 .pick.on img{border-color:var(--crimson);box-shadow:0 0 0 3px rgba(228,11,11,.28)}
 /* Focus lands on the art, since there is no longer a box to ring. */
 .pick:focus-visible{outline:none}
 .pick:focus-visible img{outline:2px solid var(--crimson-2);outline-offset:3px}
 /* Greyed, not hidden. A picker that changes length as you choose is
    disorienting, and "Tauren cannot roll Warlock" is worth leaving on screen. */
-.pick.off{opacity:.3;cursor:not-allowed;filter:grayscale(1)}
+.pick.off{opacity:.34;cursor:not-allowed;filter:grayscale(1);background:rgba(0,0,0,.42)}
 .pick.off:hover{color:var(--muted)}
 /* No lift and no border change on something that cannot be chosen. */
 .pick.off:hover img{transform:none;border-color:var(--line-2)}
