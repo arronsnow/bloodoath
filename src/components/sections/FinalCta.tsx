@@ -43,7 +43,7 @@ export default function FinalCta() {
           <p>{final.text}</p>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <a className="btn btn-primary btn-lg" href="#join">
-              Take the oath
+              Create an account
             </a>
             <a className="btn btn-ghost btn-lg" {...discordLink}>
               Join the Discord

@@ -446,8 +446,8 @@
     }
   ],
   "join": {
-    "heading": "Take the oath",
-    "intro": "Three quick steps. At the end you'll get a ready-made application to post in our Discord, and an officer will reach out within a day or two.",
+    "heading": "Create an account",
+    "intro": "Two steps. Tell us who you are rolling on day one, make an account, and you are on the roster before the servers open.",
     "perks": [
       {
         "title": "Day-one invite.",
@@ -463,11 +463,26 @@
       }
     ],
     "races": [
-      "Orc",
-      "Troll",
-      "Tauren",
-      "Undead",
-      "Undecided"
+      {
+        "name": "Orc",
+        "icon": "/assets/icons/orc.webp"
+      },
+      {
+        "name": "Troll",
+        "icon": "/assets/icons/troll.webp"
+      },
+      {
+        "name": "Tauren",
+        "icon": "/assets/icons/tauren.webp"
+      },
+      {
+        "name": "Undead",
+        "icon": "/assets/icons/undead.webp"
+      },
+      {
+        "name": "Skyborne",
+        "icon": "/assets/icons/skyborne.webp"
+      }
     ],
     "roles": [
       "Tank",
@@ -482,6 +497,20 @@
       "Leveling",
       "Crafting",
       "Social"
+    ],
+    "professions": [
+      "Alchemy",
+      "Blacksmithing",
+      "Enchanting",
+      "Engineering",
+      "Herbalism",
+      "Leatherworking",
+      "Mining",
+      "Skinning",
+      "Tailoring",
+      "Cooking",
+      "First Aid",
+      "Fishing"
     ]
   },
   "faqSection": {

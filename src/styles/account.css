@@ -243,3 +243,13 @@
 .profile-public{justify-items:center;text-align:center;gap:12px}
 .profile-public .avatar-lg{width:120px;height:120px}
 .profile-public .avatar-initial{font-size:46px}
+
+/* --- declared character ------------------------------------------------- */
+.rolling{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;width:100%}
+.rolling strong{font:650 19px/1.2 var(--display);font-stretch:108%}
+.account-card .tag{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.account-card .tag span{border:1px solid var(--line-2);border-radius:999px;padding:4px 10px}
+/* The pickers come from the sign-up wizard's stylesheet; in a half-width
+   profile column they want smaller tiles than they do on the landing page. */
+.account-card .pick-grid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+.account-card .pick img{width:40px;height:40px}

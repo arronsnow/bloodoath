@@ -1,0 +1,124 @@
+import { useEffect, useState } from "react";
+import { doc, setDoc } from "firebase/firestore";
+import { firestore } from "../../lib/firebase";
+import { useContent } from "../../lib/content";
+import CharacterFields, {
+  characterProblem,
+  toDeclared,
+  type Declared,
+} from "../character/CharacterFields";
+
+/**
+ * The character a member says they are rolling.
+ *
+ * Declared at sign-up and edited here, with the same control, so the two
+ * cannot drift. Distinct from the Characters card above it, which holds what
+ * the Battle.net import finds once Forever's profile API exists — this is an
+ * intention, that is a fact.
+ *
+ * Collapsed to a summary by default, like Availability: it is set once and
+ * read often, and the editor is six fields tall.
+ */
+export default function CharacterCard({ uid, character }: { uid: string; character?: unknown }) {
+  const { classes } = useContent();
+  const stored = toDeclared(character);
+
+  const [draft, setDraft] = useState<Declared>(stored);
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  // Adopt whatever the server has while the editor is shut.
+  useEffect(() => {
+    if (!editing) setDraft(toDeclared(character));
+  }, [character, editing]);
+
+  const specsRequired = Boolean(classes.find((c) => c.name === draft.className)?.specs.length);
+  const isSet = Boolean(stored.name && stored.race && stored.className);
+
+  async function save() {
+    const problem = characterProblem(draft, specsRequired);
+    if (problem) return setMsg(problem);
+
+    setBusy(true);
+    setMsg("");
+    try {
+      await setDoc(
+        doc(firestore(), "members", uid),
+        { character: { ...draft, name: draft.name.trim() } },
+        { merge: true },
+      );
+      setMsg("Saved.");
+      setEditing(false);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Could not save that.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!editing) {
+    return (
+      <section className="account-card">
+        <div className="card-head">
+          <h2>Rolling as</h2>
+          <button className="btn btn-ghost" type="button" onClick={() => setEditing(true)}>
+            {isSet ? "Edit" : "Set character"}
+          </button>
+        </div>
+
+        {isSet ? (
+          <>
+            <div className="rolling">
+              <strong>{stored.name}</strong>
+              <span className="account-fine">
+                {stored.race} {stored.className}
+                {stored.spec ? ` · ${stored.spec}` : ""}
+              </span>
+            </div>
+            {stored.professions.length > 0 && (
+              <div className="tag">
+                {stored.professions.map((p) => (
+                  <span key={p}>{p}</span>
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <p className="account-note">
+            Nothing set yet. Say what you're rolling on day one and officers can plan the roster around it.
+          </p>
+        )}
+        {msg && <span className="account-fine">{msg}</span>}
+      </section>
+    );
+  }
+
+  return (
+    <section className="account-card">
+      <h2>Rolling as</h2>
+      <p className="account-note">What you're planning for day one. None of it is binding.</p>
+
+      <CharacterFields value={draft} onChange={setDraft} />
+
+      <div className="admin-row-footer">
+        <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void save()}>
+          {busy ? "Saving…" : "Save character"}
+        </button>
+        <button
+          className="btn btn-ghost"
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            setDraft(toDeclared(character));
+            setEditing(false);
+            setMsg("");
+          }}
+        >
+          Cancel
+        </button>
+        {msg && <span className="account-fine">{msg}</span>}
+      </div>
+    </section>
+  );
+}

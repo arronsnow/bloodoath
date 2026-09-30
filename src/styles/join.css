@@ -29,3 +29,28 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson)
 .wnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:24px}
 .err{color:var(--crimson-2);font-size:14px;min-height:1.2em}
 .result pre{white-space:pre-wrap;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg-2);border:1px solid var(--line-2);border-radius:14px;padding:16px;margin:0 0 14px;overflow-x:auto}
+
+/* --- race and class pickers -------------------------------------------- */
+/*
+ * Tiles rather than a select. The art is the point: picking a race off a
+ * dropdown of five words wastes portraits somebody commissioned, and a class
+ * is easier to recognise by its icon than by reading nine names.
+ */
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;width:100%}
+.pick{display:grid;gap:7px;justify-items:center;padding:10px 6px;cursor:pointer;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);
+  color:var(--muted);font:600 12.5px/1.2 var(--body);transition:border-color .18s,background .18s,color .18s}
+.pick img{width:46px;height:46px;border-radius:50%;object-fit:cover;display:block;
+  border:1px solid var(--line-2);transition:transform .18s}
+.pick:hover{border-color:var(--line-2);color:var(--text)}
+.pick:hover img{transform:scale(1.05)}
+/* The ring does the work, not a fill: these sit on a dark band and a lit
+   background behind a portrait muddies it. */
+.pick.on{border-color:var(--crimson);background:rgba(227,38,58,.08);color:var(--text)}
+.pick.on img{border-color:var(--crimson-2);box-shadow:0 0 0 2px rgba(227,38,58,.45)}
+.pick:focus-visible{outline:2px solid var(--crimson-2);outline-offset:2px}
+
+@media (max-width:600px){
+  .pick-grid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+  .pick img{width:40px;height:40px}
+}

@@ -1,4 +1,4 @@
-import type { ClassEntry } from "../types/guild";
+import type { ClassEntry, GameRace } from "../types/guild";
 
 export interface AvatarPreset {
   key: string;
@@ -31,10 +31,19 @@ export const GUILD_AVATAR: AvatarPreset = {
   contain: true,
 };
 
-export const avatarPresets = (classes: ClassEntry[]): AvatarPreset[] => [
+/**
+ * The two marks, then the races, then the classes.
+ *
+ * Races before classes because that is the order a character is made in, and
+ * it puts the portraits together rather than interleaving faces with weapons.
+ * Keys are prefixed: a race and a class could share a name one day, and two
+ * presets with the same key would collide in the grid.
+ */
+export const avatarPresets = (classes: ClassEntry[], races: GameRace[] = []): AvatarPreset[] => [
   GUILD_AVATAR,
   HORDE_AVATAR,
-  ...classes.map((c) => ({ key: c.name, src: c.icon, label: c.name })),
+  ...races.map((r) => ({ key: `race-${r.name}`, src: r.icon, label: r.name })),
+  ...classes.map((c) => ({ key: `class-${c.name}`, src: c.icon, label: c.name })),
 ];
 
 /**

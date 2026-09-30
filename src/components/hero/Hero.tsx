@@ -60,7 +60,7 @@ export default function Hero() {
         <div className="hero-launch">
           <div className="cta">
             <a className="btn btn-primary btn-lg" href="#join">
-              Take the oath
+              Create an account
             </a>
             <a className="btn btn-ghost btn-lg" {...discordLink}>
               Join the Discord

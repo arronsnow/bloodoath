@@ -1,207 +1,285 @@
-import { useRef, useState, type FormEvent } from "react";
-import { useDiscordLink } from "../../lib/discord";
-import { useToast } from "../../lib/toast";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useContent } from "../../lib/content";
-
-const STEPS = [0, 1, 2, 3];
+import { useToast } from "../../lib/toast";
+import { startOAuth, providerConfigured } from "../../lib/oauth";
+import ProviderIcon from "../ui/ProviderIcon";
+import CharacterFields, {
+  blankCharacter,
+  characterProblem as fieldsProblem,
+  type Declared,
+} from "../character/CharacterFields";
 
 /**
- * Three-step application, unchanged from the prototype: the fields stay
- * uncontrolled and are read with FormData, so every step is still in the DOM
- * (hidden by CSS) while you move between them.
+ * Create an account, and say what you are rolling.
+ *
+ * This used to be a three-step form that produced a block of text to paste
+ * into Discord — nothing was stored and nobody had an account at the end of
+ * it. Now it makes the account and records the character with it, so somebody
+ * who signs up before launch is already on the roster.
+ *
+ * The declared character lives on the member document rather than in the
+ * characters subcollection. Two reasons: the rules reserve that subcollection
+ * for officers and the Battle.net import, and "what I intend to roll" is a
+ * different claim from "this character exists", which is what the import
+ * writes once Forever's API is confirmed.
+ *
+ * Firebase is loaded on submit rather than imported at the top, because this
+ * sits on the landing page and the SDK would otherwise be in its bundle.
  */
+
 export default function ApplyWizard() {
-  const { join, classes } = useContent();
-  const discordLink = useDiscordLink();
-  const formRef = useRef<HTMLFormElement>(null);
+  const { classes } = useContent();
   const toast = useToast();
 
-  const [cur, setCur] = useState(0);
+  const [step, setStep] = useState(0);
+  const [character, setCharacter] = useState<Declared>(blankCharacter);
+  const [email, setEmail] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [err, setErr] = useState("");
-  const [appText, setAppText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
 
-  function show(i: number) {
-    setCur(i);
-    setErr("");
-  }
+  /*
+   * Somebody already signed in should not be asked to make a second account.
+   * Checked lazily so a logged-out visitor never pulls in the auth SDK.
+   */
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      const { hasPersistedSession } = await import("../../lib/authPresence");
+      const maybe = await hasPersistedSession();
+      if (!maybe) return live && setSignedIn(false);
+      const { firebaseAuth, firebaseEnabled } = await import("../../lib/firebase");
+      if (!firebaseEnabled) return live && setSignedIn(false);
+      const { onAuthStateChanged } = await import("firebase/auth");
+      onAuthStateChanged(firebaseAuth(), (u) => live && setSignedIn(Boolean(u)));
+    })();
+    return () => {
+      live = false;
+    };
+  }, []);
 
-  function validate(i: number) {
-    const f = new FormData(formRef.current!);
-    if (i === 0) {
-      const miss = (
-        [
-          ["name", "character name"],
-          ["discord", "Discord username"],
-          ["race", "race"],
-          ["cls", "class"],
-        ] as const
-      )
-        .filter(([k]) => !String(f.get(k) || "").trim())
-        .map(([, l]) => l);
-      if (miss.length) return "Add your " + miss.join(", ") + " to continue.";
-    }
-    if (i === 1 && !f.get("role")) return "Pick a main role to continue.";
-    return "";
-  }
+  const specsRequired = Boolean(classes.find((c) => c.name === character.className)?.specs.length);
+  const characterProblem = () => fieldsProblem(character, specsRequired);
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const m = validate(cur);
-    if (m) {
-      setErr(m);
-      return;
-    }
-    if (cur < 2) return show(cur + 1);
-
-    const f = new FormData(formRef.current!);
-    const focus = f.getAll("focus");
-    setAppText(
-      `**Blood Oath application**
-Character: ${String(f.get("name")).trim()} (${f.get("race")} ${f.get("cls")})
-Discord: ${String(f.get("discord")).trim()}
-Main role: ${f.get("role")}
-Interested in: ${focus.length ? focus.join(", ") : "Everything"}
-Experience: ${String(f.get("exp") || "").trim() || "Not given"}
-Online: ${String(f.get("avail") || "").trim() || "Not given"}
-Notes: ${String(f.get("about") || "").trim() || "None"}`,
+  async function saveCharacter(uid: string) {
+    const [{ firestore }, { doc, setDoc }] = await Promise.all([
+      import("../../lib/firebase"),
+      import("firebase/firestore"),
+    ]);
+    await setDoc(
+      doc(firestore(), "members", uid),
+      {
+        character: {
+          name: character.name.trim(),
+          race: character.race,
+          className: character.className,
+          spec: character.spec,
+          professions: character.professions,
+        },
+      },
+      { merge: true },
     );
-    show(3);
   }
 
-  async function copy() {
+  async function submit() {
+    setErr("");
+    const problem = characterProblem();
+    if (problem) {
+      setStep(0);
+      return setErr(problem);
+    }
+
+    setBusy(true);
     try {
-      await navigator.clipboard.writeText(appText);
-      toast("Copied. Paste it into #applications.");
-    } catch {
-      toast("Copy was blocked. Select the text and copy it manually.");
+      const { firebaseAuth, firebaseEnabled, functions } = await import("../../lib/firebase");
+      if (!firebaseEnabled) throw new Error("Accounts aren't switched on yet.");
+      const auth = firebaseAuth();
+
+      if (!auth.currentUser) {
+        if (displayName.trim().length < 2) throw new Error("Pick a display name — at least 2 characters.");
+        if (password !== confirm) throw new Error("Those passwords don't match.");
+        if (password.length < 8) throw new Error("Use at least 8 characters for the password.");
+
+        const { createUserWithEmailAndPassword, updateProfile } = await import("firebase/auth");
+        const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        // Before the member doc is provisioned, so it is created with the
+        // chosen name rather than the email address.
+        await updateProfile(cred.user, { displayName: displayName.trim() });
+      }
+
+      /*
+       * The member document is created by ensureMember on the server — the
+       * rules deny clients create on members/{uid} — so it has to exist before
+       * the character write, and the provider's own call may not have landed
+       * yet. It is idempotent, so calling it here costs nothing.
+       */
+      const { httpsCallable } = await import("firebase/functions");
+      await httpsCallable(functions(), "ensureMember")({});
+
+      await saveCharacter(auth.currentUser!.uid);
+      setDone(true);
+      toast("You're on the roster.");
+    } catch (e) {
+      setErr(friendly(e));
+    } finally {
+      setBusy(false);
     }
   }
 
-  const stepClass = (i: number) => (i === cur ? "wstep active" : "wstep");
-  const fieldsetStyle = { border: 0, padding: 0, margin: 0 } as const;
+  if (done) {
+    return (
+      <div className="wizard">
+        <div className="wstep active result">
+          <h3>You're on the roster.</h3>
+          <p className="sub">
+            {character.name.trim()} the {character.race} {character.className}
+            {character.spec ? ` (${character.spec})` : ""} is written down. You can change any of it from your
+            profile.
+          </p>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <Link className="btn btn-primary" to="/me">
+              Go to your profile
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const onAccountStep = step === 1;
 
   return (
-    <form className="wizard" ref={formRef} onSubmit={onSubmit} noValidate>
+    <div className="wizard">
       <div className="progress" aria-hidden="true">
-        {STEPS.map((k) => (
-          <i className={k <= cur ? "on" : ""} key={k} />
+        {[0, 1].map((k) => (
+          <i className={k <= step ? "on" : ""} key={k} />
         ))}
       </div>
 
-      <fieldset className={stepClass(0)} style={fieldsetStyle}>
+      <fieldset className={step === 0 ? "wstep active" : "wstep"} style={{ border: 0, padding: 0, margin: 0 }}>
         <legend className="sr">Your character</legend>
         <h3>Your character</h3>
-        <p className="sub">What you're rolling on day one.</p>
-        <div className="fields">
-          <label className="field">
-            Character name
-            <input name="name" autoComplete="off" required />
-          </label>
-          <label className="field">
-            Discord username
-            <input name="discord" autoComplete="off" required />
-          </label>
-          <label className="field">
-            Race
-            <select name="race" required defaultValue="">
-              <option value="">Choose a race</option>
-              {join.races.map((r) => (
-                <option key={r}>{r}</option>
+        <p className="sub">What you're rolling on day one. None of it is binding.</p>
+
+        <CharacterFields value={character} onChange={setCharacter} />
+      </fieldset>
+
+      <fieldset className={onAccountStep ? "wstep active" : "wstep"} style={{ border: 0, padding: 0, margin: 0 }}>
+        <legend className="sr">Your account</legend>
+        {signedIn ? (
+          <>
+            <h3>You're already signed in</h3>
+            <p className="sub">Saving will attach this character to the account you're signed in with.</p>
+          </>
+        ) : (
+          <>
+            <h3>Your account</h3>
+            <p className="sub">So the guild can reach you, and so you can change any of this later.</p>
+
+            <div className="provider-stack">
+              {(["battlenet", "discord", "twitch"] as const).map((p) => (
+                <button
+                  key={p}
+                  className="btn btn-ghost provider-btn"
+                  type="button"
+                  disabled={!providerConfigured(p)}
+                  onClick={() => startOAuth(p, "signin", "/me")}
+                >
+                  <ProviderIcon provider={p} />
+                  Continue with {{ battlenet: "Battle.net", discord: "Discord", twitch: "Twitch" }[p]}
+                </button>
               ))}
-            </select>
-          </label>
-          <label className="field">
-            Class
-            <select name="cls" required defaultValue="">
-              <option value="">Choose a class</option>
-              {classes.map((c) => (
-                <option key={c.name}>{c.name}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-      </fieldset>
+            </div>
+            <p className="account-fine">
+              Signing in with one of those leaves this page, so save your character from your profile afterwards.
+            </p>
 
-      <fieldset className={stepClass(1)} style={fieldsetStyle}>
-        <legend className="sr">How you play</legend>
-        <h3>How you play</h3>
-        <p className="sub">Pick your main role and what you want out of the guild.</p>
-        <div className="field full" style={{ marginBottom: 18 }}>
-          Main role
-          <div className="seg" role="radiogroup">
-            {join.roles.map((r) => (
-              <label key={r}>
-                <input type="radio" name="role" value={r} />
-                <span>{r}</span>
+            <div className="account-sep">
+              <span>or</span>
+            </div>
+
+            <div className="fields">
+              <label className="field full">
+                Display name
+                <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} autoComplete="nickname" />
               </label>
-            ))}
-          </div>
-        </div>
-        <div className="field full">
-          Interested in (pick any)
-          <div className="seg">
-            {join.focus.map((f) => (
-              <label key={f}>
-                <input type="checkbox" name="focus" value={f} />
-                <span>{f}</span>
+              <label className="field full">
+                Email
+                <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" />
               </label>
-            ))}
-          </div>
-        </div>
+              <label className="field">
+                Password
+                <input
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  type="password"
+                  autoComplete="new-password"
+                />
+              </label>
+              <label className="field">
+                Confirm password
+                <input
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                  type="password"
+                  autoComplete="new-password"
+                />
+              </label>
+            </div>
+            <p className="account-fine">
+              Already have an account? <Link to="/login">Sign in</Link> and come back — your character saves to it.
+            </p>
+          </>
+        )}
       </fieldset>
 
-      <fieldset className={stepClass(2)} style={fieldsetStyle}>
-        <legend className="sr">About you</legend>
-        <h3>About you</h3>
-        <p className="sub">History, availability, who sent you. Keep it short.</p>
-        <div className="fields">
-          <label className="field full">
-            Past WoW experience
-            <input name="exp" placeholder="e.g. Vanilla, Classic Era, SoD, retail raiding" />
-          </label>
-          <label className="field full">
-            When are you usually online?
-            <input name="avail" placeholder="e.g. weeknights after 8 ET, weekends" />
-          </label>
-          <label className="field full">
-            Anything else
-            <textarea name="about" placeholder="Who invited you, what you're excited for…" />
-          </label>
-        </div>
-      </fieldset>
-
-      <div className={stepClass(3) + " result"}>
-        <h3>Your application is ready</h3>
-        <p className="sub">
-          Copy it and paste it into <strong>#applications</strong> on our Discord.
-        </p>
-        <pre>{appText}</pre>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <button className="btn btn-primary" type="button" onClick={copy}>
-            Copy application
-          </button>
-          <a className="btn btn-ghost" {...discordLink}>
-            Open Discord
-          </a>
-        </div>
-      </div>
-
-      <div className="wnav" style={{ display: cur === 3 ? "none" : "flex" }}>
+      <div className="wnav">
         <button
           className="btn btn-ghost"
           type="button"
-          style={{ visibility: cur > 0 && cur < 3 ? "visible" : "hidden" }}
-          onClick={() => show(cur - 1)}
+          style={{ visibility: step > 0 ? "visible" : "hidden" }}
+          onClick={() => {
+            setStep(0);
+            setErr("");
+          }}
         >
           Back
         </button>
         <span className="err" role="alert">
           {err}
         </span>
-        <button className="btn btn-primary" type="submit">
-          {cur === 2 ? "Create application" : "Continue"}
+        <button
+          className="btn btn-primary"
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            if (step === 0) {
+              const problem = characterProblem();
+              if (problem) return setErr(problem);
+              setErr("");
+              return setStep(1);
+            }
+            void submit();
+          }}
+        >
+          {busy ? "Saving…" : step === 0 ? "Continue" : signedIn ? "Save character" : "Create account"}
         </button>
       </div>
-    </form>
+    </div>
   );
+}
+
+/** Firebase's auth codes are accurate and unreadable. */
+function friendly(error: unknown): string {
+  const code = (error as { code?: string })?.code ?? "";
+  if (code === "auth/email-already-in-use") return "That email already has an account. Sign in and come back.";
+  if (code === "auth/invalid-email") return "That doesn't look like an email address.";
+  if (code === "auth/weak-password") return "That password is too weak — use at least 8 characters.";
+  if (code === "auth/too-many-requests") return "Too many attempts. Wait a minute and try again.";
+  return error instanceof Error ? error.message : "That didn't work.";
 }

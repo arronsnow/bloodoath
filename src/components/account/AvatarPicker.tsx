@@ -27,13 +27,13 @@ export default function AvatarPicker({
   current?: string | null;
   displayName?: string;
 }) {
-  const { classes } = useContent();
+  const { classes, join } = useContent();
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [drag, setDrag] = useState(false);
 
-  const presets = avatarPresets(classes);
+  const presets = avatarPresets(classes, join.races);
 
   const isUploaded = Boolean(current && current.includes("firebasestorage"));
 

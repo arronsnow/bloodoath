@@ -12,6 +12,7 @@ import SignInMethods from "../components/account/SignInMethods";
 import AvailabilityCard from "../components/account/AvailabilityCard";
 import type { Availability } from "../lib/availability";
 import AccountCard from "../components/account/AccountCard";
+import CharacterCard from "../components/account/CharacterCard";
 
 interface ProbeResult {
   region: string;
@@ -146,6 +147,8 @@ export default function MePage() {
                 </p>
               )}
             </section>
+
+            <CharacterCard uid={user.uid} character={member?.character} />
 
             <SignInMethods
               user={user}

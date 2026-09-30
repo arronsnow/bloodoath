@@ -54,6 +54,11 @@ export interface RoadmapStep {
   state: RoadmapState;
 }
 
+export interface GameRace {
+  name: string;
+  icon: string;
+}
+
 export interface ClassSpec {
   name: string;
   role: Role;
@@ -111,9 +116,10 @@ export interface Guild {
     heading: string;
     intro: string;
     perks: Perk[];
-    races: string[];
+    races: GameRace[];
     roles: string[];
     focus: string[];
+    professions: string[];
   };
   faqSection: { heading: string; intro: string };
   faq: FaqItem[];
