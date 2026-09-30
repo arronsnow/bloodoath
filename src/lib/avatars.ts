@@ -19,7 +19,20 @@ export const HORDE_AVATAR: AvatarPreset = {
   contain: true,
 };
 
+/**
+ * The guild's own mark. Letterboxed like the Horde symbol: it is a tall
+ * lockup, not a square icon, so cropping it to a circle would cut the B and
+ * the O off either end.
+ */
+export const GUILD_AVATAR: AvatarPreset = {
+  key: "blood-oath",
+  src: "/assets/brand/blood-oath-mark.webp",
+  label: "Blood Oath",
+  contain: true,
+};
+
 export const avatarPresets = (classes: ClassEntry[]): AvatarPreset[] => [
+  GUILD_AVATAR,
   HORDE_AVATAR,
   ...classes.map((c) => ({ key: c.name, src: c.icon, label: c.name })),
 ];
@@ -29,5 +42,7 @@ export const avatarPresets = (classes: ClassEntry[]): AvatarPreset[] => [
  * renders the chosen picture agree — otherwise the preview and the real thing
  * crop differently.
  */
+const LETTERBOXED = new Set([HORDE_AVATAR.src, GUILD_AVATAR.src]);
+
 export const avatarClass = (src?: string | null) =>
-  src === HORDE_AVATAR.src ? "avatar-contain" : undefined;
+  src && LETTERBOXED.has(src) ? "avatar-contain" : undefined;

@@ -1,5 +1,4 @@
 import MistShader from "./MistShader";
-import Wordmark from "./Wordmark";
 import Countdown from "./Countdown";
 import { useHeroScenes } from "./useHeroScenes";
 import { useCountdown } from "../../lib/useCountdown";
@@ -39,10 +38,12 @@ export default function Hero() {
             <span className="forever-mark" aria-hidden="true" />
             <span>{countdown.live ? hero.pillLive : hero.pill}</span>
           </span>
-          <div className="lockup">
-            <span className="horde-mark" aria-hidden="true" />
-            <Wordmark />
-          </div>
+          {/* The guild's own wordmark. This replaced a variable-font lockup
+              whose letters expanded on load and widened toward the cursor --
+              a nice effect, but not the mark the guild actually uses. */}
+          <h1 className="lockup">
+            <img src="/assets/brand/blood-oath-word.webp" alt="Blood Oath" />
+          </h1>
           <p className="hero-lede">{hero.lede}</p>
         </div>
 

@@ -5,7 +5,7 @@
 .nav.scrolled{background:color-mix(in oklab,var(--bg) 72%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-color:var(--line)}
 .nav .wrap{display:flex;align-items:center;gap:28px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 19px/1 var(--display);font-stretch:125%;letter-spacing:.01em}
-.logo svg{width:30px;height:30px}
+.logo img{width:auto;height:30px;display:block}
 .nav-links{display:flex;gap:4px;margin-left:8px}
 .nav-links a{text-decoration:none;color:var(--muted);font-size:14.5px;padding:8px 12px;border-radius:999px;transition:color .2s,background .2s}
 .nav-links a:hover{color:var(--text);background:var(--panel-2)}

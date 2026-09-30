@@ -43,10 +43,7 @@ export default function SiteHeader() {
       <header className={scrolled ? "nav scrolled" : "nav"} id="nav">
         <div className="wrap">
           <a className="logo" href="#top" aria-label="Blood Oath home">
-            <svg viewBox="0 0 32 32" aria-hidden="true">
-              <path d="M16 2 L28 8 V17 C28 24 22.5 28.5 16 30 C9.5 28.5 4 24 4 17 V8 Z" fill="#e3263a" />
-              <path d="M16 8 C19 13 21 16 21 19 A5 5 0 0 1 11 19 C11 16 13 13 16 8Z" fill="#fff" />
-            </svg>
+            <img src="/assets/brand/blood-oath-mark.webp" alt="" />
             Blood Oath
           </a>
           <nav className="nav-links" aria-label="Main">

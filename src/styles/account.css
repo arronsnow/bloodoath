@@ -69,9 +69,10 @@
   color:var(--crimson-2);font-size:13.5px;text-decoration:underline}
 .avatar-clear:disabled{opacity:.5;cursor:not-allowed}
 
-/* Fixed five across, so the ten presets land as two even rows instead of
-   wrapping to nine-and-an-orphan in the narrower column. */
-.avatar-presets{display:grid;grid-template-columns:repeat(5,52px);gap:10px;justify-content:start}
+/* Fixed six across. It was five, which landed the ten presets as two even
+   rows -- but the guild's own mark made eleven, and five across left a single
+   orphan on a third row. Six gives six-and-five. */
+.avatar-presets{display:grid;grid-template-columns:repeat(6,52px);gap:10px;justify-content:start}
 .avatar-preset{width:52px;height:52px;border-radius:50%;overflow:hidden;padding:0;cursor:pointer;
   display:grid;place-items:center;
   border:2px solid transparent;background:var(--panel-2);transition:border-color .2s,transform .2s}

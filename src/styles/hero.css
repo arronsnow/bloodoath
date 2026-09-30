@@ -14,15 +14,11 @@
 .pill .dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(227,38,58,.2)}
 .pill .dot::after{content:"";width:7px;height:7px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 12px #ff4d5e;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35}}
-.lockup{display:flex;align-items:center;gap:.16em;margin:22px 0 0;font-size:clamp(52px,6.6vw,116px)}
-.horde-mark{flex:none;height:1.74em;width:calc(1.74em * 247 / 420);background:linear-gradient(180deg,#ff5a6a 0%,#e3263a 55%,#a3121f 100%);
-  -webkit-mask:url("/assets/brand/horde-mask.webp") center/contain no-repeat;mask:url("/assets/brand/horde-mask.webp") center/contain no-repeat;
-  filter:drop-shadow(0 0 18px rgba(227,38,58,.55)) drop-shadow(0 6px 14px rgba(0,0,0,.5));animation:markIn 1s cubic-bezier(.2,.7,.2,1) both}
+/* Sized by width now that it is artwork rather than type. The cap keeps it
+   from outgrowing the hero column on a wide screen. */
+.lockup{margin:22px 0 0;display:block;max-width:min(560px,86%)}
+.lockup img{display:block;width:100%;height:auto}
 @keyframes markIn{from{opacity:0;transform:translateY(8px) scale(.94)}}
-.wordmark{margin:0;font-family:var(--display);font-weight:900;line-height:.84;letter-spacing:-.02em;font-size:1em;display:flex;flex-direction:column;align-items:flex-start;user-select:none}
-.wordmark .word{display:inline-flex;white-space:nowrap}
-.wordmark .ch{display:inline-block;font-variation-settings:"wdth" 100,"wght" 900;transition:font-variation-settings .5s cubic-bezier(.2,.7,.2,1)}
-.wordmark .word:last-child .ch{color:#ff4d5e;text-shadow:0 0 28px rgba(227,38,58,.35)}
 .hero-lede{margin:28px 0 0;max-width:30em;font-size:clamp(16px,1.35vw,19px);line-height:1.55;color:#d3c4be}
 .hero .btn-ghost{background:rgba(255,240,235,.06);border-color:rgba(255,230,222,.18);color:#f4ede8}
 
