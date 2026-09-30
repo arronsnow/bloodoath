@@ -99,11 +99,10 @@ export default function CharacterFields({
   const Header = ({ id, label, note }: { id: string; label: string; note?: string }) => (
     <button
       type="button"
-      className={isOpen(id) ? "group-head open" : "group-head"}
+      className={isOpen(id) ? "group-head on" : "group-head"}
       aria-expanded={isOpen(id)}
       onClick={() => toggle(id)}
     >
-      <span className="group-caret" aria-hidden="true" />
       {label}
       {note && <span className="account-fine">{note}</span>}
     </button>

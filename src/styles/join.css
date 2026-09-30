@@ -4,7 +4,7 @@
 .perks li{display:flex;gap:14px;color:var(--muted)}
 .perks svg{flex:none;width:22px;height:22px;color:var(--crimson-2);margin-top:2px}
 .perks strong{color:var(--text);font-weight:600}
-.wizard{border:1px solid var(--line-2);border-radius:var(--r-l);background:var(--panel);padding:28px;box-shadow:0 30px 80px -40px rgba(227,38,58,.35)}
+.wizard{border:1px solid var(--line-2);border-radius:var(--r-l);background:var(--panel);padding:28px;box-shadow:0 30px 80px -40px rgba(228,11,11,.35)}
 .progress{display:flex;gap:6px;margin-bottom:24px}
 .progress i{flex:1;height:4px;border-radius:4px;background:var(--line-2);overflow:hidden;position:relative}
 .progress i::after{content:"";position:absolute;inset:0;background:var(--crimson);transform:scaleX(0);transform-origin:left;transition:transform .4s}
@@ -19,7 +19,7 @@
 .field.full{grid-column:1/-1}
 input,select,textarea{font:15.5px/1.4 var(--body);color:var(--text);background:var(--bg-2);border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;width:100%;transition:border-color .2s,box-shadow .2s}
 textarea{min-height:110px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson);box-shadow:0 0 0 4px rgba(227,38,58,.15)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson);box-shadow:0 0 0 4px rgba(228,11,11,.15)}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg label{cursor:pointer}
 .seg input{position:absolute;opacity:0;pointer-events:none}
@@ -53,7 +53,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson)
 .pick:hover{color:var(--text)}
 .pick:hover img{transform:scale(1.06);border-color:var(--muted)}
 .pick.on{color:var(--text)}
-.pick.on img{border-color:var(--crimson);box-shadow:0 0 0 3px rgba(227,38,58,.28)}
+.pick.on img{border-color:var(--crimson);box-shadow:0 0 0 3px rgba(228,11,11,.28)}
 /* Focus lands on the art, since there is no longer a box to ring. */
 .pick:focus-visible{outline:none}
 .pick:focus-visible img{outline:2px solid var(--crimson-2);outline-offset:3px}
@@ -77,17 +77,21 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson)
   .name-row{grid-template-columns:1fr}
 }
 
-/* Every group opens and shuts from the same control, so Race, Class, Spec and
-   Professions read as one kind of thing rather than three labels and a link. */
-.group-head{display:inline-flex;align-items:center;gap:8px;justify-self:start;
-  background:none;border:0;padding:2px 0;cursor:pointer;
-  color:var(--muted);font:600 13.5px/1.2 var(--body);transition:color .18s}
-.group-head:hover{color:var(--text)}
+/* A real button, not a caret. With the triangle it read as a select that had
+   not dropped yet; as a pill it reads as something to press. Filled when the
+   group is open, outlined when it is shut. */
+.group-head{display:inline-flex;align-items:center;gap:7px;justify-self:start;
+  padding:6px 14px;border-radius:999px;cursor:pointer;
+  background:var(--panel-2);border:1px solid var(--line-2);
+  color:var(--muted);font:650 13px/1.2 var(--body);transition:all .18s}
+.group-head:hover{color:var(--text);border-color:var(--muted)}
+.group-head.on{background:rgba(228,11,11,.14);border-color:color-mix(in oklab,var(--crimson) 55%,transparent);
+  color:var(--text)}
 .group-head .account-fine{font-weight:400}
-.group-caret{width:0;height:0;flex:none;
-  border-left:5px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;
-  transition:transform .18s}
-.group-head.open .group-caret{transform:rotate(90deg) translateX(1px)}
-/* Skip sits beside Continue, so the nav needs a gap now that it holds two
-   buttons on one side. */
-.wnav{gap:10px}
+/* Skip and Continue travel together on the right; the error message takes the
+   slack so they stay adjacent rather than drifting apart across the row. */
+/* space-between pushed Skip and Continue to opposite ends of the row. The
+   error takes the slack instead, so the two buttons sit together on the
+   right with Back alone on the left. */
+.wnav{justify-content:flex-start;gap:10px}
+.wnav .err{flex:1;text-align:right}

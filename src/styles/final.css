@@ -9,7 +9,7 @@
 .final-media::after{content:"";position:absolute;inset:0;background:
   linear-gradient(90deg,rgba(20,8,9,.88) 0%,rgba(20,8,9,.6) 38%,rgba(20,8,9,.08) 72%),
   linear-gradient(0deg,rgba(20,8,9,.55) 0%,transparent 45%),
-  linear-gradient(180deg,rgba(227,38,58,.12),transparent 50%)}
+  linear-gradient(180deg,rgba(228,11,11,.12),transparent 50%)}
 .final-card h2{font-size:clamp(44px,8vw,120px);max-width:10ch}
 .final-card p{color:#cdbdb7;max-width:30em;font-size:18px;margin:22px 0 30px}
 .final-card .btn-ghost{background:rgba(255,240,235,.06);border-color:rgba(255,230,222,.18);color:#f4ede8}

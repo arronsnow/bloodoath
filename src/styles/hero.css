@@ -19,7 +19,7 @@
 /* A hairline of guild red along the cut, so the edge looks drawn rather than
    like the artwork failed to load. */
 .hero-slab::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(104deg,transparent calc(100% - 2px),rgba(227,38,58,.5) 100%)}
+  background:linear-gradient(104deg,transparent calc(100% - 2px),rgba(228,11,11,.5) 100%)}
 
 .hero-inner{position:relative;z-index:2;min-height:clamp(640px,86svh,880px);display:flex;flex-direction:column;padding:110px 0 40px}
 .hero-text{max-width:min(620px,48%);margin-block:auto}
@@ -29,8 +29,8 @@
    artwork, used the same way the footer uses their trademark. */
 .forever-mark{flex:none;display:inline-block;width:1.45em;height:1.45em;vertical-align:-.32em;
   background:url("/assets/brand/forever.webp") center/contain no-repeat}
-.pill .dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(227,38,58,.2)}
-.pill .dot::after{content:"";width:7px;height:7px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 12px #ff4d5e;animation:pulse 2s infinite}
+.pill .dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(228,11,11,.2)}
+.pill .dot::after{content:"";width:7px;height:7px;border-radius:50%;background:#ff3d3d;box-shadow:0 0 12px #ff3d3d;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35}}
 /* Sized by width now that it is artwork rather than type. The cap keeps it
    from outgrowing the hero column on a wide screen. */
