@@ -468,10 +468,11 @@
         "icon": "/assets/icons/orc.webp",
         "classes": [
           "Warrior",
-          "Hunter",
-          "Rogue",
           "Shaman",
-          "Warlock"
+          "Mage",
+          "Warlock",
+          "Hunter",
+          "Rogue"
         ]
       },
       {
@@ -479,11 +480,12 @@
         "icon": "/assets/icons/troll.webp",
         "classes": [
           "Warrior",
-          "Hunter",
-          "Rogue",
-          "Priest",
           "Shaman",
-          "Mage"
+          "Priest",
+          "Mage",
+          "Warlock",
+          "Hunter",
+          "Rogue"
         ]
       },
       {
@@ -491,9 +493,9 @@
         "icon": "/assets/icons/tauren.webp",
         "classes": [
           "Warrior",
-          "Hunter",
+          "Shaman",
           "Druid",
-          "Shaman"
+          "Hunter"
         ]
       },
       {
@@ -501,10 +503,11 @@
         "icon": "/assets/icons/undead.webp",
         "classes": [
           "Warrior",
-          "Rogue",
           "Priest",
+          "Paladin",
           "Mage",
-          "Warlock"
+          "Warlock",
+          "Rogue"
         ]
       },
       {
@@ -512,11 +515,10 @@
         "icon": "/assets/icons/skyborne.webp",
         "classes": [
           "Warrior",
+          "Shaman",
+          "Druid",
           "Hunter",
-          "Rogue",
-          "Priest",
-          "Paladin",
-          "Druid"
+          "Rogue"
         ]
       }
     ],
