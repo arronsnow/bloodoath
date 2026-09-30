@@ -276,7 +276,7 @@ export default function ApplyWizard() {
               setStep(1);
             }}
           >
-            Skip for now
+            Skip
           </button>
         )}
         <button

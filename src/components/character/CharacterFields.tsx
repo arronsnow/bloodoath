@@ -65,8 +65,13 @@ export const characterProblem = (c: Declared, specsRequired: boolean) => {
  * Revealed a step at a time. All four grids at once is thirty icons with no
  * hierarchy -- races, classes, specs and twelve professions competing for the
  * same attention. Class appears once a race is chosen, spec once a class is,
- * and professions stay behind a toggle because they are the one optional
- * field. It is also the order a character is actually made in.
+ * and professions start shut because they are the one optional field. It is
+ * also the order a character is actually made in.
+ *
+ * Every group is a button that opens and shuts, so they read as the same kind
+ * of control. The required ones open themselves when they become relevant --
+ * a required field behind a click somebody has to discover is a field that
+ * goes unfilled.
  */
 export default function CharacterFields({
   value,
@@ -76,12 +81,33 @@ export default function CharacterFields({
   onChange: (next: Declared) => void;
 }) {
   const { join, classes } = useContent();
-  const [showProfessions, setShowProfessions] = useState(value.professions.length > 0);
   const picked = classes.find((c) => c.name === value.className);
   const race = join.races.find((r) => r.name === value.race);
   const allows = (className: string) => !race || race.classes.includes(className);
 
+  /*
+   * Shut rather than open, so a group only has to be named here when somebody
+   * has closed it by hand. Professions is the exception and starts in the set.
+   */
+  const [shut, setShut] = useState<string[]>(value.professions.length ? [] : ["professions"]);
+  const isOpen = (key: string) => !shut.includes(key);
+  const toggle = (key: string) =>
+    setShut((s) => (s.includes(key) ? s.filter((k) => k !== key) : [...s, key]));
+
   const set = <K extends keyof Declared>(key: K, next: Declared[K]) => onChange({ ...value, [key]: next });
+
+  const Header = ({ id, label, note }: { id: string; label: string; note?: string }) => (
+    <button
+      type="button"
+      className={isOpen(id) ? "group-head open" : "group-head"}
+      aria-expanded={isOpen(id)}
+      onClick={() => toggle(id)}
+    >
+      <span className="group-caret" aria-hidden="true" />
+      {label}
+      {note && <span className="account-fine">{note}</span>}
+    </button>
+  );
 
   return (
     <>
@@ -109,8 +135,8 @@ export default function CharacterFields({
       </div>
 
       <div className="field full">
-        Race
-        <div className="pick-grid">
+        <Header id="race" label="Race" />
+        <div className="pick-grid" hidden={!isOpen("race")}>
           {join.races.map((r) => (
             <button
               key={r.name}
@@ -136,9 +162,8 @@ export default function CharacterFields({
 
       {race && (
       <div className="field full">
-        Class
-        <span className="account-fine"> {race.classes.length} available to {race.name}</span>
-        <div className="pick-grid">
+        <Header id="class" label="Class" note={`${race.classes.length} available to ${race.name}`} />
+        <div className="pick-grid" hidden={!isOpen("class")}>
           {classes.map((c) => {
             const allowed = allows(c.name);
             return (
@@ -162,8 +187,8 @@ export default function CharacterFields({
 
       {picked && picked.specs.length > 0 && (
         <div className="field full">
-          Spec
-          <div className="pick-grid">
+          <Header id="spec" label="Spec" />
+          <div className="pick-grid" hidden={!isOpen("spec")}>
             {picked.specs.map((s) => (
               <button
                 key={s.name}
@@ -182,13 +207,12 @@ export default function CharacterFields({
       )}
 
       <div className="field full">
-        <button type="button" className="linkish disclose" onClick={() => setShowProfessions((v) => !v)}>
-          {showProfessions ? "Hide professions" : "Add professions"}
-          <span className="account-fine">
-            {value.professions.length ? ` ${value.professions.length} chosen` : " optional"}
-          </span>
-        </button>
-        <div className="pick-grid" hidden={!showProfessions}>
+        <Header
+          id="professions"
+          label="Professions"
+          note={value.professions.length ? `${value.professions.length} chosen` : "optional"}
+        />
+        <div className="pick-grid" hidden={!isOpen("professions")}>
           {join.professions.map((p) => (
             <button
               key={p.name}

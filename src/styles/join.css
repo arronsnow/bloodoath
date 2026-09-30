@@ -40,10 +40,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson)
    sets display:none in the UA stylesheet -- any author rule that sets display
    beats it, so a hidden grid stays on screen. */
 [hidden]{display:none !important}
-.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:14px 10px;width:100%}
+/* Flex rather than grid so a part-filled row centres instead of leaving a gap
+   at the right -- five races in a row that fits six. */
+.pick-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;width:100%}
 /* The icon is the tile. It used to sit inside a bordered panel, which put a
    square inside a square and shrank the art to make room for its own frame. */
-.pick{display:grid;gap:7px;justify-items:center;padding:0;cursor:pointer;
+.pick{display:grid;gap:7px;justify-items:center;padding:0;cursor:pointer;width:66px;
   background:none;border:0;color:var(--muted);font:600 12px/1.25 var(--body);
   text-align:center;transition:color .18s}
 .pick img{width:58px;height:58px;border-radius:var(--r-s);object-fit:cover;display:block;
@@ -75,11 +77,17 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson)
   .name-row{grid-template-columns:1fr}
 }
 
-/* The professions toggle. A link rather than a button so it reads as a way to
-   reveal more, not as another thing to fill in. */
-.disclose{display:inline-flex;align-items:center;gap:6px;justify-self:start;
-  text-decoration:none;border-bottom:1px solid var(--line-2);padding-bottom:2px}
-.disclose:hover{border-bottom-color:var(--muted)}
+/* Every group opens and shuts from the same control, so Race, Class, Spec and
+   Professions read as one kind of thing rather than three labels and a link. */
+.group-head{display:inline-flex;align-items:center;gap:8px;justify-self:start;
+  background:none;border:0;padding:2px 0;cursor:pointer;
+  color:var(--muted);font:600 13.5px/1.2 var(--body);transition:color .18s}
+.group-head:hover{color:var(--text)}
+.group-head .account-fine{font-weight:400}
+.group-caret{width:0;height:0;flex:none;
+  border-left:5px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;
+  transition:transform .18s}
+.group-head.open .group-caret{transform:rotate(90deg) translateX(1px)}
 /* Skip sits beside Continue, so the nav needs a gap now that it holds two
    buttons on one side. */
 .wnav{gap:10px}
