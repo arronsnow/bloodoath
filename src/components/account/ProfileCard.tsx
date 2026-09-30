@@ -54,15 +54,19 @@ export default function ProfileCard({
 
       <label className="field full">
         Display name
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
-        <span className="account-fine">What the guild sees. Character names are separate.</span>
+        {/* Button on the input's own row: stacked, it left a band of dead
+            space under a single line of text. */}
+        <span className="field-row">
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
+          <button className="btn btn-primary" type="button" disabled={!dirty || busy} onClick={() => void save()}>
+            {busy ? "Saving…" : "Save name"}
+          </button>
+        </span>
+        <span className="account-fine">
+          What the guild sees. Character names are separate.
+          {msg ? ` ${msg}` : ""}
+        </span>
       </label>
-      <div className="admin-row-footer">
-        <button className="btn btn-primary" type="button" disabled={!dirty || busy} onClick={() => void save()}>
-          {busy ? "Saving…" : "Save name"}
-        </button>
-        {msg && <span className="account-fine">{msg}</span>}
-      </div>
 
       <AvatarPicker uid={uid} current={photoURL} displayName={displayName} />
     </section>

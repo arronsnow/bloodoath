@@ -271,13 +271,16 @@
 /* --- declared character ------------------------------------------------- */
 /* The chosen art, then who it is. Reads as a character rather than as a
    sentence describing one. */
-/* Art beside the name, not above it. At 38px six icons plus the line of text
-   overflowed and wrapped; at 32 they fit, and the text column flexes so a long
-   profession list wraps inside itself instead of pushing the art off the row. */
+/* Name first, then the three icons that say who this is. Three fit beside the
+   text comfortably where the professions took it to six and forced a wrap. */
 .rolling{display:flex;align-items:center;gap:14px;width:100%}
-.rolling-art{display:flex;gap:5px;flex:none}
-.rolling-art img{width:32px;height:32px;border-radius:8px;object-fit:cover;display:block;
+.rolling-art{display:flex;gap:6px;flex:none;margin-left:auto}
+.rolling-art img{width:38px;height:38px;border-radius:9px;object-fit:cover;display:block;
   border:1px solid var(--line-2)}
+/* An input and its button on one row; the button keeps its own width. */
+.field-row{display:flex;gap:10px;align-items:center;width:100%}
+.field-row input{flex:1;min-width:0}
+.field-row .btn{flex:none}
 .rolling-who{display:grid;gap:3px;min-width:0;flex:1}
 .rolling strong{font:650 19px/1.2 var(--display);font-stretch:108%}
 /* Save and Cancel sit at the right, where the form's own buttons do. */

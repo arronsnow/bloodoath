@@ -43,11 +43,12 @@ export default function CharacterCard({ uid, character }: { uid: string; charact
    * name because that is all the stored record keeps.
    */
   const storedClass = classes.find((c) => c.name === stored.className);
+  // Race, class and spec only. Professions are still chosen in the editor, but
+  // up to twelve of them would swamp the three that say who this character is.
   const chosen = [
     join.races.find((r) => r.name === stored.race),
     storedClass,
     storedClass?.specs.find((sp) => sp.name === stored.spec),
-    ...join.professions.filter((pr) => stored.professions.includes(pr.name)),
   ].filter(Boolean) as { name: string; icon: string }[];
 
   async function save() {
@@ -90,6 +91,13 @@ export default function CharacterCard({ uid, character }: { uid: string; charact
         {isSet ? (
           <>
             <div className="rolling">
+              <span className="rolling-who">
+                <strong>{fullName(stored)}</strong>
+                <span className="account-fine">
+                  {stored.race} {stored.className}
+                  {stored.spec ? ` · ${stored.spec}` : ""}
+                </span>
+              </span>
               {chosen.length > 0 && (
                 <span className="rolling-art">
                   {chosen.map((c) => (
@@ -97,14 +105,6 @@ export default function CharacterCard({ uid, character }: { uid: string; charact
                   ))}
                 </span>
               )}
-              <span className="rolling-who">
-                <strong>{fullName(stored)}</strong>
-                <span className="account-fine">
-                  {stored.race} {stored.className}
-                  {stored.spec ? ` · ${stored.spec}` : ""}
-                  {stored.professions.length ? ` · ${stored.professions.join(", ")}` : ""}
-                </span>
-              </span>
             </div>
           </>
         ) : (
