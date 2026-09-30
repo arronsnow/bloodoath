@@ -181,7 +181,12 @@ export default function CharacterFields({
                           gender: g,
                           ...(keeps ? {} : { className: "", spec: "" }),
                         });
-                        setTab("class");
+                        /*
+                         * Stays on Race, unlike the other tabs. This is the one
+                         * choice with two halves, and advancing on the first
+                         * click carried people off before they could pick the
+                         * other portrait or change their mind about it.
+                         */
                       }}
                     >
                       <img src={r.icons[g]} alt="" loading="lazy" />
