@@ -40,7 +40,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson)
 .pick{display:grid;gap:7px;justify-items:center;padding:10px 6px;cursor:pointer;
   background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);
   color:var(--muted);font:600 12.5px/1.2 var(--body);transition:border-color .18s,background .18s,color .18s}
-.pick img{width:46px;height:46px;border-radius:50%;object-fit:cover;display:block;
+/* Square, not round. The source art is square and full-bleed, so a circle
+   was cropping the corners off portraits that use them. */
+.pick img{width:46px;height:46px;border-radius:var(--r-s);object-fit:cover;display:block;
   border:1px solid var(--line-2);transition:transform .18s}
 .pick:hover{border-color:var(--line-2);color:var(--text)}
 .pick:hover img{transform:scale(1.05)}
