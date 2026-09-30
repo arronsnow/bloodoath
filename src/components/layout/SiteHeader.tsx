@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { hasPersistedSession } from "../../lib/authPresence";
+import { reduced } from "../../lib/motion";
 import ApplyButton from "./ApplyButton";
 import { useContent } from "../../lib/content";
 
@@ -42,10 +43,19 @@ export default function SiteHeader() {
     <>
       <header className={scrolled ? "nav scrolled" : "nav"} id="nav">
         <div className="wrap">
-          <a className="logo" href="#top" aria-label="Blood Oath home">
+          {/* A route, not an anchor. As href="#top" it only jumped within the
+              current page, so from /me or /admin the mark did nothing at all.
+              The scroll is explicit because the router does not reset it, and
+              clicking it while already home should still take you to the top. */}
+          <Link
+            className="logo"
+            to="/"
+            aria-label="Blood Oath home"
+            onClick={() => scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" })}
+          >
             <img src="/assets/brand/blood-oath-mark.webp" alt="" />
             Blood Oath
-          </a>
+          </Link>
           <nav className="nav-links" aria-label="Main">
             {nav.map((l) => (
               <a href={l.href} key={l.href}>
