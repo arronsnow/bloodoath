@@ -21,7 +21,7 @@ import CharacterFields, {
  * read often, and the editor is six fields tall.
  */
 export default function CharacterCard({ uid, character }: { uid: string; character?: unknown }) {
-  const { classes } = useContent();
+  const { classes, join } = useContent();
   const stored = toDeclared(character);
 
   const [draft, setDraft] = useState<Declared>(stored);
@@ -36,6 +36,19 @@ export default function CharacterCard({ uid, character }: { uid: string; charact
 
   const specsRequired = Boolean(classes.find((c) => c.name === draft.className)?.specs.length);
   const isSet = Boolean(stored.firstName && stored.race && stored.className);
+
+  /*
+   * The art for whatever was chosen, so the shut card shows the character
+   * rather than describing it. Same icons the editor picks from, looked up by
+   * name because that is all the stored record keeps.
+   */
+  const storedClass = classes.find((c) => c.name === stored.className);
+  const chosen = [
+    join.races.find((r) => r.name === stored.race),
+    storedClass,
+    storedClass?.specs.find((sp) => sp.name === stored.spec),
+    ...join.professions.filter((pr) => stored.professions.includes(pr.name)),
+  ].filter(Boolean) as { name: string; icon: string }[];
 
   async function save() {
     const problem = characterProblem(draft, specsRequired);
@@ -77,19 +90,22 @@ export default function CharacterCard({ uid, character }: { uid: string; charact
         {isSet ? (
           <>
             <div className="rolling">
-              <strong>{fullName(stored)}</strong>
-              <span className="account-fine">
-                {stored.race} {stored.className}
-                {stored.spec ? ` · ${stored.spec}` : ""}
+              {chosen.length > 0 && (
+                <span className="rolling-art">
+                  {chosen.map((c) => (
+                    <img key={c.name} src={c.icon} alt="" title={c.name} loading="lazy" />
+                  ))}
+                </span>
+              )}
+              <span className="rolling-who">
+                <strong>{fullName(stored)}</strong>
+                <span className="account-fine">
+                  {stored.race} {stored.className}
+                  {stored.spec ? ` · ${stored.spec}` : ""}
+                  {stored.professions.length ? ` · ${stored.professions.join(", ")}` : ""}
+                </span>
               </span>
             </div>
-            {stored.professions.length > 0 && (
-              <div className="tag">
-                {stored.professions.map((p) => (
-                  <span key={p}>{p}</span>
-                ))}
-              </div>
-            )}
           </>
         ) : (
           <p className="account-note">
