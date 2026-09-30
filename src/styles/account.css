@@ -283,11 +283,16 @@
 /* account-card sets justify-items:start, so a .field shrinks to its content
    and any grid inside it collapses to a single column -- five races stacked
    vertically instead of one row. The fields have to be told to fill. */
+/*
+ * The character editor is the sign-up form, not a shrunken copy of it.
+ *
+ * It used to override the tile size, the grid and the gaps here, which made
+ * the same control look like two different ones depending on where you met
+ * it. The card is wider than the wizard, so there was never a reason to
+ * compress it -- only the width fix remains, because account-card sets
+ * justify-items:start and the fields would otherwise collapse.
+ */
 .char-edit .field,
-.char-edit .field.full{width:100%}
-.account-card .pick-grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:12px 8px}
-.account-card .pick{gap:5px;font-size:11px}
-.account-card .pick img{width:44px;height:44px;border-radius:9px}
-.account-card .seg{gap:6px}
-.account-card .seg span{padding:6px 10px;font-size:12.5px}
-.account-card .field{gap:5px}
+.char-edit .field.full,
+.char-edit .tabs,
+.char-edit .tab-body{width:100%}

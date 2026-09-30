@@ -103,16 +103,21 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson)
    which is centred too. */
 .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
 .tab-body{margin-top:14px;min-height:150px}
-.wizard .btn.group-head{--cant:9px;
+.wizard .btn.group-head,
+.char-edit .btn.group-head{--cant:9px;
   padding:9px 18px;font-size:13px;color:var(--muted);
   border-radius:0;
   clip-path:polygon(var(--cant) 0,100% 0,calc(100% - var(--cant)) 100%,0 100%)}
-.wizard .btn.group-head:disabled{opacity:.35}
+.wizard .btn.group-head:disabled,
+.char-edit .btn.group-head:disabled{opacity:.35}
 /* The tab's own answer, so one grid at a time never hides what was chosen. */
-.wizard .btn.group-head .account-fine{color:inherit;opacity:.72}
-.wizard .btn.group-head.on{background:rgba(228,11,11,.14);
+.wizard .btn.group-head .account-fine,
+.char-edit .btn.group-head .account-fine{color:inherit;opacity:.72}
+.wizard .btn.group-head.on,
+.char-edit .btn.group-head.on{background:rgba(228,11,11,.14);
   box-shadow:0 0 0 1px color-mix(in oklab,var(--crimson) 65%,transparent) inset;color:var(--text)}
-.wizard .btn.group-head:hover{color:var(--text)}
+.wizard .btn.group-head:hover,
+.char-edit .btn.group-head:hover{color:var(--text)}
 .group-head .account-fine{font-weight:400}
 
 /*
