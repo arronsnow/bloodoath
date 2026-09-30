@@ -261,9 +261,9 @@
    vertically instead of one row. The fields have to be told to fill. */
 .char-edit .field,
 .char-edit .field.full{width:100%}
-.account-card .pick-grid{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:7px}
-.account-card .pick{padding:7px 4px;gap:5px;font-size:11px;border-radius:var(--r-s)}
-.account-card .pick img{width:34px;height:34px;border-radius:8px}
+.account-card .pick-grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:12px 8px}
+.account-card .pick{gap:5px;font-size:11px}
+.account-card .pick img{width:44px;height:44px;border-radius:9px}
 .account-card .seg{gap:6px}
 .account-card .seg span{padding:6px 10px;font-size:12.5px}
 .account-card .field{gap:5px}

@@ -36,26 +36,27 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson)
  * dropdown of five words wastes portraits somebody commissioned, and a class
  * is easier to recognise by its icon than by reading nine names.
  */
-.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;width:100%}
-.pick{display:grid;gap:7px;justify-items:center;padding:10px 6px;cursor:pointer;
-  background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);
-  color:var(--muted);font:600 12.5px/1.2 var(--body);transition:border-color .18s,background .18s,color .18s}
-/* Square, not round. The source art is square and full-bleed, so a circle
-   was cropping the corners off portraits that use them. */
-.pick img{width:46px;height:46px;border-radius:var(--r-s);object-fit:cover;display:block;
-  border:1px solid var(--line-2);transition:transform .18s}
-.pick:hover{border-color:var(--line-2);color:var(--text)}
-.pick:hover img{transform:scale(1.05)}
-/* The ring does the work, not a fill: these sit on a dark band and a lit
-   background behind a portrait muddies it. */
-.pick.on{border-color:var(--crimson);background:rgba(227,38,58,.08);color:var(--text)}
-.pick.on img{border-color:var(--crimson-2);box-shadow:0 0 0 2px rgba(227,38,58,.45)}
-.pick:focus-visible{outline:2px solid var(--crimson-2);outline-offset:2px}
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:14px 10px;width:100%}
+/* The icon is the tile. It used to sit inside a bordered panel, which put a
+   square inside a square and shrank the art to make room for its own frame. */
+.pick{display:grid;gap:7px;justify-items:center;padding:0;cursor:pointer;
+  background:none;border:0;color:var(--muted);font:600 12px/1.25 var(--body);
+  text-align:center;transition:color .18s}
+.pick img{width:58px;height:58px;border-radius:var(--r-s);object-fit:cover;display:block;
+  border:2px solid var(--line-2);transition:transform .18s,border-color .18s,box-shadow .18s}
+.pick:hover{color:var(--text)}
+.pick:hover img{transform:scale(1.06);border-color:var(--muted)}
+.pick.on{color:var(--text)}
+.pick.on img{border-color:var(--crimson);box-shadow:0 0 0 3px rgba(227,38,58,.28)}
+/* Focus lands on the art, since there is no longer a box to ring. */
+.pick:focus-visible{outline:none}
+.pick:focus-visible img{outline:2px solid var(--crimson-2);outline-offset:3px}
 /* Greyed, not hidden. A picker that changes length as you choose is
    disorienting, and "Tauren cannot roll Warlock" is worth leaving on screen. */
 .pick.off{opacity:.3;cursor:not-allowed;filter:grayscale(1)}
-.pick.off:hover{border-color:var(--line);color:var(--muted)}
-.pick.off:hover img{transform:none}
+.pick.off:hover{color:var(--muted)}
+/* No lift and no border change on something that cannot be chosen. */
+.pick.off:hover img{transform:none;border-color:var(--line-2)}
 
 /* Two names side by side: Forever gives characters both, and stacking them
    costs a row in a form that is already tall. */
