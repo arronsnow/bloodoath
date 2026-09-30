@@ -156,7 +156,7 @@ export default function CharacterFields({
 
       <div className="tab-body">
         {tab === "race" && (
-          <div className="pick-grid">
+          <div className="pick-grid races">
             {join.races.map((r) => (
               /*
                * One name under two portraits. The race is the choice; which of

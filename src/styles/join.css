@@ -155,13 +155,23 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson)
  * as two races that happen to share a caption.
  */
 .pick.pair{cursor:default;padding:8px 8px 7px}
+/* Three to a row, so five races fall 3 and 2 rather than 4 and a lone one. */
+.races .pair{flex:0 0 calc(33.333% - 7px)}
+.races .pair-arts{justify-content:center}
 .pair-arts{display:flex;gap:5px}
 .pair-half{padding:0;border:0;background:none;cursor:pointer;line-height:0;border-radius:var(--r-s)}
 .pair-half img{width:58px;height:58px;border-radius:var(--r-s);object-fit:cover;display:block;
   border:2px solid var(--line-2);transition:transform .18s,border-color .18s,box-shadow .18s}
 .pair-half:hover img{transform:scale(1.06);border-color:var(--muted)}
-/* Only the half that was clicked is ringed -- the pair highlights, but the
-   gender still has to be legible at a glance. */
-.pair-half.on img{border-color:var(--crimson);box-shadow:0 0 0 3px rgba(228,11,11,.28)}
+/*
+ * Once a pair is chosen, the half that was not taken steps back.
+ *
+ * A ring on one of them was not enough: the well tints red behind both, so
+ * both portraits read as active. Dimming and desaturating the other one makes
+ * the choice unmistakable without hiding what the alternative was.
+ */
+.pick.pair.on .pair-half:not(.on) img{opacity:.38;filter:grayscale(.8)}
+.pick.pair.on .pair-half:not(.on):hover img{opacity:.7;filter:grayscale(.3)}
+.pair-half.on img{border-color:var(--crimson);box-shadow:0 0 0 3px rgba(228,11,11,.4)}
 .pair-half:focus-visible{outline:none}
 .pair-half:focus-visible img{outline:2px solid var(--crimson-2);outline-offset:3px}
