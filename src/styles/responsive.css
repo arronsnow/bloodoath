@@ -15,6 +15,9 @@
   .final-card{justify-content:flex-end}
   /* No room to cant anything at this width: the copy is full width, so the
      slab becomes a plain veil from the top. */
+  /* The slab flattens to a veil here, so the mist has no diagonal to follow
+     and is cut to the top of the hero instead of a canted box. */
+  #shader{clip-path:none;opacity:.55}
   .hero-slab{clip-path:none;
     background:linear-gradient(180deg,rgba(14,6,7,.9) 0%,rgba(14,6,7,.72) 48%,rgba(14,6,7,.5) 100%)}
   .hero-slab::after{display:none}
