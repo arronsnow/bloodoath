@@ -48,8 +48,12 @@
 .hero-launch{padding-top:32px;align-self:center;width:min(560px,100%);display:grid;justify-items:center;gap:22px;text-align:center}
 .hero-launch .cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .countdown{display:grid;gap:12px;width:100%}
+/* justify-self, not text-align: this is a flex box in a grid, so it stretches
+   full width by default and packs its own contents left. text-align centred
+   it back when it was a plain span, and stopped doing so the moment the
+   Forever mark went in beside the words. */
 .countdown .label{font:650 clamp(17px,1.5vw,21px)/1.2 var(--display);font-stretch:108%;color:#f4ede8;letter-spacing:.005em;margin-top:4px;
-  display:inline-flex;align-items:center;gap:9px}
+  display:inline-flex;align-items:center;gap:9px;justify-self:center}
 .countdown .label .forever-mark{vertical-align:0}
 .cd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .cd-cell{background:rgba(20,8,9,.38);border:1px solid rgba(255,230,222,.14);border-radius:var(--r-m);padding:14px 12px 10px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
