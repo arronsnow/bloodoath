@@ -81,17 +81,25 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson)
   .name-row{grid-template-columns:1fr}
 }
 
-/* A real button, not a caret. With the triangle it read as a select that had
-   not dropped yet; as a pill it reads as something to press. Filled when the
-   group is open, outlined when it is shut. */
-.group-head{display:inline-flex;align-items:center;gap:7px;justify-self:start;
-  padding:6px 14px;border-radius:999px;cursor:pointer;
-  background:var(--panel-2);border:1px solid var(--line-2);
-  color:var(--muted);font:650 13px/1.2 var(--body);transition:all .18s}
-.group-head:hover{color:var(--text);border-color:var(--muted)}
-.group-head.on{background:rgba(228,11,11,.14);border-color:color-mix(in oklab,var(--crimson) 55%,transparent);
-  color:var(--text)}
+/*
+ * The same button as everywhere else, only smaller and with an on state.
+ * It was a bespoke pill before, which is why it felt like a different species
+ * from the Skip and Continue beneath it.
+ */
+.group-head{justify-self:start;padding:8px 15px;font-size:13px;color:var(--muted)}
+.group-head.on{background:rgba(228,11,11,.12);
+  box-shadow:0 0 0 1px color-mix(in oklab,var(--crimson) 60%,transparent) inset;color:var(--text)}
 .group-head .account-fine{font-weight:400}
+
+/*
+ * The form's buttons are pills, like the member area's.
+ *
+ * The cant belongs to the hero and the closing CTA, where a button is a
+ * statement with room to lean. Everything in here -- Race, Class, Spec,
+ * Professions, Skip, Continue -- is a working control in a tight column, and
+ * at that size the slant reads as a fault rather than a decision.
+ */
+.wizard .btn{clip-path:none;border-radius:999px}
 /* Skip and Continue travel together on the right; the error message takes the
    slack so they stay adjacent rather than drifting apart across the row. */
 /* space-between pushed Skip and Continue to opposite ends of the row. The

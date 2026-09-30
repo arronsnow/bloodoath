@@ -99,7 +99,7 @@ export default function CharacterFields({
   const Header = ({ id, label, note }: { id: string; label: string; note?: string }) => (
     <button
       type="button"
-      className={isOpen(id) ? "group-head on" : "group-head"}
+      className={isOpen(id) ? "btn btn-ghost group-head on" : "btn btn-ghost group-head"}
       aria-expanded={isOpen(id)}
       onClick={() => toggle(id)}
     >
