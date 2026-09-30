@@ -57,6 +57,8 @@ export interface RoadmapStep {
 export interface GameRace {
   name: string;
   icon: string;
+  /** Class names this race can roll. Drives the greying-out in the picker. */
+  classes: string[];
 }
 
 export interface ClassSpec {

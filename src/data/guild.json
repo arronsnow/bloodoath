@@ -465,23 +465,60 @@
     "races": [
       {
         "name": "Orc",
-        "icon": "/assets/icons/orc.webp"
+        "icon": "/assets/icons/orc.webp",
+        "classes": [
+          "Warrior",
+          "Hunter",
+          "Rogue",
+          "Shaman",
+          "Warlock"
+        ]
       },
       {
         "name": "Troll",
-        "icon": "/assets/icons/troll.webp"
+        "icon": "/assets/icons/troll.webp",
+        "classes": [
+          "Warrior",
+          "Hunter",
+          "Rogue",
+          "Priest",
+          "Shaman",
+          "Mage"
+        ]
       },
       {
         "name": "Tauren",
-        "icon": "/assets/icons/tauren.webp"
+        "icon": "/assets/icons/tauren.webp",
+        "classes": [
+          "Warrior",
+          "Hunter",
+          "Druid",
+          "Shaman"
+        ]
       },
       {
         "name": "Undead",
-        "icon": "/assets/icons/undead.webp"
+        "icon": "/assets/icons/undead.webp",
+        "classes": [
+          "Warrior",
+          "Rogue",
+          "Priest",
+          "Mage",
+          "Warlock"
+        ]
       },
       {
         "name": "Skyborne",
-        "icon": "/assets/icons/skyborne.webp"
+        "icon": "/assets/icons/skyborne.webp",
+        "classes": [
+          "Warrior",
+          "Hunter",
+          "Rogue",
+          "Priest",
+          "Mage",
+          "Paladin",
+          "Druid"
+        ]
       }
     ],
     "roles": [

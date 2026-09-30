@@ -1,30 +1,49 @@
 import { useContent } from "../../lib/content";
 
 export interface Declared {
-  name: string;
+  firstName: string;
+  lastName: string;
   race: string;
   className: string;
   spec: string;
   professions: string[];
 }
 
-export const blankCharacter: Declared = { name: "", race: "", className: "", spec: "", professions: [] };
+export const blankCharacter: Declared = {
+  firstName: "",
+  lastName: "",
+  race: "",
+  className: "",
+  spec: "",
+  professions: [],
+};
 
-/** Read whatever is stored, tolerating a missing or half-filled record. */
+/**
+ * Read whatever is stored, tolerating a missing or half-filled record.
+ *
+ * Also reads the single `name` the first version of this wrote, before Forever
+ * turned out to use a first and a last name. Whatever was in it was a first
+ * name, so that is where it lands.
+ */
 export const toDeclared = (raw: unknown): Declared => {
-  const c = (raw ?? {}) as Partial<Declared>;
+  const c = (raw ?? {}) as Partial<Declared> & { name?: string };
+  const str = (v: unknown) => (typeof v === "string" ? v : "");
   return {
-    name: typeof c.name === "string" ? c.name : "",
-    race: typeof c.race === "string" ? c.race : "",
-    className: typeof c.className === "string" ? c.className : "",
-    spec: typeof c.spec === "string" ? c.spec : "",
+    firstName: str(c.firstName) || str(c.name),
+    lastName: str(c.lastName),
+    race: str(c.race),
+    className: str(c.className),
+    spec: str(c.spec),
     professions: Array.isArray(c.professions) ? c.professions.filter((p) => typeof p === "string") : [],
   };
 };
 
+export const fullName = (c: Declared) => [c.firstName, c.lastName].filter(Boolean).join(" ").trim();
+
 /** The first thing that is missing, or empty when it is ready to save. */
 export const characterProblem = (c: Declared, specsRequired: boolean) => {
-  if (!c.name.trim()) return "Give your character a name to continue.";
+  if (!c.firstName.trim()) return "Give your character a first name to continue.";
+  if (!c.lastName.trim()) return "Give your character a last name to continue.";
   if (!c.race) return "Pick a race to continue.";
   if (!c.className) return "Pick a class to continue.";
   if (specsRequired && !c.spec) return "Pick a spec to continue.";
@@ -37,6 +56,10 @@ export const characterProblem = (c: Declared, specsRequired: boolean) => {
  * Shared between the sign-up wizard and the profile, so what somebody declares
  * on the way in is edited with the same control afterwards rather than a second
  * implementation that drifts from it.
+ *
+ * Classes a race cannot roll are shown greyed rather than hidden: a picker that
+ * changes length as you choose is disorienting, and seeing that Tauren have no
+ * Warlock is information worth keeping on screen.
  */
 export default function CharacterFields({
   value,
@@ -47,21 +70,35 @@ export default function CharacterFields({
 }) {
   const { join, classes } = useContent();
   const picked = classes.find((c) => c.name === value.className);
+  const race = join.races.find((r) => r.name === value.race);
+  const allows = (className: string) => !race || race.classes.includes(className);
 
   const set = <K extends keyof Declared>(key: K, next: Declared[K]) => onChange({ ...value, [key]: next });
 
   return (
     <>
-      <label className="field full">
-        Character name
-        <input
-          value={value.name}
-          onChange={(e) => set("name", e.target.value)}
-          autoComplete="off"
-          maxLength={24}
-          placeholder="Grimfang"
-        />
-      </label>
+      <div className="name-row">
+        <label className="field">
+          First name
+          <input
+            value={value.firstName}
+            onChange={(e) => set("firstName", e.target.value)}
+            autoComplete="off"
+            maxLength={24}
+            placeholder="Grim"
+          />
+        </label>
+        <label className="field">
+          Last name
+          <input
+            value={value.lastName}
+            onChange={(e) => set("lastName", e.target.value)}
+            autoComplete="off"
+            maxLength={24}
+            placeholder="Fang"
+          />
+        </label>
+      </div>
 
       <div className="field full">
         Race
@@ -72,7 +109,15 @@ export default function CharacterFields({
               type="button"
               className={value.race === r.name ? "pick on" : "pick"}
               aria-pressed={value.race === r.name}
-              onClick={() => set("race", r.name)}
+              onClick={() =>
+                // A class the new race cannot roll goes with the old race, and
+                // its spec goes with it.
+                onChange({
+                  ...value,
+                  race: r.name,
+                  ...(value.className && !r.classes.includes(value.className) ? { className: "", spec: "" } : {}),
+                })
+              }
             >
               <img src={r.icon} alt="" loading="lazy" />
               <span>{r.name}</span>
@@ -83,22 +128,25 @@ export default function CharacterFields({
 
       <div className="field full">
         Class
+        {race && <span className="account-fine"> {race.classes.length} available to {race.name}</span>}
         <div className="pick-grid">
-          {classes.map((c) => (
-            <button
-              key={c.name}
-              type="button"
-              className={value.className === c.name ? "pick on" : "pick"}
-              aria-pressed={value.className === c.name}
-              onClick={() =>
-                // The old spec belongs to the old class, so it goes with it.
-                onChange({ ...value, className: c.name, spec: "" })
-              }
-            >
-              <img src={c.icon} alt="" loading="lazy" />
-              <span>{c.name}</span>
-            </button>
-          ))}
+          {classes.map((c) => {
+            const allowed = allows(c.name);
+            return (
+              <button
+                key={c.name}
+                type="button"
+                className={`pick${value.className === c.name ? " on" : ""}${allowed ? "" : " off"}`}
+                aria-pressed={value.className === c.name}
+                disabled={!allowed}
+                title={allowed ? c.name : `${race?.name} cannot roll ${c.name}`}
+                onClick={() => onChange({ ...value, className: c.name, spec: "" })}
+              >
+                <img src={c.icon} alt="" loading="lazy" />
+                <span>{c.name}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -123,7 +171,7 @@ export default function CharacterFields({
 
       <div className="field full">
         Professions <span className="account-fine">optional</span>
-        <div className="seg">
+        <div className="seg seg-tight">
           {join.professions.map((p) => (
             <label key={p}>
               <input

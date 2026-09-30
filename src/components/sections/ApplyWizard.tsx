@@ -7,6 +7,7 @@ import ProviderIcon from "../ui/ProviderIcon";
 import CharacterFields, {
   blankCharacter,
   characterProblem as fieldsProblem,
+  fullName,
   type Declared,
 } from "../character/CharacterFields";
 
@@ -75,7 +76,8 @@ export default function ApplyWizard() {
       doc(firestore(), "members", uid),
       {
         character: {
-          name: character.name.trim(),
+          firstName: character.firstName.trim(),
+          lastName: character.lastName.trim(),
           race: character.race,
           className: character.className,
           spec: character.spec,
@@ -137,7 +139,7 @@ export default function ApplyWizard() {
         <div className="wstep active result">
           <h3>You're on the roster.</h3>
           <p className="sub">
-            {character.name.trim()} the {character.race} {character.className}
+            {fullName(character)} the {character.race} {character.className}
             {character.spec ? ` (${character.spec})` : ""} is written down. You can change any of it from your
             profile.
           </p>

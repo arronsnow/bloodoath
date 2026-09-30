@@ -4,6 +4,7 @@ import { firestore } from "../../lib/firebase";
 import { useContent } from "../../lib/content";
 import CharacterFields, {
   characterProblem,
+  fullName,
   toDeclared,
   type Declared,
 } from "../character/CharacterFields";
@@ -34,7 +35,7 @@ export default function CharacterCard({ uid, character }: { uid: string; charact
   }, [character, editing]);
 
   const specsRequired = Boolean(classes.find((c) => c.name === draft.className)?.specs.length);
-  const isSet = Boolean(stored.name && stored.race && stored.className);
+  const isSet = Boolean(stored.firstName && stored.race && stored.className);
 
   async function save() {
     const problem = characterProblem(draft, specsRequired);
@@ -45,7 +46,13 @@ export default function CharacterCard({ uid, character }: { uid: string; charact
     try {
       await setDoc(
         doc(firestore(), "members", uid),
-        { character: { ...draft, name: draft.name.trim() } },
+        {
+          character: {
+            ...draft,
+            firstName: draft.firstName.trim(),
+            lastName: draft.lastName.trim(),
+          },
+        },
         { merge: true },
       );
       setMsg("Saved.");
@@ -70,7 +77,7 @@ export default function CharacterCard({ uid, character }: { uid: string; charact
         {isSet ? (
           <>
             <div className="rolling">
-              <strong>{stored.name}</strong>
+              <strong>{fullName(stored)}</strong>
               <span className="account-fine">
                 {stored.race} {stored.className}
                 {stored.spec ? ` · ${stored.spec}` : ""}
@@ -95,7 +102,7 @@ export default function CharacterCard({ uid, character }: { uid: string; charact
   }
 
   return (
-    <section className="account-card">
+    <section className="account-card char-edit">
       <h2>Rolling as</h2>
       <p className="account-note">What you're planning for day one. None of it is binding.</p>
 

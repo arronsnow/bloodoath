@@ -249,7 +249,21 @@
 .rolling strong{font:650 19px/1.2 var(--display);font-stretch:108%}
 .account-card .tag{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .account-card .tag span{border:1px solid var(--line-2);border-radius:999px;padding:4px 10px}
-/* The pickers come from the sign-up wizard's stylesheet; in a half-width
-   profile column they want smaller tiles than they do on the landing page. */
-.account-card .pick-grid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
-.account-card .pick img{width:40px;height:40px}
+/*
+ * The editor is compact in the profile column.
+ *
+ * Six fields at landing-page scale made a card taller than the screen. Smaller
+ * tiles fit the five races on one row and the nine classes on two, and the
+ * gaps tighten to match -- the same controls, about 40% of the height.
+ */
+/* account-card sets justify-items:start, so a .field shrinks to its content
+   and any grid inside it collapses to a single column -- five races stacked
+   vertically instead of one row. The fields have to be told to fill. */
+.char-edit .field,
+.char-edit .field.full{width:100%}
+.account-card .pick-grid{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:7px}
+.account-card .pick{padding:7px 4px;gap:5px;font-size:11px;border-radius:var(--r-s)}
+.account-card .pick img{width:34px;height:34px}
+.account-card .seg{gap:6px}
+.account-card .seg span{padding:6px 10px;font-size:12.5px}
+.account-card .field{gap:5px}
