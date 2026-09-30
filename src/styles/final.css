@@ -3,7 +3,12 @@
 /* Bottom-weighted, not centred. Centring left only 21px of slack because the
    copy nearly fills the card, so it read as sitting high; anchoring it to the
    foot and giving the card more height lets the scene breathe above it. */
-.final-card{position:relative;overflow:hidden;border-radius:36px;padding:clamp(40px,7vw,96px);min-height:min(700px,84vh);display:flex;flex-direction:column;justify-content:flex-end;background:#140809;color:#f4ede8;isolation:isolate;border:1px solid rgba(255,230,222,.1)}
+.final-card{--cut:72px;
+  position:relative;overflow:hidden;padding:clamp(40px,7vw,96px);min-height:min(700px,84vh);
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%);
+  box-shadow:0 0 0 1px rgba(255,230,222,.12) inset;
+  display:flex;flex-direction:column;justify-content:flex-end;background:#140809;color:#f4ede8;
+  isolation:isolate}
 .final-media{position:absolute;inset:0;z-index:-1}
 .final-media video{width:100%;height:100%;object-fit:cover;object-position:60% 50%;display:block}
 .final-media::after{content:"";position:absolute;inset:0;background:

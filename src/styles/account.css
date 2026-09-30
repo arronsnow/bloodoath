@@ -10,7 +10,10 @@
 .account-note code{font:13.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel-2);border-radius:6px;padding:3px 6px}
 .account-warn{color:var(--crimson-2)}
 .account-fine{color:var(--faint);font-size:13.5px}
-.account-card{border:1px solid var(--line);background:var(--panel);border-radius:var(--r-l);padding:26px 28px;display:grid;gap:14px;justify-items:start}
+.account-card{--cut:26px;
+  background:var(--panel-2);padding:26px 28px;display:grid;gap:14px;justify-items:start;
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%);
+  box-shadow:0 0 0 1px var(--line) inset}
 .provider-stack{display:grid;gap:10px}
 .provider-stack .btn{width:100%}
 .btn:disabled{opacity:.45;cursor:not-allowed}

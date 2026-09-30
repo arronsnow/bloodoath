@@ -14,10 +14,15 @@
 
 .blue-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 
-.blue-card{display:grid;grid-template-rows:auto 1fr;text-decoration:none;color:inherit;
-  border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;background:var(--panel);
-  transition:border-color .2s,transform .2s}
-.blue-card:hover{border-color:var(--line-2);transform:translateY(-2px)}
+/* Bevelled like the programs cards; see bento.css for why the border becomes
+   an inset ring. */
+.blue-card{--cut:26px;
+  display:grid;grid-template-rows:auto 1fr;text-decoration:none;color:inherit;
+  overflow:hidden;background:var(--panel-2);
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%);
+  box-shadow:0 0 0 1px var(--line) inset;
+  transition:box-shadow .2s,transform .2s}
+.blue-card:hover{box-shadow:0 0 0 1px var(--line-2) inset;transform:translateY(-2px)}
 .blue-card:hover .blue-title{color:var(--crimson-2)}
 
 /* Fixed ratio so three cards line up whatever shape the source image is —

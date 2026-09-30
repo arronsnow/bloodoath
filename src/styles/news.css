@@ -1,7 +1,12 @@
 /* News */
 .news{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px}
-.post{border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;background:var(--panel);text-decoration:none;display:flex;flex-direction:column;transition:border-color .2s,transform .3s}
-.post:hover{border-color:var(--line-2);transform:translateY(-3px)}
+.post{--cut:26px;
+  overflow:hidden;background:var(--panel-2);text-decoration:none;display:flex;flex-direction:column;
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%);
+  box-shadow:0 0 0 1px var(--line) inset;
+  transition:box-shadow .2s,transform .3s}
+/* The edge is an inset ring now, so there is no border-color to change. */
+.post:hover{box-shadow:0 0 0 1px var(--line-2) inset;transform:translateY(-3px)}
 .post .art{aspect-ratio:16/10;position:relative;overflow:hidden}
 .post:first-child .art{aspect-ratio:16/11}
 .post .body{padding:20px 22px 24px}
