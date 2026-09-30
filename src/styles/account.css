@@ -16,6 +16,16 @@
   box-shadow:0 0 0 1px var(--line) inset}
 .provider-stack{display:grid;gap:10px}
 .provider-stack .btn{width:100%}
+/*
+ * Buttons go back to pills inside the member area.
+ *
+ * The cant earns its place on a hero or a closing call to action, where the
+ * button is a statement and has room to lean. These are utility controls --
+ * Save, Edit, Link, Unlink -- sitting in tight rows beside text, and at that
+ * size a slanted rectangle reads as a rendering fault rather than a decision.
+ * The cards keep their bevel; the controls inside them do not.
+ */
+.account .btn{clip-path:none;border-radius:999px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .account-sep{display:flex;align-items:center;gap:14px;color:var(--faint);font-size:13px}
 .account-sep::before,.account-sep::after{content:"";flex:1;height:1px;background:var(--line)}
