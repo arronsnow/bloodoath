@@ -9,7 +9,6 @@ import {
   type ReactNode,
 } from "react";
 import { reduced } from "../../lib/motion";
-import { useTheme } from "../../lib/theme";
 import { useToast } from "../../lib/toast";
 import type { PaletteItem } from "../../types/guild";
 import { useContent } from "../../lib/content";
@@ -24,7 +23,6 @@ export function useCommandPalette() {
 
 export function CommandPaletteProvider({ children }: { children: ReactNode }) {
   const { palette: items, site } = useContent();
-  const { cycleTheme } = useTheme();
   const toast = useToast();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -54,10 +52,6 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
     (i: PaletteItem | undefined) => {
       if (!i) return;
       close();
-      if (i[2] === "theme") {
-        toast("Theme: " + cycleTheme());
-        return;
-      }
       if (i[2] === "discord") {
         if (site.discordUrl === "#") {
           toast("Add the Discord invite link in site settings.");
@@ -68,7 +62,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
       }
       document.querySelector(i[2])?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
     },
-    [close, cycleTheme, toast, site.discordUrl],
+    [close, toast, site.discordUrl],
   );
 
   useEffect(() => {

@@ -12,9 +12,10 @@ import {
 } from "firebase/auth";
 import { httpsCallable } from "firebase/functions";
 import { firebaseAuth, functions, firebaseEnabled } from "./firebase";
+import { announceAuthChange } from "./authPresence";
 import { redirectUri, type Provider } from "./oauth";
 
-export type Role = "member" | "officer" | "admin";
+export type Role = "applicant" | "member" | "officer" | "admin";
 
 interface AuthValue {
   user: User | null;
@@ -44,6 +45,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!firebaseEnabled) return;
     return onAuthStateChanged(firebaseAuth(), async (u) => {
       setUser(u);
+      // The header works off a peek at IndexedDB rather than the SDK, so it
+      // has no way of noticing this on its own.
+      announceAuthChange();
       if (!u) {
         setRole(null);
         provisioned.current = null;

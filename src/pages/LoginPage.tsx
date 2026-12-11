@@ -43,7 +43,7 @@ export default function LoginPage() {
         <div className="wrap account-panel">
           <h1>Sign in</h1>
           <p className="account-note">
-            Accounts aren't switched on yet — the Firebase project still needs its config in{" "}
+            Accounts aren't switched on yet. The Firebase project still needs its config in{" "}
             <code>.env.local</code>.
           </p>
         </div>
@@ -64,7 +64,7 @@ export default function LoginPage() {
     if (mode === "register") {
       const displayName = String(f.get("displayName") || "").trim();
       const confirm = String(f.get("confirm") || "");
-      if (displayName.length < 2) return setErr("Pick a display name — at least 2 characters.");
+      if (displayName.length < 2) return setErr("Pick a display name of at least 2 characters.");
       // Checked here as well as by the server so the mistake is caught before
       // an account exists with a password the person did not mean to set.
       if (password !== confirm) return setErr("Those passwords don't match.");
@@ -100,7 +100,7 @@ export default function LoginPage() {
         <p className="account-note">
           {mode === "register"
             ? "You can link Battle.net, Discord and Twitch afterwards, or just use one of them to sign in."
-            : "Use the account you'll play on. Battle.net is the quickest — it links your characters at the same time."}
+            : "Use the account you'll play on. Battle.net is the quickest, because it links your characters at the same time."}
         </p>
 
         <div className="provider-stack">
@@ -222,7 +222,7 @@ export default function LoginPage() {
               {linkSent ? "Send another link" : "Email me a sign-in link"}
             </button>
             {note && <p className="account-note">{note}</p>}
-            <p className="account-fine">No password needed — we send a one-time link to your address.</p>
+            <p className="account-fine">No password needed. We send a one-time link to your address.</p>
           </>
         )}
 
@@ -246,7 +246,7 @@ function friendly(error: unknown): string {
   const code = (error as { code?: string })?.code ?? "";
   if (code === "auth/email-already-in-use") return "That email already has an account. Try signing in.";
   if (code === "auth/invalid-email") return "That doesn't look like an email address.";
-  if (code === "auth/weak-password") return "That password is too weak — use at least 8 characters.";
+  if (code === "auth/weak-password") return "That password is too weak. Use at least 8 characters.";
   if (code === "auth/invalid-credential" || code === "auth/wrong-password")
     return "Wrong email or password.";
   if (code === "auth/too-many-requests") return "Too many attempts. Wait a minute and try again.";

@@ -139,7 +139,7 @@ export default function SignInMethods({
       setPw("");
       setPw2("");
       setPwOpen(false);
-    }, methods.hasPassword ? "Password changed." : "Password set — you can now sign in with email.");
+    }, methods.hasPassword ? "Password changed." : "Password set. You can now sign in with email.");
   }
 
   const unlinkRemote = (provider: "discord" | "battlenet" | "twitch") =>
@@ -164,8 +164,8 @@ export default function SignInMethods({
         detail={
           user.email
             ? user.emailVerified
-              ? `${user.email} — verified`
-              : `${user.email} — not verified yet`
+              ? `${user.email} (verified)`
+              : `${user.email} (not verified yet)`
             : "Not set. Needed for password sign-in and account recovery."
         }
       >
@@ -208,7 +208,7 @@ export default function SignInMethods({
             New email
             <input type="email" value={newMail} onChange={(e) => setNewMail(e.target.value)} autoComplete="email" />
             <span className="account-fine">
-              We send a link to the new address first — the change only applies once you click it, so a typo can't
+              We send a link to the new address first. The change only applies once you click it, so a typo can't
               lock you out.
             </span>
           </label>
@@ -234,7 +234,7 @@ export default function SignInMethods({
       <Row
         icon={<span className="pw-glyph">••</span>}
         name="Password"
-        detail={methods.hasPassword ? `Email sign-in as ${user.email}` : "Not set — no way to recover this account by email."}
+        detail={methods.hasPassword ? `Email sign-in as ${user.email}` : "Not set. There is no way to recover this account by email."}
       >
         <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => setPwOpen((o) => !o)}>
           {methods.hasPassword ? "Change" : "Add a password"}
@@ -313,7 +313,7 @@ export default function SignInMethods({
       <Row
         icon={<span className="link-brand-inner bnet"><ProviderIcon provider="battlenet" size={20} /></span>}
         name="Battle.net"
-        detail={battletag ?? "Not linked — needed to import characters."}
+        detail={battletag ?? "Not linked. Needed to import characters."}
       >
         {battletag ? (
           <>
@@ -351,7 +351,7 @@ export default function SignInMethods({
       <Row
         icon={<span className="link-brand-inner discord"><ProviderIcon provider="discord" size={20} /></span>}
         name="Discord"
-        detail={discordName ?? "Not linked — how officers find you in the server."}
+        detail={discordName ?? "Not linked. This is how officers find you in the server."}
       >
         {discordName ? (
           !signedInWith("discord") && (

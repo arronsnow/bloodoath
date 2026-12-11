@@ -84,7 +84,7 @@ export default function MePage() {
             <div>
               <h1>{name || "Your profile"}</h1>
               <p className="account-note">
-                {role ? <span className={`badge ${role === "member" ? "" : "open"}`}>{role}</span> : null}{" "}
+                {role ? <span className={`badge ${role === "officer" || role === "admin" ? "open" : ""}`}>{role}</span> : null}{" "}
                 {user.email ?? ""}
               </p>
             </div>
@@ -148,7 +148,7 @@ export default function MePage() {
               )}
             </section>
 
-            <CharacterCard uid={user.uid} character={member?.character} />
+            <CharacterCard uid={user.uid} member={member} />
 
             <SignInMethods
               user={user}
@@ -218,7 +218,7 @@ export default function MePage() {
                           <code>{r.namespace}</code>
                         </td>
                         <td>{r.characters}</td>
-                        <td className="account-fine">{r.sample.join(", ") || "—"}</td>
+                        <td className="account-fine">{r.sample.join(", ") || "None"}</td>
                       </tr>
                     ))
                   ) : (

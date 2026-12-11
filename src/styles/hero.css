@@ -1,7 +1,14 @@
 /* ---------- Hero (always dark) ---------- */
 /* The slab's shape, held once. The mist is cut to the same polygon, and two
    copies of it would drift apart the first time either is adjusted. */
-.hero{--slab:polygon(0 0,46% 0,68% 100%,0 100%);
+.hero{
+  /* Back to a single cut. The left edge reaches the viewport edge and
+     dissolves there instead of being cut, which is what --slab-fade does. */
+  --slab:polygon(0 0,46% 0,68% 100%,0 100%);
+  /* How far across the slab reaches full strength. The reveal lives inside
+     the gutter at this value, so the wordmark keeps its backing; raise it to
+     pull more of the scene in, at the cost of contrast under the mark. */
+  --slab-fade:22%;
   position:relative;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;
   overflow:hidden;background:#0e0607;color:#f4ede8;isolation:isolate}
 /*
@@ -30,14 +37,45 @@
 .hero-slab{position:absolute;inset:0;z-index:1;pointer-events:none;
   clip-path:var(--slab);
   background:linear-gradient(104deg,rgba(14,6,7,.88) 0%,rgba(14,6,7,.76) 40%,rgba(14,6,7,.48) 76%,rgba(14,6,7,.3) 100%);
-  backdrop-filter:blur(2px) saturate(.9)}
-/* A hairline of guild red along the cut, so the edge looks drawn rather than
-   like the artwork failed to load. */
-.hero-slab::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(104deg,transparent calc(100% - 2px),rgba(228,11,11,.5) 100%)}
-
+  backdrop-filter:blur(2px) saturate(.9);
+  /*
+   * The slab thins out toward the left edge rather than stopping at one.
+   *
+   * 90deg, NOT the 104deg of the fill. Matching the fill sounded right and
+   * was the bug: at 104deg the gradient's 0% runs through the top-left corner
+   * and its bands tilt with the cut, so down the left edge the mask went from
+   * clear at the top to solid at the bottom -- a diagonal wipe, when what is
+   * wanted is "less opaque the further left" at every height. Square to the
+   * viewport is the only angle that does that.
+   *
+   * A mask, not more stops in the fill, because it has to take the crest and
+   * the backdrop blur with it -- otherwise the emblem would hang in mid-air
+   * over the scene where the slab beneath it had already gone.
+   */
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.45) calc(var(--slab-fade) * .38),
+    rgba(0,0,0,.82) calc(var(--slab-fade) * .7),#000 var(--slab-fade));
+  mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.45) calc(var(--slab-fade) * .38),
+    rgba(0,0,0,.82) calc(var(--slab-fade) * .7),#000 var(--slab-fade))}
 .hero-inner{position:relative;z-index:3;min-height:clamp(640px,86svh,880px);display:flex;flex-direction:column;padding:110px 0 40px}
-.hero-text{max-width:min(620px,48%);margin-block:auto}
+/*
+ * These are lengths, with no percentage in them, and that is deliberate.
+ *
+ * A percentage inside a custom property is not resolved where it is defined
+ * but where it is used, against whatever that property happens to size. As
+ * `width` on .hero-brand a 117% meant 117% of this column; inside the pill's
+ * translateX it meant 117% of the pill, and the offset came out at half what
+ * it should be. Spelling the chain out in vw makes every use agree.
+ *
+ * 100vw includes the scrollbar while a percentage of .wrap does not, so the
+ * column is derived from the same expression rather than left on min(620px,
+ * 48%) -- that way the maths and the layout cannot disagree by a scrollbar.
+ */
+.hero-text{margin-block:auto;
+  --wrap-w:min(1240px,calc(100vw - 2.5rem));
+  --text-w:min(620px,calc(var(--wrap-w) * 0.48));
+  --lockup-w:min(730px,calc(var(--text-w) * 1.17));
+  --lockup-h:calc(var(--lockup-w) / 1.6524);
+  max-width:var(--text-w)}
 .pill{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;padding:7px 14px 7px 8px;border-radius:999px;background:rgba(255,240,235,.07);border:1px solid rgba(255,230,222,.14);backdrop-filter:blur(8px);color:#e9dcd6}
 /* World of Warcraft: Forever's own mark. Sized in em so it tracks whatever
    text it sits beside, from the hero pill to a section heading. Blizzard's
@@ -47,20 +85,43 @@
 .pill .dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(228,11,11,.2)}
 .pill .dot::after{content:"";width:7px;height:7px;border-radius:50%;background:#ff3d3d;box-shadow:0 0 12px #ff3d3d;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35}}
-/* Sized by width now that it is artwork rather than type. The cap keeps it
-   from outgrowing the hero column on a wide screen. */
-.hero-brand{margin:22px 0 0;width:min(560px,86%)}
-/* Centred on the wordmark, not on the text column, which is wider. Block-level
-   flex rather than inline-flex: auto margins do not centre an inline box. */
-.hero-brand .pill{display:flex;width:max-content;margin:18px auto 0}
-.lockup{margin:0;display:block}
-/* A soft shadow, not an outline. The outlined artwork carried its own
-   separation; this one does not, and the red half sits over a pink sky where
-   it needs some. Diffuse enough to read as depth rather than a stroke. */
+/*
+ * One piece of artwork now: symbol and type together, as drawn, rather than
+ * the two composed in CSS. Everything below is measured off that file, which
+ * is trimmed to its ink:
+ *
+ *   1.6524  width / height
+ *   0.1654  where the type starts across
+ *   0.4829  how much of the height is tail below the type
+ *
+ * The negative left margin pulls the symbol out into the gutter so the TYPE,
+ * not the image, lands on the wrap's left edge and stays in line with every
+ * section heading below it.
+ */
+.hero-brand{margin:0 0 0 calc(var(--lockup-w) * -0.1654);width:var(--lockup-w)}
+/* Centred on the type, not on the artwork: the symbol hangs off the left, so
+   centring on the box would sit the pill noticeably left of the words. The
+   shift is half the symbol's share of the width. */
+.hero-brand .pill{display:flex;width:max-content;margin:34px auto 0;
+  transform:translateX(calc(var(--lockup-w) * 0.0827))}
+/* The tail hangs below the type, so the flow box is pulled back up to end
+   where the type does. Without this the pill and lede would be pushed down
+   past the whole symbol, leaving a hole the artwork never intended. */
+.lockup{margin:0 0 calc(var(--lockup-h) * -0.4829);display:block;position:relative}
 .lockup img{display:block;width:100%;height:auto;
   filter:drop-shadow(0 2px 16px rgba(14,6,7,.6)) drop-shadow(0 1px 3px rgba(14,6,7,.45))}
 @keyframes markIn{from{opacity:0;transform:translateY(8px) scale(.94)}}
-.hero-lede{margin:28px 0 0;max-width:30em;font-size:clamp(16px,1.35vw,19px);line-height:1.55;color:#d3c4be}
+/*
+ * Indented clear of the symbol's tail, which hangs down the left for the
+ * lede's whole height. The artwork has empty space there; the page does not,
+ * and the first few characters of every line were disappearing behind it.
+ *
+ * 0.0573 is how far the symbol reaches past the start of the type, measured
+ * off the file (its right edge at 0.2227 of the width, the type starting at
+ * 0.1654), plus a gap so the text is not touching it.
+ */
+.hero-lede{margin:28px 0 0;padding-left:calc(var(--lockup-w) * 0.0573 + 20px);
+  max-width:30em;font-size:clamp(16px,1.35vw,19px);line-height:1.55;color:#d3c4be}
 .hero .btn-ghost{background:rgba(255,240,235,.06);
   box-shadow:0 0 0 1px rgba(255,230,222,.22) inset;color:#f4ede8}
 
@@ -82,10 +143,16 @@
 
 /* Rotating scenes, dissolving into the mist */
 .hero{justify-content:center}
+/*
+ * The scene has to be genuinely present on the left, or the slab fades to
+ * reveal nothing: its fill is rgba(14,6,7,...) and the hero background is
+ * #0e0607, the same colour, so the only thing behind it that differs is the
+ * video. At the old .34 the reveal was a dark picture under a dark panel.
+ */
 .hero-media{position:absolute;z-index:1;top:0;left:0;right:0;height:min(100%,calc(100vw / 2.35));pointer-events:none;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 22%,rgba(0,0,0,.7) 42%,#000 58%),linear-gradient(180deg,transparent 0%,#000 12%,#000 72%,transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.66) 0%,rgba(0,0,0,.7) 20%,rgba(0,0,0,.78) 42%,#000 58%),linear-gradient(180deg,transparent 0%,#000 12%,#000 72%,transparent 100%);
   -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.18) 22%,rgba(0,0,0,.7) 42%,#000 58%),linear-gradient(180deg,transparent 0%,#000 12%,#000 72%,transparent 100%);
+  mask-image:linear-gradient(90deg,rgba(0,0,0,.66) 0%,rgba(0,0,0,.7) 20%,rgba(0,0,0,.78) 42%,#000 58%),linear-gradient(180deg,transparent 0%,#000 12%,#000 72%,transparent 100%);
   mask-composite:intersect}
 .hero-media .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity 1.8s ease}
 .hero-media .scene.on{opacity:1}
@@ -97,3 +164,5 @@
 .scene-dot.on i::after{animation:fillbar var(--dur,9s) linear forwards}
 .scene-dot.past i::after{transform:scaleX(1)}
 @keyframes fillbar{to{transform:scaleX(1)}}
+
+

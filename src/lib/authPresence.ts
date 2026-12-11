@@ -45,3 +45,21 @@ export async function hasPersistedSession(): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * Tell anyone watching that the session may have changed.
+ *
+ * The header decides whether to load the account chip from a one-off peek at
+ * IndexedDB. Signing in never reloads the page, so without a nudge that peek
+ * is permanently stale and a signed-in member keeps seeing "Sign in" until
+ * they refresh by hand.
+ */
+export const AUTH_CHANGED = "bo:auth-changed";
+
+export const announceAuthChange = () => {
+  try {
+    window.dispatchEvent(new Event(AUTH_CHANGED));
+  } catch {
+    /* no window: nothing is listening anyway */
+  }
+};

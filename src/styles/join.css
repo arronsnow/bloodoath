@@ -175,3 +175,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crimson)
 .pair-half.on img{border-color:var(--crimson);box-shadow:0 0 0 3px rgba(228,11,11,.4)}
 .pair-half:focus-visible{outline:none}
 .pair-half:focus-visible img{outline:2px solid var(--crimson-2);outline-offset:3px}
+
+/* Between the two profession grids: says which rule applies to which. */
+.prof-note{display:block;width:100%;text-align:center;margin:4px 0 10px}

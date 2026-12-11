@@ -2,7 +2,6 @@ import { Outlet } from "react-router-dom";
 import SiteHeader from "./SiteHeader";
 import Footer from "./Footer";
 import { ContentProvider } from "../../lib/content";
-import { ThemeProvider } from "../../lib/theme";
 import { ToastProvider } from "../../lib/toast";
 import { CommandPaletteProvider } from "../ui/CommandPalette";
 
@@ -13,7 +12,6 @@ import { CommandPaletteProvider } from "../ui/CommandPalette";
 export default function SiteLayout() {
   return (
     <ContentProvider>
-      <ThemeProvider>
         <ToastProvider>
           <CommandPaletteProvider>
             <SiteHeader />
@@ -21,7 +19,6 @@ export default function SiteLayout() {
             <Footer />
           </CommandPaletteProvider>
         </ToastProvider>
-      </ThemeProvider>
     </ContentProvider>
   );
 }

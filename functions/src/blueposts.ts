@@ -85,7 +85,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function searchGroup(group: string, attempt = 0): Promise<BluePost[]> {
   const q = encodeURIComponent(`#${FOREVER_CATEGORY} group:${group}`);
   const res = await fetch(`${FORUM}/search.json?q=${q}`, {
-    headers: { Accept: "application/json", "User-Agent": "bloodoathguild.com (guild site)" },
+    headers: { Accept: "application/json", "User-Agent": "honorboundguild.com (guild site)" },
   });
 
   // Discourse rate-limits search hard. Back off once rather than giving up:
@@ -142,7 +142,7 @@ const SKIP = /\/images\/emoji\/|\/user_avatar\/|letter_avatar|\/plugins\/|\.svg(
 async function topicImage(topicId: number): Promise<{ image?: string; kind: "video" | "post" }> {
   try {
     const res = await fetch(`${FORUM}/t/${topicId}.json`, {
-      headers: { Accept: "application/json", "User-Agent": "bloodoathguild.com (guild site)" },
+      headers: { Accept: "application/json", "User-Agent": "honorboundguild.com (guild site)" },
     });
     if (!res.ok) return { kind: "post" };
 

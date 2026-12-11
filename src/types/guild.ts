@@ -67,6 +67,11 @@ export interface GameRace {
 export interface Profession {
   name: string;
   icon: string;
+  /**
+   * Secondaries -- Cooking, First Aid, Fishing -- sit outside the two-primary
+   * limit, as in the game. Absent means primary.
+   */
+  kind?: "secondary";
 }
 
 export interface ClassSpec {
@@ -96,6 +101,8 @@ export interface NewsItem {
   tag: string;
   title: string;
   hue: number;
+  /** Cover picture. Falls back to artwork generated from `hue`. */
+  image?: string;
 }
 
 export interface Perk {
@@ -103,7 +110,7 @@ export interface Perk {
   text: string;
 }
 
-/** [label, group, target] — target is a hash, "discord" or "theme". */
+/** [label, group, target]: target is a hash, or "discord". */
 export type PaletteItem = [string, string, string];
 
 /** [question, answer] */
@@ -121,7 +128,13 @@ export interface Guild {
   roadmap: RoadmapStep[];
   recruiting: { heading: string; intro: string; filters: RoleFilter[] };
   classes: ClassEntry[];
-  newsSection: { heading: string; intro: string; soonMessage: string };
+  newsSection: {
+    heading: string;
+    intro: string;
+    soonMessage: string;
+    emptyTitle: string;
+    emptyNote: string;
+  };
   news: NewsItem[];
   join: {
     heading: string;

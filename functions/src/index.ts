@@ -2,15 +2,27 @@ import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getStorage } from "firebase-admin/storage";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
-import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
+import { onCall, onRequest, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { setGlobalOptions } from "firebase-functions/v2";
 
 import { exchangeCode, getJson, assertAllowedRedirect } from "./oauth.js";
 import {
+  verifyDiscordSignature,
+  PING,
+  PONG,
+  MESSAGE_COMPONENT,
+  DEFERRED_UPDATE,
+  EPHEMERAL,
+} from "./discord-interactions.js";
+import {
   DISCORD,
+  DISCORD_BOT_TOKEN,
+  DISCORD_PUBLIC_KEY,
   DISCORD_CLIENT_ID,
   DISCORD_CLIENT_SECRET,
+  DISCORD_JOIN_CHANNEL_ID,
+  SITE_URL,
   BATTLENET,
   BATTLENET_CLIENT_ID,
   BATTLENET_CLIENT_SECRET,
@@ -76,8 +88,15 @@ const auth = getAuth();
  * and created again.
  */
 
-type Role = "member" | "officer" | "admin";
-const ROLES: Role[] = ["member", "officer", "admin"];
+/*
+ * `applicant` is where everybody starts. It carries the same access `member`
+ * used to -- your own profile and the public site -- because the rules gate on
+ * isOfficer/isAdmin and isSelf, never on membership. The distinction is who
+ * the guild has actually accepted, which is what the roster and the Discord
+ * approval are about, not what the security rules allow.
+ */
+type Role = "applicant" | "member" | "officer" | "admin";
+const ROLES: Role[] = ["applicant", "member", "officer", "admin"];
 
 const requireAuth = (req: CallableRequest): string => {
   if (!req.auth) throw new HttpsError("unauthenticated", "Sign in first.");
@@ -87,6 +106,15 @@ const requireAuth = (req: CallableRequest): string => {
 const requireAdmin = (req: CallableRequest): string => {
   const uid = requireAuth(req);
   if (req.auth?.token.role !== "admin") throw new HttpsError("permission-denied", "Admins only.");
+  return uid;
+};
+
+const requireOfficer = (req: CallableRequest): string => {
+  const uid = requireAuth(req);
+  const role = req.auth?.token.role;
+  if (role !== "officer" && role !== "admin") {
+    throw new HttpsError("permission-denied", "Officers only.");
+  }
   return uid;
 };
 
@@ -107,8 +135,8 @@ async function ensureRole(uid: string): Promise<Role> {
   const user = await auth.getUser(uid);
   const existing = user.customClaims?.role as Role | undefined;
   if (existing) return existing;
-  await auth.setCustomUserClaims(uid, { ...user.customClaims, role: "member" });
-  return "member";
+  await auth.setCustomUserClaims(uid, { ...user.customClaims, role: "applicant" });
+  return "applicant";
 }
 
 /**
@@ -160,6 +188,402 @@ export const ensureMember = onCall(async (req) => {
 
   return { role };
 });
+
+/**
+ * The character a member counts as theirs: the main, out of however many they
+ * have declared.
+ *
+ * Mirrors toRoster in src/lib/characters.ts. The roster, the public profile
+ * and the request-to-join notice all show the main and only the main, so this
+ * is the single place that decides which one that is. `characters` wins where
+ * it exists; `character` is the pre-alts shape and is still honoured, so no
+ * member had to be migrated ahead of the change.
+ */
+function mainCharacter(m: Record<string, unknown>): Record<string, unknown> | null {
+  const list = Array.isArray(m.characters) ? (m.characters as Record<string, unknown>[]) : null;
+  if (list && list.length) {
+    const mainId = typeof m.mainId === "string" ? m.mainId : "";
+    return list.find((c) => c?.id === mainId) ?? list[0];
+  }
+  const legacy = m.character;
+  return legacy && typeof legacy === "object" ? (legacy as Record<string, unknown>) : null;
+}
+
+/**
+ * Approve or deny an application, from the admin panel.
+ *
+ * This is where the decision actually lives. The Discord message links here
+ * rather than carrying Approve/Deny buttons of its own: a Discord interaction
+ * must be answered inside three seconds, and a cold start alone was eating
+ * 2.55s of that. Here there is no deadline at all -- an officer can sit on an
+ * application for a week and decide when they are ready.
+ *
+ * Officers and admins, not just admins: approving a member is the ordinary
+ * business of running the guild, while changing somebody's rank is not.
+ */
+export const decideApplication = onCall(async (req) => {
+  const officerUid = requireOfficer(req);
+  const { uid, decision } = (req.data ?? {}) as { uid?: string; decision?: string };
+
+  if (!uid || typeof uid !== "string") throw new HttpsError("invalid-argument", "Missing uid.");
+  if (decision !== "approve" && decision !== "deny") {
+    throw new HttpsError("invalid-argument", "Decision must be approve or deny.");
+  }
+
+  const ref = db.doc(`members/${uid}`);
+  const snap = await ref.get();
+  if (!snap.exists) throw new HttpsError("not-found", "That account no longer exists.");
+
+  const already = snap.get("applicationStatus");
+  if (already === "approved" || already === "denied") {
+    throw new HttpsError(
+      "failed-precondition",
+      `Already ${already} by ${String(snap.get("decidedByName") ?? "an officer")}.`,
+    );
+  }
+
+  const me = await db.doc(`members/${officerUid}`).get();
+  const stamp = {
+    applicationStatus: decision === "approve" ? "approved" : "denied",
+    decidedBy: officerUid,
+    decidedByName: String(me.get("displayName") ?? "An officer"),
+    decidedAt: FieldValue.serverTimestamp(),
+  };
+
+  if (decision === "approve") {
+    const user = await auth.getUser(uid);
+    await auth.setCustomUserClaims(uid, { ...user.customClaims, role: "member" });
+    await ref.set({ ...stamp, role: "member" }, { merge: true });
+    // A claim change has to bite now rather than in an hour, so the token is
+    // revoked and they sign in again as a member.
+    await auth.revokeRefreshTokens(uid);
+  } else {
+    // Denied applicants keep the applicant claim. Nothing is deleted: the
+    // officers may still want to talk to them, though they come off the
+    // public roster.
+    await ref.set(stamp, { merge: true });
+  }
+  await syncPublicProfile(uid);
+
+  console.log(`decideApplication: ${decision} ${uid} by ${officerUid}`);
+  return { uid, decision };
+});
+
+// ------------------------------------------------- officer notifications ---
+
+/** Where the join notice goes. Null until the bot is configured. */
+function joinChannelTarget(): { url: string; headers: Record<string, string> } | null {
+  const token = DISCORD_BOT_TOKEN.value();
+  const channel = DISCORD_JOIN_CHANNEL_ID.value();
+  if (!token || !channel) return null;
+  return {
+    url: `https://discord.com/api/v10/channels/${channel}/messages`,
+    headers: { "Content-Type": "application/json", Authorization: `Bot ${token}` },
+  };
+}
+
+/**
+ * Tell the request-to-join channel that somebody has signed up on the site.
+ *
+ * Idempotent per member, and deliberately so: the wizard calls this the moment
+ * an account is finished, and the half-hourly sweep picks up anyone who never
+ * got that far -- a Discord or Google sign-in straight from /login, say. Both
+ * routes run for the same person, so claiming the announcement and stamping it
+ * happen in one transaction and only the first caller posts.
+ *
+ * The stamp is rolled back if the POST fails, so a Discord outage means the
+ * next sweep tries again rather than losing the member in silence.
+ */
+async function postJoinAnnouncement(uid: string): Promise<boolean> {
+  const target = joinChannelTarget();
+  if (!target) return false;
+
+  const ref = db.doc(`members/${uid}`);
+  const member = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) return null;
+    const m = snap.data() as Record<string, unknown>;
+    if (m.announcedAt) return null;
+    tx.update(ref, { announcedAt: FieldValue.serverTimestamp() });
+    return m;
+  });
+  if (!member) return false;
+
+  const str = (v: unknown) => (typeof v === "string" ? v : "");
+  const c = (mainCharacter(member) ?? {}) as Record<string, unknown>;
+  const fields: { name: string; value: string; inline: boolean }[] = [];
+
+  const charName = [str(c.firstName), str(c.lastName)].filter(Boolean).join(" ");
+  fields.push({ name: "Character", value: charName || "Not declared yet", inline: true });
+
+  const rolling = [str(c.race), str(c.className)].filter(Boolean).join(" ");
+  if (rolling) {
+    fields.push({
+      name: "Rolling",
+      value: str(c.spec) ? `${rolling} (${str(c.spec)})` : rolling,
+      inline: true,
+    });
+  }
+
+  const professions = Array.isArray(c.professions)
+    ? c.professions.filter((x): x is string => typeof x === "string")
+    : [];
+  if (professions.length) {
+    fields.push({ name: "Professions", value: professions.join(", "), inline: true });
+  }
+
+  const username = str(member.username);
+  const displayName = str(member.displayName) || "Someone";
+  const who = username
+    ? `**${displayName}** · [@${username}](${SITE_URL.value()}/u/${username})`
+    : `**${displayName}**`;
+
+  try {
+    const res = await fetch(target.url, {
+      method: "POST",
+      headers: target.headers,
+      body: JSON.stringify({
+        embeds: [
+          {
+            title: "Request to join",
+            description: who,
+            color: 0xe40b0b,
+            fields,
+            timestamp: new Date().toISOString(),
+          },
+        ],
+        /*
+         * A link button, not an interaction button, and that distinction is
+         * the whole point.
+         *
+         * An interaction has to be answered within three seconds or Discord
+         * tells the officer the application did not respond. A cold start
+         * here measured 2.55s on its own, which left no room for the work --
+         * and no room for a deferred acknowledgement either. Keeping an
+         * instance warm would have fixed it at a standing monthly cost, to
+         * buy a three-second deadline we never needed in the first place.
+         *
+         * Style 5 just opens a URL. No deadline, no signature exchange, no
+         * endpoint to keep alive, and the decision is taken on a page that
+         * already knows who the officer is.
+         */
+        components: [
+          {
+            type: 1,
+            components: [
+              {
+                type: 2,
+                style: 5,
+                label: "Review this application",
+                url: `${SITE_URL.value()}/admin/applicants`,
+              },
+            ],
+          },
+        ],
+      }),
+    });
+    if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+  } catch (e) {
+    // Let the sweep have another go rather than swallowing the member.
+    await ref.update({ announcedAt: FieldValue.delete() });
+    console.error("announceJoin: post failed", e instanceof Error ? e.message : e);
+    return false;
+  }
+
+  console.log(`announceJoin: posted ${uid}`);
+  return true;
+}
+
+/**
+ * Called by the sign-up wizard once the account, and the character if they
+ * gave one, is saved. Anyone signed in may call it, which is fine: it only
+ * ever announces the caller, and only once, so the most a determined member
+ * can do is send the message about themselves that was going to be sent.
+ */
+export const announceJoin = onCall(
+  { secrets: [DISCORD_BOT_TOKEN] },
+  async (req) => ({ sent: await postJoinAnnouncement(requireAuth(req)) }),
+);
+
+/**
+ * Find the officer behind a Discord user id, or null.
+ *
+ * The member document's `role` is a display mirror, so the claim is read from
+ * Auth instead -- the one place a role is authoritative. The lookup itself is
+ * by `discord.id`, which means an officer has to have linked Discord to their
+ * account before they can decide anything here. That is the point: the button
+ * has to map to somebody this site already trusts, not merely to somebody
+ * standing in the right Discord channel.
+ */
+async function officerByDiscordId(discordId: string | undefined) {
+  if (!discordId) return null;
+  const snap = await db.collection("members").where("discord.id", "==", discordId).limit(1).get();
+  if (snap.empty) return null;
+
+  const uid = snap.docs[0].id;
+  const user = await auth.getUser(uid).catch(() => null);
+  const role = user?.customClaims?.role as Role | undefined;
+  if (role !== "officer" && role !== "admin") return null;
+
+  return { uid, name: String(snap.docs[0].get("displayName") ?? "An officer") };
+}
+
+/**
+ * The Approve/Deny buttons on a request-to-join message.
+ *
+ * Set as the application's Interactions Endpoint URL in the Discord Developer
+ * Portal. Discord verifies the endpoint by sending a signed PING before it
+ * will accept the URL at all, which is why that case is handled first.
+ *
+ * Every request is Ed25519-verified before anything is read from the body.
+ * This URL is public and unguessable only by obscurity, so an unverified
+ * request is not a request from Discord and is refused outright.
+ */
+export const discordInteractions = onRequest(
+  { secrets: [DISCORD_BOT_TOKEN], invoker: "public" },
+  async (req, res) => {
+    const verified = verifyDiscordSignature(
+      DISCORD_PUBLIC_KEY.value(),
+      req.rawBody,
+      req.get("X-Signature-Ed25519") ?? "",
+      req.get("X-Signature-Timestamp") ?? "",
+    );
+    if (!verified) {
+      res.status(401).send("invalid request signature");
+      return;
+    }
+
+    const body = (req.body ?? {}) as {
+      type?: number;
+      application_id?: string;
+      token?: string;
+      data?: { custom_id?: string };
+      member?: { user?: { id?: string } };
+      message?: { embeds?: Record<string, unknown>[] };
+    };
+
+    if (body.type === PING) {
+      res.json({ type: PONG });
+      return;
+    }
+    if (body.type !== MESSAGE_COMPONENT) {
+      res.status(400).send("unsupported interaction");
+      return;
+    }
+
+    const [ns, action, uid] = String(body.data?.custom_id ?? "").split(":");
+    if (ns !== "join" || !uid || (action !== "approve" && action !== "deny")) {
+      res.status(400).send("unknown component");
+      return;
+    }
+
+    /*
+     * Answer first, work second.
+     *
+     * Everything below here touches Firestore and Auth, and on a cold start
+     * that is well past the three seconds Discord allows before it gives up
+     * and tells the officer the application did not respond. A deferred
+     * acknowledgement stops that clock without changing the message; the
+     * outcome is sent afterwards through the follow-up webhook.
+     *
+     * The handler deliberately does not return until that follow-up is sent:
+     * the function keeps its CPU for as long as the promise is unresolved,
+     * and returning early would risk the instance being frozen mid-write.
+     */
+    res.json({ type: DEFERRED_UPDATE });
+
+    const api = `https://discord.com/api/v10/webhooks/${body.application_id}/${body.token}`;
+    const followUp = async (payload: Record<string, unknown>, original: boolean) => {
+      const url = original ? `${api}/messages/@original` : api;
+      const r = await fetch(url, {
+        method: original ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!r.ok) console.error("discordInteractions: follow-up failed", r.status, await r.text());
+    };
+    /** Only the clicker sees this, and the message keeps its buttons. */
+    const refuse = (content: string) => followUp({ content, flags: EPHEMERAL }, false);
+
+    try {
+      const officer = await officerByDiscordId(body.member?.user?.id);
+      if (!officer) {
+        await refuse(
+          "That is not yours to decide. Officers only, and your Discord has to be linked to your Blood Oath account on the site.",
+        );
+        return;
+      }
+
+      const ref = db.doc(`members/${uid}`);
+      const snap = await ref.get();
+      if (!snap.exists) {
+        await refuse("That account no longer exists.");
+        return;
+      }
+      const already = snap.get("applicationStatus");
+      if (already === "approved" || already === "denied") {
+        await refuse(`Already ${already} by ${String(snap.get("decidedByName") ?? "an officer")}.`);
+        return;
+      }
+
+      const decision = {
+        applicationStatus: action === "approve" ? "approved" : "denied",
+        decidedBy: officer.uid,
+        decidedByName: officer.name,
+        decidedAt: FieldValue.serverTimestamp(),
+      };
+
+      if (action === "approve") {
+        const user = await auth.getUser(uid);
+        await auth.setCustomUserClaims(uid, { ...user.customClaims, role: "member" });
+        await ref.set({ ...decision, role: "member" }, { merge: true });
+        // Same reasoning as setRole: a claim change has to bite now, not in an
+        // hour, so the token is revoked and they sign in again as a member.
+        await auth.revokeRefreshTokens(uid);
+      } else {
+        // Denied applicants keep the applicant claim. Nothing is deleted: the
+        // officers may want to talk to them, and a deletion here would be a
+        // destructive act triggered by one button press in a chat window.
+        await ref.set(decision, { merge: true });
+      }
+      await syncPublicProfile(uid);
+
+      /*
+       * Edit the message in place rather than replying under it, so the
+       * channel keeps one row per applicant and the buttons cannot be pressed
+       * twice. The embed is echoed back with the outcome appended.
+       */
+      const embed = (body.message?.embeds?.[0] ?? {}) as Record<string, unknown>;
+      const fields = Array.isArray(embed.fields) ? (embed.fields as unknown[]) : [];
+      await followUp(
+        {
+          embeds: [
+            {
+              ...embed,
+              color: action === "approve" ? 0x2e9e4f : 0x6b6b6b,
+              fields: [
+                ...fields,
+                {
+                  name: action === "approve" ? "Approved by" : "Denied by",
+                  value: officer.name,
+                  inline: false,
+                },
+              ],
+            },
+          ],
+          components: [],
+        },
+        true,
+      );
+      console.log(`discordInteractions: ${action} ${uid} by ${officer.uid}`);
+    } catch (e) {
+      // The acknowledgement has already gone, so a failure here has to be
+      // reported in the channel rather than as an HTTP status nobody sees.
+      console.error("discordInteractions: failed", e instanceof Error ? e.message : e);
+      await refuse("Something went wrong applying that. It has been logged; try again.").catch(() => {});
+    }
+  },
+);
 
 // ---------------------------------------------------------------- Discord ---
 
@@ -281,7 +705,7 @@ export const unlinkProvider = onCall(async (req) => {
   if (uid.startsWith(`${which}:`)) {
     throw new HttpsError(
       "failed-precondition",
-      `You signed in with ${LABEL[which]}, so it cannot be unlinked — it is how you get in.`,
+      `You signed in with ${LABEL[which]}, so it cannot be unlinked. It is how you get in.`,
     );
   }
 
@@ -550,7 +974,7 @@ export const syncCharacters = onCall(
     if (!namespace) {
       return {
         status: "unavailable" as const,
-        message: "Character sync is not switched on yet — the Forever profile namespace is still unconfirmed.",
+        message: "Character sync is not switched on yet. The Forever profile namespace is still unconfirmed.",
       };
     }
 
@@ -671,7 +1095,7 @@ async function checkForeverNamespace(): Promise<{
     // has been waiting on, and it should be obvious in the logs.
     console.log(`FOREVER NAMESPACE DETECTED: ${detected.namespace} (${detected.realms} realms)`);
   } else if (!controlsHealthy) {
-    console.error("apiWatch: control namespaces empty too — credentials or Game Data API may be broken");
+    console.error("apiWatch: control namespaces empty too, so credentials or Game Data API may be broken");
   }
 
   return { detected, controlsHealthy, probes };
@@ -705,7 +1129,7 @@ export const checkForeverApi = onCall({ secrets: [BATTLENET_CLIENT_SECRET] }, as
 async function syncBlue(): Promise<{ count: number; pruned: number; newest: string | null }> {
   const posts = await fetchBluePosts();
   if (!posts.length) {
-    console.warn("blueposts: search returned nothing — category slug or group names may have changed");
+    console.warn("blueposts: search returned nothing, so category slug or group names may have changed");
     return { count: 0, pruned: 0, newest: null };
   }
 
@@ -743,7 +1167,9 @@ async function syncBlue(): Promise<{ count: number; pruned: number; newest: stri
 }
 
 /** Every 30 minutes. Blizzard post a few times a week; this is politely often. */
-export const syncBluePostsScheduled = onSchedule({ schedule: "*/30 * * * *", timeZone: "Etc/UTC" }, async () => {
+export const syncBluePostsScheduled = onSchedule(
+  { schedule: "*/30 * * * *", timeZone: "Etc/UTC", secrets: [DISCORD_BOT_TOKEN] },
+  async () => {
   const r = await syncBlue();
   console.log(`blueposts: synced ${r.count}, pruned ${r.pruned}, newest ${r.newest}`);
 
@@ -756,6 +1182,29 @@ export const syncBluePostsScheduled = onSchedule({ schedule: "*/30 * * * *", tim
    * zero forever. It also repairs the count if any write path is ever missed.
    */
   await recountMembers();
+
+  /*
+   * And re-publish every member's public profile. syncPublicProfile fires on
+   * the actions that change a member, which is enough going forward but leaves
+   * anyone who has not touched their profile since the mirror last changed
+   * shape. The roster reads these documents, so a stale one is a missing row.
+   */
+  const members = await db.collection("members").get();
+  for (const doc of members.docs) await syncPublicProfile(doc.id);
+  console.log(`publicProfiles: swept ${members.size}`);
+
+  /*
+   * Backstop for the join notification. The wizard announces somebody the
+   * moment they finish, but a Discord or Google sign-in straight from /login
+   * never goes through it, and a failed post un-stamps whoever it was for.
+   * Both land here within the half hour.
+   */
+  let announced = 0;
+  for (const doc of members.docs) {
+    if (doc.get("announcedAt")) continue;
+    if (await postJoinAnnouncement(doc.id)) announced += 1;
+  }
+  if (announced) console.log(`announceJoin: swept ${announced}`);
 });
 
 /** Same sync on demand, for officers who don't want to wait half an hour. */
@@ -764,7 +1213,7 @@ export const syncBluePosts = onCall(async (req) => {
   const role = req.auth?.token.role;
   if (role !== "officer" && role !== "admin") throw new HttpsError("permission-denied", "Officers only.");
   const r = await syncBlue();
-  console.log(`blueposts: manual sync by ${uid} — ${r.count}`);
+  console.log(`blueposts: manual sync by ${uid}: ${r.count}`);
   return r;
 });
 
@@ -810,21 +1259,95 @@ async function syncPublicProfile(uid: string) {
     }
 
     const m = snap.data()!;
-    if (!m.username) {
-      // Nothing to be found by, so nothing to publish.
+
+    /*
+     * A denied applicant comes off the public roster. They keep their account
+     * and their own profile -- nothing is deleted, the officers may still want
+     * to talk to them -- but the roster is a list of the guild, and somebody
+     * the guild turned down is not on it.
+     */
+    if (m.applicationStatus === "denied") {
       await ref.delete();
       return;
     }
 
+    /*
+     * The declared character, which is what the guild roster lists. Published
+     * on purpose: a race, class, spec and profession list is exactly what a
+     * roster is for, and the member entered it to be seen by the guild. The
+     * private fields stay private -- no email, no availability, no timezone,
+     * no identity links.
+     */
+    const publish = (raw: unknown, id: string) => {
+      const c = (raw ?? {}) as Record<string, unknown>;
+      if (!c.firstName) return null;
+      return {
+        id,
+        firstName: String(c.firstName),
+        lastName: typeof c.lastName === "string" ? c.lastName : "",
+        race: typeof c.race === "string" ? c.race : "",
+        gender: c.gender === "female" ? "female" : "male",
+        className: typeof c.className === "string" ? c.className : "",
+        spec: typeof c.spec === "string" ? c.spec : "",
+        professions: Array.isArray(c.professions) ? c.professions.filter((x) => typeof x === "string") : [],
+        // Comes from the Battle.net import once Forever exposes one; nobody
+        // is levelling anything before launch.
+        level: typeof c.level === "number" ? c.level : null,
+      };
+    };
+
+    /*
+     * Every declared character, not only the main: the roster lists alts too,
+     * marked as such and attributed to the main they belong to. The main is
+     * named by mainId rather than by position, so reordering the list cannot
+     * silently promote somebody's bank alt.
+     */
+    const declared = Array.isArray(m.characters) ? (m.characters as Record<string, unknown>[]) : [];
+    const characters = declared
+      .map((c, i) => publish(c, typeof c?.id === "string" ? c.id : `legacy-${i}`))
+      .filter((c): c is NonNullable<typeof c> => c !== null);
+
+    const main = mainCharacter(m);
+    const mainId =
+      characters.find((c) => c.id === (typeof m.mainId === "string" ? m.mainId : ""))?.id ??
+      characters[0]?.id ??
+      "main";
+
+    // Kept so anything reading the old single field still sees the main.
+    const character = characters.length
+      ? (characters.find((c) => c.id === mainId) ?? characters[0])
+      : publish(main, "main");
+
+    /*
+     * A username is no longer the price of appearing. It used to be the only
+     * gate, which would have left the roster empty -- neither founding member
+     * has claimed one. A member is published once they have a handle to be
+     * found by or a character to be listed as.
+     */
+    if (!m.username && !character) {
+      await ref.delete();
+      return;
+    }
+
+    // A member whose only record is the pre-alts single field still gets a
+    // one-entry list, so the roster has one shape to read rather than two.
+    const roster = characters.length ? characters : character ? [character] : [];
+
     await ref.set(
       {
         uid,
-        username: m.username,
-        usernameKey: m.usernameKey ?? String(m.username).toLowerCase(),
-        displayName: m.displayName ?? m.username,
+        username: m.username ?? null,
+        usernameKey: m.usernameKey ?? (m.username ? String(m.username).toLowerCase() : null),
+        displayName: m.displayName ?? m.username ?? "Unnamed",
         photoURL: m.photoURL ?? null,
-        role: m.role ?? "member",
+        role: m.role ?? "applicant",
+        // The guild's own name for the rank, when one has been assigned.
+        // The roster falls back to the tier's default label without it.
+        rankName: typeof m.rankName === "string" ? m.rankName : null,
         joinedAt: m.joinedAt ?? null,
+        character,
+        characters: roster,
+        mainId,
       },
       { merge: true },
     );
@@ -936,9 +1459,15 @@ export const updateProfile = onCall(async (req) => {
  * leaves an account that can still sign in and retry rather than an orphaned
  * pile of documents nobody can reach.
  */
-export const deleteAccount = onCall(async (req) => {
-  const uid = requireAuth(req);
-
+/**
+ * Everything an account leaves behind, removed in one place.
+ *
+ * Shared by the member deleting their own account and by an admin removing
+ * somebody else's, so the two can never clean up different things -- the way
+ * they would if the admin path were written separately and then quietly
+ * missed the username reservation or the uploaded avatar.
+ */
+async function purgeAccount(uid: string) {
   const memberRef = db.doc(`members/${uid}`);
   const member = await memberRef.get();
 
@@ -956,10 +1485,35 @@ export const deleteAccount = onCall(async (req) => {
   await getStorage()
     .bucket()
     .deleteFiles({ prefix: `members/${uid}/` })
-    .catch((e) => console.warn("deleteAccount: storage cleanup", e?.message));
+    .catch((e) => console.warn("purgeAccount: storage cleanup", e?.message));
 
-  await auth.deleteUser(uid);
+  await auth.deleteUser(uid).catch((e) => console.warn("purgeAccount: auth", e?.message));
   await recountMembers();
+}
+
+/**
+ * Remove somebody else's account. Admins only, and irreversible.
+ *
+ * Refuses to delete the caller: self-deletion goes through deleteAccount,
+ * which is the member's own decision, and routing it through here would let
+ * the last admin remove themselves from a project with no way back in.
+ */
+export const removeMember = onCall(async (req) => {
+  const callerUid = requireAdmin(req);
+  const { uid } = (req.data ?? {}) as { uid?: string };
+  if (!uid || typeof uid !== "string") throw new HttpsError("invalid-argument", "Missing uid.");
+  if (uid === callerUid) {
+    throw new HttpsError("failed-precondition", "Delete your own account from your profile instead.");
+  }
+
+  await purgeAccount(uid);
+  console.log(`removeMember: ${uid} removed by ${callerUid}`);
+  return { removed: uid };
+});
+
+export const deleteAccount = onCall(async (req) => {
+  const uid = requireAuth(req);
+  await purgeAccount(uid);
   return { deleted: true };
 });
 
@@ -1033,6 +1587,49 @@ export const claimFirstAdmin = onCall(async (req) => {
 });
 
 /** Admin-only role changes. This is the only writer of the role claim. */
+/**
+ * Put a member on a guild rank.
+ *
+ * Two things are being set at once and they are not the same thing. The rank
+ * is what the guild calls someone -- Raider, Trial, Guild Master -- and is
+ * editable in the admin panel. The claim is one of four fixed strings that
+ * the security rules compare against literally. A rank carries a `tier`
+ * naming which claim it grants, so the names can change freely without any
+ * of the access control moving underneath them.
+ *
+ * The rank name is mirrored onto the member for display only. The claim is
+ * the only thing that grants anything, here as everywhere else.
+ */
+export const setRank = onCall(async (req) => {
+  const callerUid = requireAdmin(req);
+  const { uid, rankId } = (req.data ?? {}) as { uid?: string; rankId?: string };
+  if (!uid || typeof uid !== "string") throw new HttpsError("invalid-argument", "Missing uid.");
+  if (!rankId || typeof rankId !== "string") throw new HttpsError("invalid-argument", "Missing rankId.");
+
+  const rank = await db.doc(`ranks/${rankId}`).get();
+  if (!rank.exists) throw new HttpsError("not-found", "No such rank.");
+
+  const tier = rank.get("tier") as Role | undefined;
+  if (!tier || !ROLES.includes(tier)) {
+    throw new HttpsError("failed-precondition", "That rank has no valid access tier.");
+  }
+  // Same guard as setRole: the last admin must not be able to lock the
+  // project out of its own admin panel by picking the wrong rank.
+  if (uid === callerUid && tier !== "admin") {
+    throw new HttpsError("failed-precondition", "You cannot remove your own admin access.");
+  }
+
+  const name = String(rank.get("name") ?? rankId);
+  const user = await auth.getUser(uid);
+  await auth.setCustomUserClaims(uid, { ...user.customClaims, role: tier });
+  await db.doc(`members/${uid}`).set({ role: tier, rankId, rankName: name }, { merge: true });
+  await syncPublicProfile(uid);
+  // A change has to bite now, not in an hour, particularly a demotion.
+  await auth.revokeRefreshTokens(uid);
+
+  return { uid, rankId, rankName: name, role: tier };
+});
+
 export const setRole = onCall(async (req) => {
   const callerUid = requireAdmin(req);
   const { uid, role } = (req.data ?? {}) as { uid?: string; role?: Role };

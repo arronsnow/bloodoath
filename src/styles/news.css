@@ -13,3 +13,18 @@
 .post .meta{font-size:13px;color:var(--muted)}
 .post h3{margin:6px 0 0;font:700 21px/1.2 var(--display);font-stretch:108%}
 .post:first-child h3{font-size:28px}
+
+/* The section with nothing in it yet. Centred and given real height so the
+   gap between "From the war room" and the next band reads as a deliberate
+   pause rather than a section that failed to load. */
+.news-empty{display:grid;place-items:center;gap:10px;text-align:center;padding:64px 0 72px}
+/* Deliberately not the heading's colour or weight. At full strength it read
+   as a second title competing with "From the war room"; this is a placeholder
+   standing in for posts, so it sits a step back from the thing above it. */
+.news-empty-title{margin:0;font:700 clamp(28px,4vw,46px)/1 var(--display);font-stretch:112%;
+  letter-spacing:-.01em;color:color-mix(in oklab,var(--muted) 82%,transparent)}
+.news-empty-note{margin:0;color:var(--muted);font-size:17px}
+
+/* A real cover fills the same box the generated artwork does, so a mixed
+   feed still lines up. */
+.art-img{width:100%;height:100%;object-fit:cover;display:block}

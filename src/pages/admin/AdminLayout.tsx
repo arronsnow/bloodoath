@@ -21,6 +21,9 @@ export default function AdminLayout() {
             <NavLink to="/admin/roster" className={({ isActive }) => (isActive ? "on" : "")}>
               Roster
             </NavLink>
+            <NavLink to="/admin/applicants" className={({ isActive }) => (isActive ? "on" : "")}>
+              Applicants
+            </NavLink>
             {COLLECTIONS.map((c) => (
               <NavLink key={c.key} to={`/admin/${c.key}`} className={({ isActive }) => (isActive ? "on" : "")}>
                 {c.title}

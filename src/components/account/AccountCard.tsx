@@ -55,7 +55,7 @@ export default function AccountCard({
           <span className="account-fine">
             {joined
               ? joined.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })
-              : "—"}
+              : "Unknown"}
           </span>
         </div>
       </div>
@@ -64,7 +64,7 @@ export default function AccountCard({
         <div className="link-text">
           <strong>Public profile</strong>
           <span className="account-fine">
-            {username ? `bloodoathguild.com/u/${username}` : "Claim a username to get one."}
+            {username ? `honorboundguild.com/u/${username}` : "Claim a username to get one."}
           </span>
         </div>
         {username && (

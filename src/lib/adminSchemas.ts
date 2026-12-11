@@ -8,7 +8,7 @@
  */
 
 export type Field =
-  | { key: string; label: string; type: "text" | "textarea" | "number" | "color"; hint?: string }
+  | { key: string; label: string; type: "text" | "textarea" | "number" | "color" | "image"; hint?: string }
   | { key: string; label: string; type: "select"; options: { value: string; label: string }[] }
   | { key: string; label: string; type: "tags"; hint?: string }
   | { key: string; label: string; type: "specs"; hint?: string }
@@ -83,7 +83,7 @@ export const COLLECTIONS: CollectionSchema[] = [
   {
     key: "programs",
     title: "Programs",
-    blurb: "The bento grid. Layout classes come from the prototype — changing them will move cards around.",
+    blurb: "The bento grid. Layout classes come from the prototype, so changing them will move cards around.",
     path: ["site", "content", "programs"],
     titleField: "title",
     fields: [
@@ -111,6 +111,36 @@ export const COLLECTIONS: CollectionSchema[] = [
     blank: { q: "New question", a: "" },
   },
   {
+    key: "roles",
+    title: "Roles",
+    blurb:
+      "The ranks the guild uses. Rename them freely; the access each one grants is the tier, " +
+      "and only those four values mean anything to the security rules.",
+    path: ["ranks"],
+    titleField: "name",
+    fields: [
+      { key: "name", label: "Rank name", type: "text", hint: "Guild Master, Officer, Raider, Trial…" },
+      {
+        key: "order",
+        label: "Order",
+        type: "number",
+        hint: "Lowest first. This is the hierarchy, top to bottom.",
+      },
+      {
+        key: "tier",
+        label: "Access",
+        type: "select",
+        options: [
+          { value: "applicant", label: "Applicant — waiting on a decision" },
+          { value: "member", label: "Member — accepted, own profile only" },
+          { value: "officer", label: "Officer — reads the roster, edits site content" },
+          { value: "admin", label: "Guild Master — everything, including roles" },
+        ],
+      },
+    ],
+    blank: { name: "New rank", tier: "member" },
+  },
+  {
     key: "news",
     title: "News",
     blurb: "Guild posts. Drafts stay hidden from the public site.",
@@ -120,11 +150,17 @@ export const COLLECTIONS: CollectionSchema[] = [
       { key: "title", label: "Title", type: "text" },
       { key: "tag", label: "Tag", type: "text", hint: "Announcement, Beta notes, Guide…" },
       { key: "date", label: "Date", type: "text", hint: "As displayed, e.g. Sep 21, 2026" },
+      {
+        key: "image",
+        label: "Cover picture",
+        type: "image",
+        hint: "Optional. Without one the generated artwork below is used instead.",
+      },
       { key: "hue", label: "Cover hue", type: "number", hint: "0–360; colours the generated artwork" },
       { key: "body", label: "Body", type: "textarea" },
       { key: "draft", label: "Draft", type: "checkbox" },
     ],
-    blank: { title: "Untitled post", tag: "Announcement", date: "", hue: 355, body: "", draft: true },
+    blank: { title: "Untitled post", tag: "Announcement", date: "", image: "", hue: 355, body: "", draft: true },
   },
 ];
 

@@ -93,6 +93,49 @@ describe("usernames", () => {
   });
 });
 
+describe("ranks", () => {
+  /*
+   * Admin-only to write, unlike the rest of the site content, which officers
+   * edit. A rank carries the tier it grants, so an officer who could add one
+   * with tier 'admin' could be handed it and own the project.
+   */
+  it("is readable by anyone, because the public roster prints the label", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "ranks/raider"), { name: "Raider", tier: "member" });
+    });
+    await assertSucceeds(getDoc(doc(anon(), "ranks/raider")));
+  });
+
+  it("cannot be written by a member or an officer", async () => {
+    await assertFails(setDoc(doc(as("u1", "member"), "ranks/invented"), { name: "Boss", tier: "admin" }));
+    await assertFails(setDoc(doc(as("o1", "officer"), "ranks/invented"), { name: "Boss", tier: "admin" }));
+  });
+
+  it("can be written by an admin", async () => {
+    await assertSucceeds(setDoc(doc(as("a1", "admin"), "ranks/trial"), { name: "Trial", tier: "member" }));
+  });
+});
+
+describe("join announcement", () => {
+  /*
+   * announceJoin stamps this once the request-to-join channel has been told.
+   * A member who could write it themselves could set it on the way in and
+   * never be announced at all, which is the one thing the notification is for.
+   */
+  it("cannot be pre-stamped by the member it is about", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "members/u1"), { displayName: "Grimfang", role: "member" });
+    });
+    await assertFails(updateDoc(doc(as("u1", "member"), "members/u1"), { announcedAt: new Date() }));
+    // The rank is set by setRank, which is admin-only; writing it here would
+    // let a member relabel themselves Guild Master on the public roster.
+    await assertFails(updateDoc(doc(as("u1", "member"), "members/u1"), { rankName: "Guild Master" }));
+    await assertFails(updateDoc(doc(as("u1", "member"), "members/u1"), { rankId: "guild-master" }));
+    // The rest of the profile still edits normally.
+    await assertSucceeds(updateDoc(doc(as("u1", "member"), "members/u1"), { timezone: "America/New_York" }));
+  });
+});
+
 describe("blue posts", () => {
   it("are public to read and written only by the sync", async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {

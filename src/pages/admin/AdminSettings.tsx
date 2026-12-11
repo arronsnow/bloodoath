@@ -12,7 +12,7 @@ const FIELDS: { key: string; label: string; type: "text" | "number" | "checkbox"
   // into site/stats by a trigger, so an editable copy could only ever lie.
   { key: "recruitingOpen", label: "Recruiting open", type: "checkbox" },
   { key: "discordUrl", label: "Discord invite", type: "text", hint: "“#” leaves every Discord button inert." },
-  { key: "launch", label: "Launch", type: "text", hint: "ISO 8601 — drives the countdown, e.g. 2026-11-04T15:00:00-05:00" },
+  { key: "launch", label: "Launch", type: "text", hint: "ISO 8601. Drives the countdown, e.g. 2026-11-04T15:00:00-05:00" },
   { key: "wowNamespace", label: "WoW profile namespace", type: "text", hint: "Blank keeps character import switched off." },
   { key: "wowRegion", label: "WoW region", type: "text", hint: "us, eu, kr or tw" },
 ];
@@ -53,7 +53,7 @@ export default function AdminSettings() {
     <>
       <h2>Site settings</h2>
       <p className="account-note">
-        These drive the status strip, the countdown and every Discord link. Changes are live the moment they save —
+        These drive the status strip, the countdown and every Discord link. Changes are live the moment they save;
         there is no rebuild.
       </p>
 

@@ -51,6 +51,15 @@
   background:var(--panel);border:1px solid var(--line-2);color:var(--text);
   transition:background .2s,border-color .2s;max-width:190px}
 .account-chip:hover{background:var(--panel-2);border-color:var(--text)}
+/* Replaces the status dot. Square, like every other avatar on the site, and
+   sized to the chip's text rather than fixed so it tracks the nav. */
+.account-chip-avatar{width:22px;height:22px;flex:none;border-radius:5px;overflow:hidden;
+  display:grid;place-items:center;background:var(--panel-2);
+  box-shadow:0 0 0 1px rgba(255,230,222,.16) inset}
+.account-chip-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+/* Presets that are artwork rather than a photo must not be cropped. */
+.account-chip-avatar img.avatar-contain{object-fit:contain}
+.account-chip-initial{font:700 11px/1 var(--display);color:var(--muted)}
 .account-chip-dot{width:8px;height:8px;border-radius:50%;flex:none;
   background:var(--crimson-2);box-shadow:0 0 10px var(--crimson-2)}
 .account-chip-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -310,3 +319,28 @@
 .char-edit .field.full,
 .char-edit .tabs,
 .char-edit .tab-body{width:100%}
+
+/* Cover picture control in the admin collection editor. */
+.admin-image{display:grid;gap:8px;width:100%}
+.admin-image-preview{width:100%;max-width:320px;aspect-ratio:16/10;object-fit:cover;
+  border-radius:var(--r-m);box-shadow:0 0 0 1px var(--line) inset}
+.admin-image-actions{display:flex;gap:8px;flex-wrap:wrap}
+/* The upload control is a label wrapping a hidden input, so it needs the
+   button's own affordances rather than inheriting a label's. */
+.admin-image-actions .btn{cursor:pointer;display:inline-flex;align-items:center}
+
+/* A character row's controls. Wraps under the name on a narrow card rather
+   than squeezing the three buttons into a column. */
+.rolling-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rolling-actions .btn{padding:6px 12px;font-size:13px}
+.char-main{margin-left:8px;vertical-align:middle}
+
+/* Long-form pages: privacy and anything like it. The account panel is built
+   for forms, so headings and lists need their own rhythm here. */
+.prose{max-width:68ch}
+.prose h2{font-size:clamp(20px,2vw,26px);margin:34px 0 10px}
+.prose p{margin:0 0 14px;color:var(--muted);line-height:1.65}
+.prose strong{color:var(--text)}
+.prose ul{margin:0 0 18px;padding-left:20px;color:var(--muted);line-height:1.65}
+.prose li{margin-bottom:8px}
+.prose a{color:var(--text)}

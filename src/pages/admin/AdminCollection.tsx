@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { collection, deleteDoc, doc, onSnapshot, setDoc } from "firebase/firestore";
+import { deleteObject, getDownloadURL, getStorage, ref, uploadBytes } from "firebase/storage";
 import { firestore } from "../../lib/firebase";
 import { schemaFor, type Field } from "../../lib/adminSchemas";
 
@@ -9,8 +10,112 @@ type Row = Record<string, unknown> & { id: string; order?: number };
 const slugify = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || `item-${Date.now()}`;
 
-function FieldInput({ field, value, onChange }: { field: Field; value: unknown; onChange: (v: unknown) => void }) {
+/** 8MB. A cover is displayed about 400px wide; anything larger is a mistake. */
+const MAX_COVER = 8 * 1024 * 1024;
+
+/**
+ * Upload a cover picture, or point at one already hosted.
+ *
+ * Stored under `site/`, which the storage rules already open to officers for
+ * exactly this. Keyed by the document id, so re-uploading replaces the old
+ * file rather than accumulating orphans, and a cache-buster is appended to
+ * the saved URL because the path is stable and the browser would otherwise
+ * keep serving the picture that used to be there.
+ *
+ * The URL stays editable by hand: a cover may be an uploaded file, something
+ * in /assets, or a link, and the field should not insist on one of those.
+ */
+function ImageField({
+  value,
+  onChange,
+  docId,
+}: {
+  value: unknown;
+  onChange: (v: unknown) => void;
+  docId: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const url = String(value ?? "");
+  const uploaded = url.includes("firebasestorage");
+
+  async function upload(file: File) {
+    setErr("");
+    if (!file.type.startsWith("image/")) return setErr("That is not an image.");
+    if (file.size > MAX_COVER) {
+      return setErr(`That is ${(file.size / 1048576).toFixed(1)}MB, and the limit is 8MB.`);
+    }
+    setBusy(true);
+    try {
+      const ext = (file.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const target = ref(getStorage(), `site/news/${docId}.${ext}`);
+      await uploadBytes(target, file, { contentType: file.type });
+      onChange(`${await getDownloadURL(target)}&v=${Date.now()}`);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Upload failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function clear() {
+    // The file goes too, not just the reference. Left behind it would be an
+    // unreachable object nobody ever cleans up.
+    if (uploaded) await deleteObject(ref(getStorage(), url)).catch(() => {});
+    onChange("");
+  }
+
+  return (
+    <span className="admin-image">
+      {url && <img src={url} alt="" className="admin-image-preview" />}
+      <input
+        value={url}
+        placeholder="No picture"
+        onChange={(e) => onChange(e.target.value)}
+        aria-label="Cover picture URL"
+      />
+      <span className="admin-image-actions">
+        <label className="btn btn-ghost">
+          {busy ? "Uploading…" : url ? "Replace" : "Upload"}
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            disabled={busy}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f) void upload(f);
+            }}
+          />
+        </label>
+        {url && (
+          <button className="btn btn-ghost" type="button" onClick={() => void clear()} disabled={busy}>
+            Remove
+          </button>
+        )}
+      </span>
+      {err && <span className="account-fine">{err}</span>}
+    </span>
+  );
+}
+
+function FieldInput({
+  field,
+  value,
+  onChange,
+  docId,
+}: {
+  field: Field;
+  value: unknown;
+  onChange: (v: unknown) => void;
+  docId: string;
+}) {
   const id = `f-${field.key}`;
+
+  if (field.type === "image") {
+    return <ImageField value={value} onChange={onChange} docId={docId} />;
+  }
 
   if (field.type === "textarea") {
     return <textarea id={id} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} />;
@@ -209,7 +314,7 @@ export default function AdminCollection() {
                   {schema.fields.map((f) => (
                     <label className="field" key={f.key}>
                       {f.label}
-                      <FieldInput field={f} value={c[f.key]} onChange={(v) => edit(r, f.key, v)} />
+                      <FieldInput field={f} value={c[f.key]} onChange={(v) => edit(r, f.key, v)} docId={r.id} />
                       {"hint" in f && f.hint && <span className="account-fine">{f.hint}</span>}
                     </label>
                   ))}

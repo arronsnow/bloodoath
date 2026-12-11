@@ -9,6 +9,10 @@
   },
   "nav": [
     {
+      "label": "Home",
+      "href": "/"
+    },
+    {
       "label": "Programs",
       "href": "#programs"
     },
@@ -19,6 +23,10 @@
     {
       "label": "Recruiting",
       "href": "#recruiting"
+    },
+    {
+      "label": "Roster",
+      "href": "/roster"
     },
     {
       "label": "News",
@@ -456,28 +464,11 @@
   "newsSection": {
     "heading": "From the war room",
     "intro": "Announcements, beta notes and raid recaps.",
-    "soonMessage": "Full posts arrive once the news section is wired up."
+    "soonMessage": "Full posts arrive once the news section is wired up.",
+    "emptyTitle": "Zug Zug",
+    "emptyNote": "(No news to report... yet!)"
   },
-  "news": [
-    {
-      "date": "Sep 21, 2026",
-      "tag": "Announcement",
-      "title": "Blood Oath is forming for Forever",
-      "hue": 355
-    },
-    {
-      "date": "Sep 19, 2026",
-      "tag": "Beta notes",
-      "title": "First impressions from the beta",
-      "hue": 20
-    },
-    {
-      "date": "Sep 15, 2026",
-      "tag": "Guide",
-      "title": "Our launch night plan, step by step",
-      "hue": 335
-    }
-  ],
+  "news": [],
   "join": {
     "heading": "Create an account",
     "intro": "Two steps. Tell us who you are rolling on day one, make an account, and you are on the roster before the servers open.",
@@ -623,15 +614,18 @@
       },
       {
         "name": "Cooking",
-        "icon": "/assets/icons/professions/cooking.webp"
+        "icon": "/assets/icons/professions/cooking.webp",
+        "kind": "secondary"
       },
       {
         "name": "First Aid",
-        "icon": "/assets/icons/professions/first-aid.webp"
+        "icon": "/assets/icons/professions/first-aid.webp",
+        "kind": "secondary"
       },
       {
         "name": "Fishing",
-        "icon": "/assets/icons/professions/fishing.webp"
+        "icon": "/assets/icons/professions/fishing.webp",
+        "kind": "secondary"
       }
     ]
   },
@@ -667,7 +661,7 @@
     "scene": "azeroth"
   },
   "footer": {
-    "notice": "© 2026 Blood Oath · bloodoathguild.com · Fan-run guild. World of Warcraft is a trademark of Blizzard Entertainment.",
+    "notice": "© 2026 Honor Bound · honorboundguild.com · Fan-run guild. World of Warcraft is a trademark of Blizzard Entertainment.",
     "links": [
       {
         "label": "Programs",
@@ -680,6 +674,10 @@
       {
         "label": "Apply",
         "href": "#join"
+      },
+      {
+        "label": "Privacy",
+        "href": "/privacy"
       }
     ]
   },
@@ -723,11 +721,6 @@
       "Back to top",
       "Section",
       "#top"
-    ],
-    [
-      "Toggle theme",
-      "Action",
-      "theme"
     ]
   ]
 }

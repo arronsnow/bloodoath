@@ -5,11 +5,51 @@
   .menu-btn{display:grid;place-items:center}
   .join{grid-template-columns:1fr}
   .hero{justify-content:flex-end}
+  /*
+   * The whole mark sits inside the column here instead of hanging into a
+   * gutter there is no longer any of. Pulled left it lost more than half the
+   * symbol off the screen edge; the cost is that the type starts indented
+   * rather than flush, which matters less at this width than a logo cut in
+   * half does.
+   */
+  /*
+   * Smaller and centred. At full column width the mark's tail left a tall
+   * empty column down the side of the screen, and because the pill centres on
+   * the type -- which starts a sixth of the way into the artwork -- it sat
+   * visibly off from the copy underneath it. Centring the whole lockup makes
+   * the tail read as part of a symmetrical block instead of as a gap.
+   */
+  .hero-text{--lockup-w:min(430px,88%)}
+  .hero-brand{margin-left:auto;margin-right:auto}
+  /* The desktop nudge centres the pill on the type rather than the artwork.
+     With the artwork itself centred here, that nudge is what breaks it. */
+  .hero-brand .pill{transform:none}
+  /*
+   * The copy sits below the whole mark rather than beside it. On the desktop
+   * the tail hangs into a gutter and the lede is indented clear of it; there
+   * is no room to indent a 450px column by a fifth of its width, so the flow
+   * box keeps the artwork's full height and everything stacks. Vertical space
+   * is the cheap one at this size.
+   */
+  .lockup{margin-bottom:0}
+  .hero-lede{padding-left:0}
   .hero-text{max-width:100%}
-  .hero-inner{padding:46vw 0 36px;min-height:auto}
+  /* Was 46vw, which pushed the mark most of a screen down and left the scene
+     band stranded above it with nothing in it. */
+  .hero-inner{padding:30vw 0 32px;min-height:auto}
   .hero-text{margin-block:0}
   .hero-launch{padding-top:36px}
-  .scene-dots{top:calc(46vw - 34px);bottom:auto}
+  /*
+   * Out of the artwork and down to the foot of the hero.
+   *
+   * They were pinned to the top because that is where the scene band sits at
+   * this width, which put them over the picture they control. Made static
+   * they fall after the countdown as the last child of the column, so they
+   * cannot collide with it however tall the copy runs, and they centre with
+   * everything else instead of hugging the right edge.
+   */
+  .scene-dots{position:static;top:auto;bottom:auto;right:auto;
+    margin:30px auto 0;justify-content:center}
   .final-media video{object-position:65% 50%}
   .final-media::after{background:linear-gradient(0deg,rgba(20,8,9,.9) 0%,rgba(20,8,9,.55) 55%,rgba(20,8,9,.15) 100%)}
   .final-card{justify-content:flex-end}
@@ -18,10 +58,15 @@
   /* The slab flattens to a veil here, so the mist has no diagonal to follow
      and is cut to the top of the hero instead of a canted box. */
   #shader{clip-path:none;opacity:.55}
+  /* Lighter at the top than it was. The veil existed to protect a wordmark
+     that sat up there; the wordmark is lower now, so the top of the gradient
+     was only hiding the artwork it sits on. It still thickens behind the
+     copy, which is where contrast is actually needed. */
   .hero-slab{clip-path:none;
-    background:linear-gradient(180deg,rgba(14,6,7,.9) 0%,rgba(14,6,7,.72) 48%,rgba(14,6,7,.5) 100%)}
+    background:linear-gradient(180deg,rgba(14,6,7,.35) 0%,rgba(14,6,7,.62) 42%,rgba(14,6,7,.88) 72%,rgba(14,6,7,.95) 100%)}
   .hero-slab::after{display:none}
-  .hero-media{top:0;bottom:auto;left:0;width:100%;height:56vw;
+  /* Taller, so the scene is a picture rather than a sliver. */
+  .hero-media{top:0;bottom:auto;left:0;width:100%;height:72vw;
     -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 55%,transparent 100%)}
   .bento{grid-template-columns:1fr 1fr}
   .c-raid{grid-column:1/-1;min-height:380px}

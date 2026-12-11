@@ -49,7 +49,7 @@ export default function AvatarPicker({
   async function upload(file: File) {
     setMsg("");
     if (!file.type.startsWith("image/")) return setMsg("That's not an image.");
-    if (file.size > MAX_BYTES) return setMsg(`That's ${(file.size / 1048576).toFixed(1)}MB — the limit is 2MB.`);
+    if (file.size > MAX_BYTES) return setMsg(`That's ${(file.size / 1048576).toFixed(1)}MB, and the limit is 2MB.`);
 
     setBusy(true);
     try {
@@ -153,7 +153,7 @@ export default function AvatarPicker({
         <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => fileRef.current?.click()}>
           {busy ? "Working…" : "Upload your own"}
         </button>
-        <span className="account-fine">or drop an image here — PNG or JPG, up to 2MB</span>
+        <span className="account-fine">or drop an image here: PNG or JPG, up to 2MB</span>
       </div>
 
       {msg && <p className="account-fine">{msg}</p>}

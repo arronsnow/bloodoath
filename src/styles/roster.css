@@ -1,0 +1,49 @@
+/* ---------- Guild roster ---------- */
+.roster-page{padding-top:calc(env(safe-area-inset-top,0px) + 150px)}
+
+/* Headline numbers first: how many of us there are, and what we are short of. */
+.roster-stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.roster-stats .stat{--cut:16px;display:grid;gap:2px;padding:14px 20px;min-width:118px;
+  background:var(--panel-2);
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%);
+  box-shadow:0 0 0 1px var(--line) inset}
+.stat-n{font:800 28px/1 var(--display);font-stretch:118%}
+.stat-k{font-size:12.5px;color:var(--muted)}
+
+.roster-classes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.class-tally{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);
+  background:var(--panel-2);border-radius:999px;padding:5px 14px 5px 5px}
+.class-tally img{width:24px;height:24px;border-radius:6px;object-fit:cover;display:block}
+.class-tally strong{color:var(--text)}
+
+.roster-tools{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.roster-tools input{flex:1;max-width:460px}
+
+/* The table is wider than a phone and no amount of wrapping fixes that, so it
+   scrolls rather than crushing seven columns into 380px. */
+.roster-scroll{width:100%;overflow-x:auto}
+.roster-table.wide{min-width:820px}
+.roster-table.wide th{white-space:nowrap}
+.roster-table.wide td{vertical-align:middle}
+.sort{background:none;border:0;padding:0;cursor:pointer;color:var(--muted);
+  font:600 13.5px/1 var(--body);text-align:left}
+.sort:hover{color:var(--text)}
+.sort.on{color:var(--text)}
+
+.who{display:flex;align-items:center;gap:10px}
+.who-text{display:grid;gap:1px;min-width:0}
+.who-text strong{font-weight:650}
+.who-text a{color:var(--muted);text-decoration:none}
+.who-text a:hover{color:var(--crimson-2)}
+.avatar-xs{width:34px;height:34px;border-radius:9px;flex:none;cursor:default}
+.avatar-xs .avatar-initial{font-size:15px}
+
+.cell-art{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.cell-art img{width:26px;height:26px;border-radius:7px;object-fit:cover;display:block;flex:none}
+.prof-row{display:flex;gap:5px;flex-wrap:wrap}
+.prof-row img{width:24px;height:24px;border-radius:6px;object-fit:cover;display:block}
+
+@media (max-width:600px){
+  .roster-page{padding-top:calc(env(safe-area-inset-top,0px) + 120px)}
+  .roster-tools{flex-wrap:wrap}
+}

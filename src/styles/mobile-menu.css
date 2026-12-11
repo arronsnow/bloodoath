@@ -1,4 +1,15 @@
 /* Mobile menu */
 .mnav{position:fixed;inset:0;z-index:90;background:var(--bg);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 90px) 24px 24px}
 .mnav.open{display:flex}
-.mnav a{font:800 40px/1.25 var(--display);font-stretch:118%;text-decoration:none}
+/*
+ * Fluid, not a fixed 40px. At 40 the display face is condensed and heavy
+ * enough that eight items filled a phone screen and the longer ones crowded
+ * the edges; it only ever looked right on the tablet widths this breakpoint
+ * also covers. The clamp keeps it large enough to hit and small enough to
+ * breathe, and the row gap does the separating that the old line-height was
+ * being asked to do.
+ */
+.mnav{gap:clamp(10px,2.2vw,18px)}
+.mnav a{font:800 clamp(24px,6.4vw,34px)/1.1 var(--display);font-stretch:112%;
+  text-decoration:none;color:var(--text)}
+.mnav a:active{color:var(--crimson-2)}

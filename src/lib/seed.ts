@@ -76,9 +76,40 @@ export async function seedFromDefaults(): Promise<SeedResult> {
     put("news", doc(db, "news", slug(n.title, i)), { ...n, body: "", draft: false, order: i }),
   );
 
+  /*
+   * A starting set of ranks, written only when there are none.
+   *
+   * Everything else here is content the seed owns and may overwrite. Ranks
+   * are not: once the guild has renamed them, deleted some and added their
+   * own, rewriting the defaults resurrects every rank they removed and sits a
+   * seeded copy beside each one they replaced. Which is exactly what it did.
+   */
+  if ((await getDocs(collection(db, "ranks"))).empty) {
+    DEFAULT_RANKS.forEach((r, i) => put("ranks", doc(db, "ranks", slug(r.name, i)), { ...r, order: i }));
+  }
+
   await batch.commit();
   return { written, collections: counts };
 }
+
+/*
+ * Rank names are the guild's own; the tier is what each one actually grants.
+ *
+ * Two ranks carry `admin` on purpose. Guild Master is a title and there is
+ * only ever one of those, but running the site is a separate job -- somebody
+ * has to be able to edit roles and remove accounts without being handed the
+ * guild. Without a second admin-tier rank the only way to give someone the
+ * access is to call them Guild Master, which is not the same thing at all.
+ */
+export const DEFAULT_RANKS = [
+  { name: "Admin", tier: "admin" },
+  { name: "Guild Master", tier: "admin" },
+  { name: "Officer", tier: "officer" },
+  { name: "Raider", tier: "member" },
+  { name: "Member", tier: "member" },
+  { name: "Trial", tier: "member" },
+  { name: "Applicant", tier: "applicant" },
+];
 
 /** How much is already in Firestore, so the admin page can say whether seeding is needed. */
 export async function contentCounts(): Promise<Record<string, number>> {
@@ -88,5 +119,6 @@ export async function contentCounts(): Promise<Record<string, number>> {
     out[name] = (await getDocs(collection(db, "site", "content", name))).size;
   }
   out.news = (await getDocs(collection(db, "news"))).size;
+  out.ranks = (await getDocs(collection(db, "ranks"))).size;
   return out;
 }

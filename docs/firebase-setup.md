@@ -273,6 +273,72 @@ npx firebase functions:secrets:set BATTLENET_CLIENT_SECRET
 Non-secret function params go in `functions/.env` (see
 `functions/.env.example`).
 
+## 6b. Request-to-join and the Approve / Deny buttons
+
+When somebody signs up on the site, `announceJoin` posts them to the Discord
+**#request-to-join** channel (`1554987202600108126`) with Approve and Deny
+buttons, and `discordInteractions` handles the press.
+
+This is a bot, not a channel webhook. Only an application may attach
+components to a message, so a webhook could post the notice but never the
+buttons. An earlier build kept a webhook as a fallback; it was removed because
+it bought nothing and cost a second credential that every deploy validated --
+and a secret with no versions aborts the entire deploy, including functions
+that never referenced it.
+
+1. **Developer Portal** -> your application -> *Bot* -> **Reset Token**, copy
+   it, then:
+
+   ```bash
+   npx firebase functions:secrets:set DISCORD_BOT_TOKEN
+   ```
+
+2. Invite the bot. Permissions `19456` -- View Channel, Send Messages and
+   **Embed Links**. Without Embed Links Discord accepts the post and strips
+   the content, so the channel fills with blank messages.
+
+   ```
+   https://discord.com/oauth2/authorize?client_id=<app id>&scope=bot&permissions=19456
+   ```
+
+   Leave all three Privileged Gateway Intents off: nothing here reads
+   messages. The bot shows permanently offline because it never connects to
+   the gateway, which is correct -- it only answers HTTPS callbacks.
+
+   If #request-to-join is private, grant the bot on the channel itself.
+   Server-wide permissions do not override a channel that denies them.
+
+3. Copy the application's **Public Key** into `functions/.env` as
+   `DISCORD_PUBLIC_KEY`. Not a secret: it is what interactions are verified
+   *against*, never signed with.
+
+4. Deploy, so the endpoint exists before Discord reaches for it:
+
+   ```bash
+   npx firebase deploy --only functions
+   ```
+
+5. Paste the `discordInteractions` URL --
+   `https://us-central1-blood-oath-guild.cloudfunctions.net/discordInteractions`
+   -- into *General Information* -> **Interactions Endpoint URL**, two thirds
+   down the page. Discord sends a signed PING and refuses to save unless it
+   verifies, so a clean save proves the whole chain.
+
+**Officers must link Discord on the site.** A press is matched to a member by
+`discord.id`, and the role then read from the Auth custom claim, the only
+authoritative copy. An officer who has not linked Discord under *Profile ->
+Sign-in methods* gets a private "not yours to decide" reply. Standing in the
+right channel is deliberately not enough.
+
+**What the buttons do.** Approve sets the `member` claim, revokes refresh
+tokens so it bites immediately rather than in an hour, and stamps the member
+document. Deny stamps it and leaves them an applicant: nothing is deleted,
+though they come off the public roster. Either way the message is edited in
+place -- outcome appended, buttons removed -- so there is one row per
+applicant and no double decisions.
+
+With no bot configured the notification is skipped and sign-up is unaffected.
+
 ## 7. First deploy
 
 ```bash

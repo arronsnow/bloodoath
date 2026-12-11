@@ -48,7 +48,7 @@ export default function Recruiting() {
                         "spec " + s.status + (role !== "All" && s.role !== role ? " spec-muted" : "")
                       }
                       key={s.name}
-                      title={`${s.name} — ${s.role} — ${STATUS_LABEL[s.status]}`}
+                      title={`${s.name} · ${s.role} · ${STATUS_LABEL[s.status]}`}
                     >
                       <img src={s.icon} alt="" loading="lazy" />
                       {s.name}

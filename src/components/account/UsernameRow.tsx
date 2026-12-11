@@ -80,7 +80,7 @@ export default function UsernameRow({ uid, username }: { uid: string; username?:
         <div className="link-text">
           <strong>Username</strong>
           <span className="account-fine">
-            {username ? `@${username}` : "Not set — your unique handle in the guild."}
+            {username ? `@${username}` : "Not set. This is your unique handle in the guild."}
           </span>
         </div>
         <div className="link-actions">

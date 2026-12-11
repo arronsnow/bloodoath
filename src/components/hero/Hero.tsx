@@ -45,7 +45,7 @@ export default function Hero() {
                 whose letters expanded on load and widened toward the cursor --
                 a nice effect, but not the mark the guild actually uses. */}
             <h1 className="lockup">
-              <img src="/assets/brand/blood-oath-word.webp" alt="Blood Oath" />
+              <img src="/assets/brand/blood-oath-lockup.webp" alt="Blood Oath" />
             </h1>
             <span className="pill">
               {/* The game's own mark rather than a generic pulse: the pill

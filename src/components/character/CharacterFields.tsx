@@ -44,6 +44,9 @@ export const toDeclared = (raw: unknown): Declared => {
   };
 };
 
+/** Two primaries, as in the game. Secondaries are outside this. */
+const MAX_PRIMARY = 2;
+
 type Tab = "race" | "class" | "spec" | "professions";
 
 export const fullName = (c: Declared) => [c.firstName, c.lastName].filter(Boolean).join(" ").trim();
@@ -98,6 +101,19 @@ export default function CharacterFields({
 
   const [tab, setTab] = useState<Tab>("race");
   const set = <K extends keyof Declared>(key: K, next: Declared[K]) => onChange({ ...value, [key]: next });
+
+  const primaries = join.professions.filter((p) => p.kind !== "secondary");
+  const secondaries = join.professions.filter((p) => p.kind === "secondary");
+  const isSecondary = (name: string) => secondaries.some((p) => p.name === name);
+  const primaryCount = value.professions.filter((n) => !isSecondary(n)).length;
+
+  const toggleProfession = (name: string) =>
+    set(
+      "professions",
+      value.professions.includes(name)
+        ? value.professions.filter((x) => x !== name)
+        : [...value.professions, name],
+    );
 
   const hasSpecs = Boolean(picked?.specs.length);
   const tabs: { id: Tab; label: string; answer: string; ready: boolean }[] = [
@@ -246,27 +262,54 @@ export default function CharacterFields({
         )}
 
         {tab === "professions" && (
-          <div className="pick-grid">
-            {join.professions.map((pr) => (
-              <button
-                key={pr.name}
-                type="button"
-                className={value.professions.includes(pr.name) ? "pick on" : "pick"}
-                aria-pressed={value.professions.includes(pr.name)}
-                onClick={() =>
-                  set(
-                    "professions",
-                    value.professions.includes(pr.name)
-                      ? value.professions.filter((x) => x !== pr.name)
-                      : [...value.professions, pr.name],
-                  )
-                }
-              >
-                <img src={pr.icon} alt="" loading="lazy" />
-                <span>{pr.name}</span>
-              </button>
-            ))}
-          </div>
+          /*
+           * Two groups, because they obey different rules. Two primaries is
+           * the cap, as in the game; the three secondaries are outside it and
+           * anyone may take all three.
+           *
+           * A primary that would be the third is greyed rather than hidden,
+           * and still clickable to deselect. Hiding them would make the grid
+           * jump as you choose, and leave somebody wondering where Mining
+           * went.
+           */
+          <>
+            <div className="pick-grid">
+              {primaries.map((pr) => {
+                const on = value.professions.includes(pr.name);
+                return (
+                  <button
+                    key={pr.name}
+                    type="button"
+                    className={`pick${on ? " on" : ""}${!on && primaryCount >= MAX_PRIMARY ? " off" : ""}`}
+                    aria-pressed={on}
+                    disabled={!on && primaryCount >= MAX_PRIMARY}
+                    title={!on && primaryCount >= MAX_PRIMARY ? "Two primaries is the limit" : pr.name}
+                    onClick={() => toggleProfession(pr.name)}
+                  >
+                    <img src={pr.icon} alt="" loading="lazy" />
+                    <span>{pr.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <span className="account-fine prof-note">
+              {primaryCount} of {MAX_PRIMARY} primaries · secondaries below are free
+            </span>
+            <div className="pick-grid">
+              {secondaries.map((pr) => (
+                <button
+                  key={pr.name}
+                  type="button"
+                  className={value.professions.includes(pr.name) ? "pick on" : "pick"}
+                  aria-pressed={value.professions.includes(pr.name)}
+                  onClick={() => toggleProfession(pr.name)}
+                >
+                  <img src={pr.icon} alt="" loading="lazy" />
+                  <span>{pr.name}</span>
+                </button>
+              ))}
+            </div>
+          </>
         )}
       </div>
 

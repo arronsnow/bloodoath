@@ -193,7 +193,7 @@ export default function AvailabilityCard({
           </select>
         </div>
         <span className="account-fine">
-          Set the offset yourself — it starts from your browser, which a VPN will get wrong. The region follows it
+          Set the offset yourself. It starts from your browser, which a VPN will get wrong. The region follows it
           and is only there to make the choice readable; the offset is what the roster gets compared on.
         </span>
       </div>
@@ -274,7 +274,7 @@ export default function AvailabilityCard({
           })}
         </div>
         <span className="account-fine">
-          Add as many windows a day as you need — an afternoon and an evening are two separate answers, not an
+          Add as many windows a day as you need. An afternoon and an evening are two separate answers, not an
           average of the two. A window ending earlier than it starts runs past midnight.
         </span>
       </div>

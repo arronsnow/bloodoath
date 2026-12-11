@@ -4,6 +4,26 @@ import { defineSecret, defineString } from "firebase-functions/params";
 export const DISCORD_CLIENT_SECRET = defineSecret("DISCORD_CLIENT_SECRET");
 export const BATTLENET_CLIENT_SECRET = defineSecret("BATTLENET_CLIENT_SECRET");
 export const TWITCH_CLIENT_SECRET = defineSecret("TWITCH_CLIENT_SECRET");
+/**
+ * The guild bot. Posts request-to-join notices into DISCORD_JOIN_CHANNEL_ID
+ * and carries their Approve/Deny buttons.
+ *
+ * A bot rather than a channel webhook because only an application may attach
+ * components to a message. A webhook could post the notice but never the
+ * buttons, so keeping one as a fallback bought nothing and cost a second
+ * credential that every deploy then validated -- an empty one aborts the
+ * whole deploy, which is exactly how it bit us.
+ *
+ * Set with: firebase functions:secrets:set DISCORD_BOT_TOKEN
+ */
+export const DISCORD_BOT_TOKEN = defineSecret("DISCORD_BOT_TOKEN");
+
+/**
+ * The Discord application's public key, from the Developer Portal. Not a
+ * secret -- it is the key interactions are *verified* against, not signed
+ * with -- so it is a plain param rather than a Secret Manager entry.
+ */
+export const DISCORD_PUBLIC_KEY = defineString("DISCORD_PUBLIC_KEY", { default: "" });
 
 /** Non-secret, set in functions/.env or .env.<project> */
 export const DISCORD_CLIENT_ID = defineString("DISCORD_CLIENT_ID");
@@ -16,9 +36,18 @@ export const TWITCH_CLIENT_ID = defineString("TWITCH_CLIENT_ID");
  */
 export const BOOTSTRAP_ADMIN_EMAIL = defineString("BOOTSTRAP_ADMIN_EMAIL", { default: "" });
 
+/** Where the site lives, for links in the officer notifications. */
+export const SITE_URL = defineString("SITE_URL", { default: "https://honorboundguild.com" });
+
+/** The #request-to-join channel. Used by the bot route only; a webhook URL
+    already names its own channel. */
+export const DISCORD_JOIN_CHANNEL_ID = defineString("DISCORD_JOIN_CHANNEL_ID", {
+  default: "1554987202600108126",
+});
+
 /** Comma-separated allowlist of redirect URIs we accept codes for. */
 export const OAUTH_REDIRECT_URIS = defineString("OAUTH_REDIRECT_URIS", {
-  default: "http://localhost:5173/auth/callback,https://bloodoathguild.com/auth/callback",
+  default: "http://localhost:5173/auth/callback,https://honorboundguild.com/auth/callback,https://bloodoathguild.com/auth/callback",
 });
 
 export const allowedRedirects = () =>

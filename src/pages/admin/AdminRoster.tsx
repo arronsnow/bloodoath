@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { collection, onSnapshot, type DocumentData } from "firebase/firestore";
-import { firestore } from "../../lib/firebase";
+import { httpsCallable } from "firebase/functions";
+import { firestore, functions } from "../../lib/firebase";
+import { useAuth } from "../../lib/auth";
 import {
   DAYS,
   OFFSETS,
@@ -23,7 +25,16 @@ import {
  */
 interface Row extends RosterMember {
   role: string;
+  rankId: string;
+  rankName: string;
   hasOffset: boolean;
+}
+
+interface Rank {
+  id: string;
+  name: string;
+  tier: string;
+  order: number;
 }
 
 /**
@@ -41,6 +52,10 @@ interface Row extends RosterMember {
 export default function AdminRoster() {
   const [members, setMembers] = useState<DocumentData[] | null>(null);
   const [offset, setOffset] = useState(guessOffset());
+  const [ranks, setRanks] = useState<Rank[]>([]);
+  const [busy, setBusy] = useState("");
+  const [msg, setMsg] = useState("");
+  const { isAdmin } = useAuth();
 
   useEffect(
     () =>
@@ -52,6 +67,46 @@ export default function AdminRoster() {
     [],
   );
 
+  useEffect(
+    () =>
+      onSnapshot(
+        collection(firestore(), "ranks"),
+        (snap) =>
+          setRanks(
+            snap.docs
+              .map((d) => ({
+                id: d.id,
+                name: String(d.data().name ?? d.id),
+                tier: String(d.data().tier ?? ""),
+                order: typeof d.data().order === "number" ? (d.data().order as number) : 99,
+              }))
+              // By the order set in Roles, not alphabetically: the list is a
+              // hierarchy, and sorting it A-Z put Applicant above Guild Master.
+              .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name)),
+          ),
+        () => setRanks([]),
+      ),
+    [],
+  );
+
+  /*
+   * Only an admin may move somebody. Officers read this page for availability
+   * and the rules let them; the callable refuses them regardless, so the
+   * select is simply not rendered rather than offered and then denied.
+   */
+  async function assign(uid: string, rankId: string) {
+    setBusy(uid);
+    setMsg("");
+    try {
+      await httpsCallable(functions(), "setRank")({ uid, rankId });
+      setMsg("Rank updated. They will be signed out so it takes effect at once.");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Could not change that.");
+    } finally {
+      setBusy("");
+    }
+  }
+
   const roster = useMemo<Row[]>(
     () =>
       (members ?? [])
@@ -59,6 +114,8 @@ export default function AdminRoster() {
           uid: m.uid as string,
           name: (m.displayName as string) || (m.username as string) || "Unnamed",
           role: (m.role as string) ?? "member",
+          rankId: (m.rankId as string) ?? "",
+          rankName: (m.rankName as string) ?? "",
           offset: typeof m.utcOffset === "number" ? m.utcOffset : 0,
           hasOffset: typeof m.utcOffset === "number",
           days: toDays(m.availability as Availability | undefined),
@@ -159,7 +216,7 @@ export default function AdminRoster() {
                           key={hour}
                           className={count ? "on" : ""}
                           style={count ? { opacity: 0.25 + 0.75 * (count / peak) } : undefined}
-                          title={`${d.label} ${hourLabel(hour)} — ${count} free`}
+                          title={`${d.label} ${hourLabel(hour)} · ${count} free`}
                         >
                           {count || ""}
                         </td>
@@ -175,10 +232,17 @@ export default function AdminRoster() {
 
       <section className="account-card">
         <h3>Everybody</h3>
+        {isAdmin && !ranks.length && (
+          <p className="account-note">
+            No ranks defined yet. Add them under <strong>Roles</strong> and they will appear here.
+          </p>
+        )}
+        {msg && <p className="account-fine">{msg}</p>}
         <table className="roster-table">
           <thead>
             <tr>
               <th>Member</th>
+              <th>Rank</th>
               <th>Timezone</th>
               <th>When they are around</th>
             </tr>
@@ -190,9 +254,30 @@ export default function AdminRoster() {
                 <tr key={m.uid}>
                   <td>
                     <strong>{m.name}</strong>
-                    {m.role !== "member" && <span className="badge open">{m.role}</span>}
+                    {m.role !== "member" && <span className="badge open">{m.rankName || m.role}</span>}
                   </td>
-                  <td className="account-fine">{m.hasOffset ? formatOffset(m.offset) : "—"}</td>
+                  <td>
+                    {isAdmin && ranks.length ? (
+                      <select
+                        value={m.rankId}
+                        disabled={busy === m.uid}
+                        aria-label={`Rank for ${m.name}`}
+                        onChange={(e) => void assign(m.uid, e.target.value)}
+                      >
+                        <option value="" disabled>
+                          {m.rankName || m.role}
+                        </option>
+                        {ranks.map((r) => (
+                          <option key={r.id} value={r.id}>
+                            {r.name} ({r.tier})
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span className="account-fine">{m.rankName || m.role}</span>
+                    )}
+                  </td>
+                  <td className="account-fine">{m.hasOffset ? formatOffset(m.offset) : "Not set"}</td>
                   <td>
                     {lines.length ? (
                       <ul className="roster-when">

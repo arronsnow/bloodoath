@@ -74,18 +74,21 @@ export default function ApplyWizard() {
       import("../../lib/firebase"),
       import("firebase/firestore"),
     ]);
+    const { newCharacterId, rosterPatch } = await import("../../lib/characters");
+    /*
+     * The first character is the main, always. Somebody who skips this step
+     * gets the same treatment from the profile: whatever they add first
+     * becomes the main, and everything after it is an alt.
+     */
+    const first = {
+      ...character,
+      firstName: character.firstName.trim(),
+      lastName: character.lastName.trim(),
+      id: newCharacterId(),
+    };
     await setDoc(
       doc(firestore(), "members", uid),
-      {
-        character: {
-          firstName: character.firstName.trim(),
-          lastName: character.lastName.trim(),
-          race: character.race,
-          className: character.className,
-          spec: character.spec,
-          professions: character.professions,
-        },
-      },
+      rosterPatch({ characters: [first], mainId: first.id }),
       { merge: true },
     );
   }
@@ -107,7 +110,7 @@ export default function ApplyWizard() {
       const auth = firebaseAuth();
 
       if (!auth.currentUser) {
-        if (displayName.trim().length < 2) throw new Error("Pick a display name — at least 2 characters.");
+        if (displayName.trim().length < 2) throw new Error("Pick a display name of at least 2 characters.");
         if (password !== confirm) throw new Error("Those passwords don't match.");
         if (password.length < 8) throw new Error("Use at least 8 characters for the password.");
 
@@ -128,8 +131,18 @@ export default function ApplyWizard() {
       await httpsCallable(functions(), "ensureMember")({});
 
       if (!skipped) await saveCharacter(auth.currentUser!.uid);
+
+      /*
+       * Tell the officers, after the character so the message carries it.
+       * Deliberately not awaited: the account exists and the roster is
+       * written, so a Discord outage must not turn a finished sign-up into an
+       * error on screen. The server stamps the member either way, and the
+       * half-hourly sweep re-posts anyone this misses.
+       */
+      void httpsCallable(functions(), "announceJoin")({}).catch(() => {});
+
       setDone(true);
-      toast(skipped ? "Account created." : "You're on the roster.");
+      toast(skipped ? "Account created." : "Application sent.");
     } catch (e) {
       setErr(friendly(e));
     } finally {
@@ -141,15 +154,18 @@ export default function ApplyWizard() {
     return (
       <div className="wizard">
         <div className="wstep active result">
-          <h3>{skipped ? "Account created." : "You're on the roster."}</h3>
+          <h3>{skipped ? "Account created." : "Application sent."}</h3>
           <p className="sub">
             {skipped ? (
-              <>Your character is still blank. Add it from your profile whenever you have decided.</>
+              <>
+                An officer will review it shortly. Your character is still blank, so add it from your profile
+                whenever you have decided.
+              </>
             ) : (
               <>
                 {fullName(character)} the {character.race} {character.className}
-                {character.spec ? ` (${character.spec})` : ""} is written down. You can change any of it from
-                your profile.
+                {character.spec ? ` (${character.spec})` : ""} is written down, and an officer will review it
+                shortly. You can change any of it from your profile in the meantime.
               </>
             )}
           </p>
@@ -244,7 +260,7 @@ export default function ApplyWizard() {
               </label>
             </div>
             <p className="account-fine">
-              Already have an account? <Link to="/login">Sign in</Link> and come back — your character saves to it.
+              Already have an account? <Link to="/login">Sign in</Link> and come back. Your character saves to it.
             </p>
           </>
         )}
@@ -314,7 +330,7 @@ function friendly(error: unknown): string {
   const code = (error as { code?: string })?.code ?? "";
   if (code === "auth/email-already-in-use") return "That email already has an account. Sign in and come back.";
   if (code === "auth/invalid-email") return "That doesn't look like an email address.";
-  if (code === "auth/weak-password") return "That password is too weak — use at least 8 characters.";
+  if (code === "auth/weak-password") return "That password is too weak. Use at least 8 characters.";
   if (code === "auth/too-many-requests") return "Too many attempts. Wait a minute and try again.";
   return error instanceof Error ? error.message : "That didn't work.";
 }

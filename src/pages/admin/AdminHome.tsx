@@ -95,7 +95,7 @@ export default function AdminHome() {
               </p>
               <p className="account-fine">
                 Checked {watch.checkedAt ? new Date(watch.checkedAt.seconds * 1000).toLocaleString() : "never"}
-                {watch.controlsHealthy === false && " — controls failed, so this result is unreliable"}
+                {watch.controlsHealthy === false && ", but controls failed, so this result is unreliable"}
               </p>
             </>
           ) : (

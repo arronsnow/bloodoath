@@ -86,6 +86,7 @@ function merge(settings: Record<string, unknown> | null, stats: Stats, cols: Col
       tag: String(d.tag ?? ""),
       title: String(d.title ?? ""),
       hue: Number(d.hue ?? 355),
+      image: typeof d.image === "string" && d.image ? d.image : undefined,
     }));
   }
 

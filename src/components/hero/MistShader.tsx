@@ -38,9 +38,17 @@ export default function MistShader() {
     col=mix(col,vec3(.95,.18,.22),smoothstep(.72,1.05,f)*.75);
     col+=vec3(.9,.25,.2)*pow(max(0.,f-.78),3.)*2.2;
     float v=smoothstep(1.25,.25,length((uv-vec2(.62,.6))*vec2(1.2,1.)));
-    col*=.35+.75*v;
     col+= (h(gl_FragCoord.xy+t)-.5)*.025;
-    gl_FragColor=vec4(col,1.);}`;
+    /* Alpha tracks the mist's own density instead of being pinned at 1.
+       Opaque, this canvas was a near-black rectangle the exact colour of the
+       page (.055,.024,.027 is #0e0607) sitting at z-index 2 over the whole
+       slab -- so the slab, the crest and anything showing through them were
+       all painted out, and no change to any of them could be seen.
+       The vignette moves from the colour into the alpha for the same reason:
+       dimming the colour only made a darker film, while thinning the alpha
+       actually lets the scene back through at the edges. */
+    float a=clamp(smoothstep(.30,.95,f)*(.35+.75*v),0.,1.);
+    gl_FragColor=vec4(col,a);}`;
 
     const sh = (type: number, src: string) => {
       const s = gl.createShader(type)!;

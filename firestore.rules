@@ -28,7 +28,18 @@ service cloud.firestore {
                  // Mirrored to publicProfiles by updateProfile. A direct write
                  // here would change the private doc and leave the public one
                  // stale, since no trigger watches this collection.
-                 'displayName', 'photoURL']);
+                 'displayName', 'photoURL',
+                 // Stamped by announceJoin once the officers have been told.
+                 // Writable here, a member could set it before signing up and
+                 // never appear in the request-to-join channel at all.
+                 'announcedAt',
+                 // Written by the Approve/Deny buttons. The role claim is what
+                 // actually grants anything, but these decide whether the
+                 // buttons still work, so an applicant must not touch them.
+                 'applicationStatus', 'decidedBy', 'decidedByName', 'decidedAt',
+                 // Set by setRank, which is admin-only and is what keeps the
+                 // claim and the displayed rank in step.
+                 'rankId', 'rankName']);
     }
 
     // ---- public site content -------------------------------------------
@@ -67,6 +78,19 @@ service cloud.firestore {
     match /site/stats {
       allow read: if true;
       allow write: if false;
+    }
+
+    /*
+     * Guild ranks: the names the guild uses, and what each one actually
+     * grants. Readable by anyone, because the public roster prints the label.
+     *
+     * Admin-only to write, unlike the rest of the site content, and not by
+     * oversight: a rank carries a `tier`, and an officer who could add one
+     * with tier 'admin' could then be handed it and own the project.
+     */
+    match /ranks/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     match /news/{id} {

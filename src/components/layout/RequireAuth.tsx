@@ -10,7 +10,13 @@ import { firebaseEnabled } from "../../lib/firebase";
  * the only sign-out button lives on /me, so a signed-in user who is refused
  * here would have no way to switch accounts.
  */
-export default function RequireAuth({ minRole = "member" }: { minRole?: Role }) {
+/*
+ * Defaults to `applicant`, not `member`: an applicant is a signed-in person
+ * waiting on the officers, and shutting them out of their own profile while
+ * they wait would be the wrong door entirely. Areas that need a decided
+ * member ask for one explicitly.
+ */
+export default function RequireAuth({ minRole = "applicant" }: { minRole?: Role }) {
   const { user, role, loading, signOut } = useAuth();
   const location = useLocation();
 
@@ -18,7 +24,7 @@ export default function RequireAuth({ minRole = "member" }: { minRole?: Role }) 
   if (loading) return <main id="top" className="account" />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
 
-  const rank: Record<Role, number> = { member: 0, officer: 1, admin: 2 };
+  const rank: Record<Role, number> = { applicant: 0, member: 1, officer: 2, admin: 3 };
   if (!role || rank[role] < rank[minRole]) {
     return (
       <main id="top" className="account">

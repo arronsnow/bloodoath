@@ -9,18 +9,10 @@
   color-scheme:dark; box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme: light){
-  :root:not([data-theme="dark"]){
-    --bg:#f7f2ee; --bg-2:#efe6e1; --bg-lift:#fffaf7; --panel:rgba(40,10,12,.03); --panel-2:rgba(40,10,12,.06);
-    --line:rgba(40,10,12,.10); --line-2:rgba(40,10,12,.18);
-    --text:#1b0c0d; --muted:#6e5753; --faint:#9c8580; --crimson:#bb0000; --crimson-2:#d11212; --gold:#9a6f2c;
-    color-scheme:light;
-  }
-}
-:root[data-theme="light"]{
-  --bg:#f7f2ee; --bg-2:#efe6e1; --bg-lift:#fffaf7; --panel:rgba(40,10,12,.03); --panel-2:rgba(40,10,12,.06);
-  --line:rgba(40,10,12,.10); --line-2:rgba(40,10,12,.18);
-  --text:#1b0c0d; --muted:#6e5753; --faint:#9c8580; --crimson:#bb0000; --crimson-2:#d11212; --gold:#9a6f2c;
-  color-scheme:light;
-}
-:root[data-theme="dark"]{color-scheme:dark}
+/*
+ * One theme. The light palette and the data-theme overrides are gone with
+ * the toggle that drove them: left in place they would still fire for anyone
+ * whose system asks for light, and the site would quietly render in colours
+ * nothing else here was designed against. `color-scheme:dark` on :root above
+ * is what keeps form controls and scrollbars in step.
+ */
